@@ -151,9 +151,42 @@ function showView(viewName) {
     if (mainFooter) mainFooter.classList.remove('hidden');
   }
 
-  if (viewName !== 'exam' && examTimer) {
-    clearInterval(examTimer);
-    examTimer = null;
+  if (viewName !== 'exam') {
+    if (examTimer) {
+      clearInterval(examTimer);
+      examTimer = null;
+    }
+    if (window._examAudioAutoTimer) {
+      clearTimeout(window._examAudioAutoTimer);
+      window._examAudioAutoTimer = null;
+    }
+    ['exam-audio-player', 'exam-audio'].forEach(id => {
+      const a = document.getElementById(id);
+      if (a) {
+        a.pause();
+        a.currentTime = 0;
+      }
+    });
+    const pIcon = document.getElementById('exam-audio-play-icon');
+    if (pIcon) pIcon.setAttribute('data-lucide', 'play');
+  }
+
+  if (viewName !== 'flashcard') {
+    if (window._fcAudioAutoTimer) {
+      clearTimeout(window._fcAudioAutoTimer);
+      window._fcAudioAutoTimer = null;
+    }
+    if (window._quizAudioAutoTimer) {
+      clearTimeout(window._quizAudioAutoTimer);
+      window._quizAudioAutoTimer = null;
+    }
+    ['fc-audio-element', 'quiz-audio-element'].forEach(id => {
+      const a = document.getElementById(id);
+      if (a) {
+        a.pause();
+        a.currentTime = 0;
+      }
+    });
   }
 
   if (viewName === 'home' && typeof loadWrongVocab === 'function') {
@@ -1483,9 +1516,10 @@ function setupExamCardAudio(audioUrl) {
   if (window.lucide) lucide.createIcons();
 
   // Auto-play audio when entering question/cluster if enabled
+  if (window._examAudioAutoTimer) clearTimeout(window._examAudioAutoTimer);
   const examView = document.getElementById('view-exam');
   if (examView && !examView.classList.contains('hidden') && getExamSettings().autoAudio && player && player.src) {
-    setTimeout(() => {
+    window._examAudioAutoTimer = setTimeout(() => {
       const ev = document.getElementById('view-exam');
       if (ev && !ev.classList.contains('hidden') && player.src) {
         player.currentTime = 0;
