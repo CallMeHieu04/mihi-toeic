@@ -50,7 +50,7 @@
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       
       <!-- Left: Logo & Nav -->
-      <div class="flex items-center gap-4 min-w-0">
+      <div class="flex items-center gap-2 xl:gap-4 min-w-0">
         <!-- MiHi TOEIC Brand Logo -->
         <a href="#" onclick="showView('home')" class="flex items-center gap-2.5 group flex-shrink-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#5648ee] via-[#7564fb] to-[#ff6b3d] flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform text-white font-black text-lg tracking-tighter flex-shrink-0">
@@ -72,14 +72,14 @@
         </div>
 
         <!-- Main Nav Links -->
-        <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] font-bold text-slate-600 whitespace-nowrap">
-          <button onclick="switchTab('learning-path', true)" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">
+        <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-xs xl:text-[13px] font-bold text-slate-600 whitespace-nowrap">
+          <button onclick="switchTab('learning-path', true)" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">
             Lộ trình hoá
           </button>
 
           <!-- Luyện tập Dropdown -->
           <div class="relative group">
-            <button onclick="switchTab('practice', true)" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition flex items-center gap-1 whitespace-nowrap">
+            <button onclick="switchTab('practice', true)" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition flex items-center gap-1 whitespace-nowrap">
               Luyện tập <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
             </button>
             <div class="absolute left-0 top-full hidden group-hover:block bg-white rounded-2xl p-2 shadow-xl border border-slate-100 min-w-[260px] z-50 animate-in fade-in zoom-in-95 duration-100">
@@ -97,7 +97,7 @@
 
           <!-- Đề thi thử Dropdown -->
           <div class="relative group">
-            <button onclick="switchTab('tests-overview', true)" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition flex items-center gap-1 whitespace-nowrap">
+            <button onclick="switchTab('tests-overview', true)" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition flex items-center gap-1 whitespace-nowrap">
               Đề thi thử <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
             </button>
             <div class="absolute left-0 top-full hidden group-hover:block bg-white rounded-2xl p-2 shadow-xl border border-slate-100 min-w-[240px] z-50 animate-in fade-in zoom-in-95 duration-100">
@@ -107,20 +107,20 @@
             </div>
           </div>
 
-          <button onclick="switchTab('grammar', true)" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">Ngữ pháp</button>
-          <button onclick="switchTab('vocabulary', true)" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">Từ vựng</button>
-          <button onclick="showView('history')" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">Lịch sử</button>
-          <button onclick="showView('dashboard')" class="nav-btn px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-[#5648ee]"></i> Dashboard</button>
+          <button onclick="switchTab('grammar', true)" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">Ngữ pháp</button>
+          <button onclick="switchTab('vocabulary', true)" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">Từ vựng</button>
+          <button onclick="showView('history')" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition whitespace-nowrap">Lịch sử</button>
+          <button onclick="showView('dashboard')" class="nav-btn px-2 xl:px-2.5 py-2 rounded-lg hover:text-[#5648ee] hover:bg-slate-50 transition flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-[#5648ee]"></i> Dashboard</button>
         </nav>
       </div>
 
       <!-- Right: Actions & Profile -->
       <div class="flex items-center gap-2 flex-shrink-0 whitespace-nowrap">
         <!-- Streak Button (Flame Badge) -->
-        <button onclick="openStreakModal()" id="streak-header-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200 text-orange-600 hover:bg-orange-100 font-black text-xs shadow-2xs hover:scale-105 active:scale-95 transition-all cursor-pointer group whitespace-nowrap flex-shrink-0" title="Chuỗi học tập hàng ngày">
+        <button onclick="openStreakModal()" id="streak-header-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200 text-orange-600 hover:bg-orange-100 font-black text-xs shadow-2xs hover:scale-105 active:scale-95 transition-all cursor-pointer group whitespace-nowrap flex-shrink-0" title="Chuỗi học tập hàng ngày">
           <span class="text-sm group-hover:scale-125 transition-transform inline-block">🔥</span>
           <span id="header-streak-count" class="text-sm font-black text-orange-600">1</span>
-          <span class="hidden sm:inline text-[11px] font-bold text-orange-700">ngày</span>
+          <span class="hidden xl:inline text-[11px] font-bold text-orange-700">ngày</span>
         </button>
 
         <!-- Daily Reminder Bell Button -->
@@ -135,14 +135,9 @@
         </button>
 
         <!-- Get Pro Button (Orange Gradient) -->
-        <button onclick="alert('Tính năng MiHi TOEIC PRO đã được kích hoạt toàn bộ cho bạn!')" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#ff8c33] to-[#ff6600] text-white font-extrabold text-xs shadow-md shadow-orange-500/20 hover:brightness-105 active:scale-95 transition-all whitespace-nowrap flex-shrink-0">
+        <button onclick="alert('Tính năng MiHi TOEIC PRO đã được kích hoạt toàn bộ cho bạn!')" class="hidden xl:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#ff8c33] to-[#ff6600] text-white font-extrabold text-xs shadow-md shadow-orange-500/20 hover:brightness-105 active:scale-95 transition-all whitespace-nowrap flex-shrink-0">
           <i data-lucide="crown" class="w-3.5 h-3.5 fill-current"></i> MiHi Pro
         </button>
-
-        <!-- Flag VN -->
-        <div class="w-7 h-7 rounded-full overflow-hidden border border-slate-200 flex items-center justify-center bg-red-600 text-[10px] text-yellow-300 font-bold shadow-2xs flex-shrink-0" title="Tiếng Việt">
-          🇻🇳
-        </div>
 
         <!-- Auth / Login Button (shown when not logged in) -->
         <button id="header-login-btn" onclick="openAuthModal('login')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-[#5648ee] font-extrabold text-xs transition cursor-pointer whitespace-nowrap flex-shrink-0">
@@ -568,9 +563,6 @@
           <button class="hidden sm:flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#5648ee] text-white font-extrabold text-xs shadow-xs">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> GET APP
           </button>
-          <div class="w-7 h-7 rounded-full overflow-hidden border border-slate-200 flex items-center justify-center bg-red-600 text-[10px] text-yellow-300 font-bold shadow-2xs">
-            🇻🇳
-          </div>
           <button onclick="openVocabSettingsModal()" class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-[#5648ee] transition cursor-pointer" title="Cài đặt học từ vựng">
             <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
@@ -854,9 +846,6 @@
 
         <!-- Right Icons -->
         <div class="flex items-center gap-3">
-          <div class="w-7 h-7 rounded-full overflow-hidden border border-slate-200 flex items-center justify-center bg-red-600 text-[10px] text-yellow-300 font-bold shadow-2xs">
-            🇻🇳
-          </div>
           <button onclick="openExamSettingsModal()" class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-[#5648ee] transition cursor-pointer" title="Cài đặt bài thi & luyện nghe">
             <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
