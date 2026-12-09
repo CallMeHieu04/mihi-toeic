@@ -5923,7 +5923,7 @@ function renderDashboardView() {
 
   // 2. Top Metrics
   const streakCountEl = document.getElementById('db-streak-count');
-  if (streakCountEl) streakCountEl.textContent = streakData.currentStreak || 1;
+  if (streakCountEl) streakCountEl.textContent = (currentAuthUser ? (streakData.currentStreak || 0) : 0);
 
   const todaySeconds = (data.daily && data.daily[today] && data.daily[today].total) || 0;
 
