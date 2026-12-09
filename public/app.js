@@ -6392,6 +6392,21 @@ function getAuthToken() {
 
 function setAuthSession(token, user) {
   try {
+    // Local progress cache belongs to exactly one account; clear it when the account changes
+    const OWNER_KEY = 'mihi_progress_owner_v1';
+    if (user && user.id) {
+      if (localStorage.getItem(OWNER_KEY) !== user.id) {
+        localStorage.removeItem(STREAK_STORAGE_KEY);
+        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
+        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
+        wrongVocabList = [];
+        studyHistoryList = [];
+        localStorage.setItem(OWNER_KEY, user.id);
+      }
+    } else if (!user) {
+      localStorage.removeItem(OWNER_KEY);
+    }
+
     if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
     else localStorage.removeItem(AUTH_TOKEN_KEY);
 
