@@ -2463,9 +2463,12 @@ async function submitExam(force = false) {
   if (examTimer) clearInterval(examTimer);
 
   try {
+    const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
     const resp = await fetch('/api/submit', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         testId: currentTest.topicId,
         testTitle: currentTest.title,
@@ -2927,9 +2930,15 @@ async function recordStudyHistoryActivity(activity) {
   };
 
   try {
+    const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
+    if (!token) return;
+
     fetch('/api/history/activity', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
       body: JSON.stringify(payload)
     }).catch(err => console.error('Error posting history activity:', err));
 
@@ -2960,6 +2969,13 @@ async function loadStudyHistory() {
   const container = document.getElementById('history-container');
   if (!container) return;
 
+  const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
+  if (!token) {
+    studyHistoryList = [];
+    renderHistoryView();
+    return;
+  }
+
   container.innerHTML = `
     <div class="text-center py-12 text-slate-400">
       <div class="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
@@ -2968,7 +2984,9 @@ async function loadStudyHistory() {
   `;
 
   try {
-    const resp = await fetch('/api/history');
+    const resp = await fetch('/api/history', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
     if (resp.ok) {
       studyHistoryList = await resp.json();
     }
@@ -6894,6 +6912,9 @@ async function syncAccountProgress(restoreToUi = false) {
             }
           });
         }
+        if (Array.isArray(merged.history)) {
+          studyHistoryList = merged.history;
+        }
         if (restoreToUi) {
           updateStreakUI();
           renderHomeWrongVocabSection();
@@ -6917,6 +6938,7 @@ async function logoutUser() {
     }).catch(() => {});
   }
   setAuthSession('', null);
+  studyHistoryList = [];
   closeModal('account-modal');
 
   // Clear local progress cache for guest mode (account progress stays safely on server)

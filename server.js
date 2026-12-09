@@ -466,35 +466,69 @@ app.post('/api/submit', (req, res) => {
     detailedResults
   };
 
-  // Save to history
-  const historyPath = path.join(DATA_DIR, 'history.json');
-  let history = [];
-  if (fs.existsSync(historyPath)) {
-    try {
-      history = JSON.parse(fs.readFileSync(historyPath, 'utf-8'));
-    } catch (e) {}
+  // Save to per-user history
+  const session = getSessionFromReq(req);
+  if (session) {
+    const history = readUserHistory(session);
+    history.unshift({
+      id: resultRecord.id,
+      type: 'test',
+      testId: resultRecord.testId,
+      testTitle: resultRecord.testTitle,
+      title: resultRecord.testTitle,
+      subtitle: `Hoàn thành ${resultRecord.correctCount}/${resultRecord.totalQuestions} câu`,
+      badge: 'Bài thi',
+      date: resultRecord.date,
+      score: resultRecord.score.totalScore,
+      accuracy: Math.round((correctCount / testData.totalQuestions) * 100),
+      timeSpentSeconds: resultRecord.timeSpentSeconds
+    });
+    writeUserHistory(session, history);
   }
-  history.unshift({
-    id: resultRecord.id,
-    type: 'test',
-    testId: resultRecord.testId,
-    testTitle: resultRecord.testTitle,
-    title: resultRecord.testTitle,
-    subtitle: `Hoàn thành ${resultRecord.correctCount}/${resultRecord.totalQuestions} câu`,
-    badge: 'Bài thi',
-    date: resultRecord.date,
-    score: resultRecord.score.totalScore,
-    accuracy: Math.round((correctCount / testData.totalQuestions) * 100),
-    timeSpentSeconds: resultRecord.timeSpentSeconds
-  });
-  if (history.length > 300) history = history.slice(0, 300);
-  fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf-8');
 
   res.json(resultRecord);
 });
 
+function getSessionFromReq(req) {
+  const token = getAuthTokenFromReq(req);
+  const sessions = readJsonSafe(SESSIONS_FILE, {});
+  return (token && sessions[token]) || null;
+}
+
+function readUserHistory(session) {
+  if (!session) return [];
+  const pPath = getUserProgressPath(session.userId);
+  const progress = readJsonSafe(pPath, {});
+  return Array.isArray(progress.history) ? progress.history : [];
+}
+
+function writeUserHistory(session, history) {
+  if (!session) return;
+  const trimmed = Array.isArray(history) ? history.slice(0, 300) : [];
+  const pPath = getUserProgressPath(session.userId);
+  const progress = readJsonSafe(pPath, {
+    streak: null,
+    studyTime: null,
+    wrongVocab: [],
+    flashcardProgress: {},
+    history: []
+  });
+  progress.history = trimmed;
+  writeJsonSafe(pPath, progress);
+
+  if (session.username === 'hieumihi04') {
+    const historyPath = path.join(DATA_DIR, 'history.json');
+    writeJsonSafe(historyPath, trimmed);
+  }
+}
+
 // API: Save custom study activity (vocabulary, grammar, lessons)
 app.post('/api/history/activity', (req, res) => {
+  const session = getSessionFromReq(req);
+  if (!session) {
+    return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  }
+
   const { type, title, subtitle, badge, score, accuracy, details } = req.body;
   if (!title) {
     return res.status(400).json({ error: 'Title is required' });
@@ -512,13 +546,7 @@ app.post('/api/history/activity', (req, res) => {
     details: details || {}
   };
 
-  const historyPath = path.join(DATA_DIR, 'history.json');
-  let history = [];
-  if (fs.existsSync(historyPath)) {
-    try {
-      history = JSON.parse(fs.readFileSync(historyPath, 'utf-8'));
-    } catch (e) {}
-  }
+  const history = readUserHistory(session);
 
   // Prevent duplicate logs if identical activity logged within last 3 minutes
   const recentDuplicate = history.find(h => 
@@ -529,8 +557,7 @@ app.post('/api/history/activity', (req, res) => {
 
   if (!recentDuplicate) {
     history.unshift(activityRecord);
-    if (history.length > 300) history = history.slice(0, 300);
-    fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf-8');
+    writeUserHistory(session, history);
   }
 
   res.json({ success: true, record: activityRecord });
@@ -538,14 +565,11 @@ app.post('/api/history/activity', (req, res) => {
 
 // API: Get study history
 app.get('/api/history', (req, res) => {
-  const historyPath = path.join(DATA_DIR, 'history.json');
-  if (fs.existsSync(historyPath)) {
-    try {
-      const data = JSON.parse(fs.readFileSync(historyPath, 'utf-8'));
-      return res.json(data);
-    } catch (e) {}
+  const session = getSessionFromReq(req);
+  if (!session) {
+    return res.json([]);
   }
-  res.json([]);
+  res.json(readUserHistory(session));
 });
 
 // API: Sync study time from client
