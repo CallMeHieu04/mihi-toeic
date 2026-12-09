@@ -824,7 +824,13 @@ app.post('/api/auth/login', (req, res) => {
       (u.email && u.email.toLowerCase() === idKey)
     );
 
-    if (!user || !verifyPassword(rawPass, user.salt, user.passwordHash)) {
+    if (!user) {
+      return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
+    }
+    if (!user.passwordHash || !user.salt) {
+      return res.status(401).json({ error: 'Tài khoản này đăng ký bằng Google. Vui lòng bấm "Tiếp tục với Google" để đăng nhập.' });
+    }
+    if (!verifyPassword(rawPass, user.salt, user.passwordHash)) {
       return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
     }
 
@@ -882,6 +888,95 @@ app.post('/api/auth/update-profile', (req, res) => {
     res.json({ success: true, user: sanitizeUser(user) });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// ================= GOOGLE SIGN-IN / SIGN-UP (GOOGLE IDENTITY SERVICES) =================
+const GOOGLE_AUTH_CONFIG_FILE = path.join(DATA_DIR, 'google_auth_config.json');
+
+function getGoogleClientId() {
+  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_ID.trim()) {
+    return process.env.GOOGLE_CLIENT_ID.trim();
+  }
+  const cfg = readJsonSafe(GOOGLE_AUTH_CONFIG_FILE, {});
+  return (cfg && typeof cfg.clientId === 'string') ? cfg.clientId.trim() : '';
+}
+
+app.get('/api/auth/google-config', (req, res) => {
+  const clientId = getGoogleClientId();
+  res.json({ enabled: Boolean(clientId), clientId: clientId || '' });
+});
+
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const { credential } = req.body || {};
+    if (!credential) {
+      return res.status(400).json({ error: 'Thiếu mã xác thực Google (credential).' });
+    }
+
+    const clientId = getGoogleClientId();
+    if (!clientId) {
+      return res.status(400).json({ error: 'Chưa cấu hình GOOGLE_CLIENT_ID trên máy chủ.' });
+    }
+
+    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!verifyRes.ok) {
+      return res.status(401).json({ error: 'Mã xác thực Google không hợp lệ hoặc đã hết hạn.' });
+    }
+
+    const payload = await verifyRes.json();
+    const emailVerified = payload.email_verified === 'true' || payload.email_verified === true;
+    if (payload.aud !== clientId || !payload.sub || !payload.email || !emailVerified) {
+      return res.status(401).json({ error: 'Không thể xác minh tài khoản Google này.' });
+    }
+
+    const email = String(payload.email).trim().toLowerCase();
+    const users = readJsonSafe(USERS_FILE, []);
+    let user = users.find(u =>
+      (u.googleId && u.googleId === payload.sub) ||
+      (u.email && u.email.toLowerCase() === email)
+    );
+
+    if (user) {
+      let changed = false;
+      if (!user.googleId) {
+        user.googleId = payload.sub;
+        changed = true;
+      }
+      if (!user.avatar && payload.picture) {
+        user.avatar = payload.picture;
+        changed = true;
+      }
+      if (changed) writeJsonSafe(USERS_FILE, users);
+    } else {
+      const emailPrefix = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') || 'user';
+      let uniqueUsername = emailPrefix;
+      let suffix = 1;
+      while (users.some(u => u.username.toLowerCase() === uniqueUsername.toLowerCase())) {
+        uniqueUsername = `${emailPrefix}${suffix++}`;
+      }
+
+      user = {
+        id: crypto.randomUUID(),
+        username: uniqueUsername,
+        fullName: payload.name || emailPrefix,
+        email,
+        googleId: payload.sub,
+        passwordHash: '',
+        salt: '',
+        avatar: payload.picture || '/mihi.jpg',
+        authProvider: 'google',
+        createdAt: new Date().toISOString()
+      };
+      users.push(user);
+      writeJsonSafe(USERS_FILE, users);
+    }
+
+    const token = createAuthSession(user);
+    res.json({ success: true, token, user: sanitizeUser(user) });
+  } catch (err) {
+    console.error('[Google Auth Error]:', err.message);
+    res.status(500).json({ error: 'Lỗi xác thực tài khoản Google.' });
   }
 });
 

@@ -6508,12 +6508,95 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
             Tạo tài khoản mới
           </button>
         </form>
+
+        <!-- Google Sign-In / Sign-Up Section -->
+        <div id="google-auth-section" class="mt-4">
+          <div class="relative flex items-center justify-center my-4">
+            <div class="border-t border-slate-200 w-full"></div>
+            <span class="px-3 text-[11px] font-bold text-slate-400 bg-white uppercase whitespace-nowrap">hoặc</span>
+            <div class="border-t border-slate-200 w-full"></div>
+          </div>
+          <div id="google-signin-btn-container" class="flex justify-center"></div>
+        </div>
       </div>
     </div>
   `;
 
   document.body.insertAdjacentHTML('beforeend', modalHtml);
   switchAuthTab(defaultTab);
+  initGoogleSignInButton();
+}
+
+async function initGoogleSignInButton(retryCount = 0) {
+  const container = document.getElementById('google-signin-btn-container');
+  if (!container) return;
+
+  try {
+    if (!window._googleAuthConfig) {
+      const res = await fetch('/api/auth/google-config');
+      window._googleAuthConfig = res.ok ? await res.json() : { enabled: false, clientId: '' };
+    }
+  } catch (e) {
+    window._googleAuthConfig = { enabled: false, clientId: '' };
+  }
+
+  const cfg = window._googleAuthConfig;
+  if (cfg && cfg.enabled && cfg.clientId) {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      window.google.accounts.id.initialize({
+        client_id: cfg.clientId,
+        callback: handleGoogleCredentialResponse
+      });
+      container.innerHTML = '';
+      window.google.accounts.id.renderButton(container, {
+        theme: document.body.classList.contains('dark-mode') ? 'filled_black' : 'outline',
+        size: 'large',
+        width: 360,
+        text: 'continue_with',
+        shape: 'pill',
+        locale: 'vi'
+      });
+    } else if (retryCount < 15) {
+      setTimeout(() => initGoogleSignInButton(retryCount + 1), 250);
+    }
+  } else {
+    container.innerHTML = `
+      <button type="button" onclick="showAuthError('Chức năng Google chưa có GOOGLE_CLIENT_ID. Vui lòng tạo OAuth 2.0 Client ID trên Google Cloud Console rồi thêm vào biến môi trường GOOGLE_CLIENT_ID trên Render hoặc file data/google_auth_config.json.')" class="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2.5 shadow-2xs transition cursor-pointer">
+        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.23 1.15-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.03 21.15 7.21 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.02 14c-.25-.72-.39-1.49-.39-2.28s.14-1.56.39-2.28V6.3H1.01C.37 7.58 0 9.01 0 10.5s.37 2.92 1.01 4.2l4.01-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.03 2.85 1.01 7.01l4.01 3.14C6 6.94 8.75 4.75 12 4.75z"/>
+        </svg>
+        <span>Tiếp tục với Google</span>
+      </button>
+    `;
+  }
+}
+
+async function handleGoogleCredentialResponse(response) {
+  if (!response || !response.credential) {
+    showAuthError('Không nhận được thông tin xác thực từ Google.');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showAuthError(data.error || 'Đăng nhập Google thất bại.');
+      return;
+    }
+    setAuthSession(data.token, data.user);
+    await syncAccountProgress(true);
+    closeModal('auth-modal');
+  } catch (err) {
+    showAuthError('Lỗi kết nối máy chủ khi đăng nhập Google.');
+  }
 }
 
 function switchAuthTab(tab) {
