@@ -801,8 +801,24 @@ app.post('/api/auth/register', (req, res) => {
     users.push(newUser);
     writeJsonSafe(USERS_FILE, users);
 
+    const today = getVnDateOffsetStr(0);
+    writeJsonSafe(getUserProgressPath(newUser.id), {
+      streak: {
+        currentStreak: 0,
+        bestStreak: 0,
+        totalDays: 0,
+        startDate: today,
+        lastActiveDate: null,
+        history: []
+      },
+      studyTime: null,
+      wrongVocab: [],
+      flashcardProgress: {},
+      history: []
+    });
+
     const token = createAuthSession(newUser);
-    res.json({ success: true, token, user: sanitizeUser(newUser) });
+    res.json({ success: true, token, user: sanitizeUser(newUser), isNewUser: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -937,6 +953,7 @@ app.post('/api/auth/google', async (req, res) => {
       (u.email && u.email.toLowerCase() === email)
     );
 
+    let isNewUser = false;
     if (user) {
       let changed = false;
       if (!user.googleId) {
@@ -949,6 +966,7 @@ app.post('/api/auth/google', async (req, res) => {
       }
       if (changed) writeJsonSafe(USERS_FILE, users);
     } else {
+      isNewUser = true;
       const emailPrefix = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') || 'user';
       let uniqueUsername = emailPrefix;
       let suffix = 1;
@@ -970,10 +988,26 @@ app.post('/api/auth/google', async (req, res) => {
       };
       users.push(user);
       writeJsonSafe(USERS_FILE, users);
+
+      const today = getVnDateOffsetStr(0);
+      writeJsonSafe(getUserProgressPath(user.id), {
+        streak: {
+          currentStreak: 0,
+          bestStreak: 0,
+          totalDays: 0,
+          startDate: today,
+          lastActiveDate: null,
+          history: []
+        },
+        studyTime: null,
+        wrongVocab: [],
+        flashcardProgress: {},
+        history: []
+      });
     }
 
     const token = createAuthSession(user);
-    res.json({ success: true, token, user: sanitizeUser(user) });
+    res.json({ success: true, token, user: sanitizeUser(user), isNewUser });
   } catch (err) {
     console.error('[Google Auth Error]:', err.message);
     res.status(500).json({ error: 'Lỗi xác thực tài khoản Google.' });
@@ -1036,12 +1070,20 @@ app.get('/api/auth/progress', (req, res) => {
   const session = token && sessions[token];
   if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
 
+  const today = getVnDateOffsetStr(0);
   const progress = readJsonSafe(getUserProgressPath(session.userId), {
-    streak: readJsonSafe(path.join(DATA_DIR, 'streak.json'), null),
+    streak: {
+      currentStreak: 0,
+      bestStreak: 0,
+      totalDays: 0,
+      startDate: today,
+      lastActiveDate: null,
+      history: []
+    },
     studyTime: null,
-    wrongVocab: readWrongVocabList(),
+    wrongVocab: [],
     flashcardProgress: {},
-    history: readJsonSafe(path.join(DATA_DIR, 'history.json'), [])
+    history: []
   });
   res.json({ success: true, progress });
 });
@@ -1078,9 +1120,11 @@ app.post('/api/auth/progress', (req, res) => {
 
     writeJsonSafe(pPath, merged);
 
-    // Keep global bot files synced too
-    if (merged.streak) writeJsonSafe(path.join(DATA_DIR, 'streak.json'), merged.streak);
-    if (merged.wrongVocab && merged.wrongVocab.length > 0) writeWrongVocabList(merged.wrongVocab);
+    // Keep global bot files synced only for primary owner account
+    if (session.username === 'hieumihi04') {
+      if (merged.streak) writeJsonSafe(path.join(DATA_DIR, 'streak.json'), merged.streak);
+      if (merged.wrongVocab && merged.wrongVocab.length > 0) writeWrongVocabList(merged.wrongVocab);
+    }
 
     res.json({ success: true, progress: merged });
   } catch (err) {

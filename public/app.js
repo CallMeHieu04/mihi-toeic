@@ -4608,21 +4608,25 @@ function getStreakData() {
     console.error('Error reading streak data:', e);
   }
 
-  // Default initial streak for new learner
+  // Default initial streak for new learner (starts at 0 until they study today's goal)
   const today = getLocalDateString();
   const initial = {
-    currentStreak: 1,
-    bestStreak: 1,
-    totalDays: 1,
-    lastActiveDate: today,
-    history: [today]
+    currentStreak: 0,
+    bestStreak: 0,
+    totalDays: 0,
+    startDate: today,
+    lastActiveDate: null,
+    history: []
   };
-  saveStreakData(initial);
+  try {
+    localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(initial));
+  } catch (e) {}
   return initial;
 }
 
 function syncStreakToServer(data) {
   if (!data) return;
+  if (!currentAuthUser || currentAuthUser.username !== 'hieumihi04') return;
   fetch('/api/streak/sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -5980,7 +5984,7 @@ function renderDashboardView() {
           <span class="text-xs font-black text-slate-500 w-8">#1010</span>
           ${currentAuthUser ? `
             <div class="w-8 h-8 rounded-full overflow-hidden shadow-xs ring-2 ring-indigo-100 flex-shrink-0">
-              <img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" class="w-full h-full object-cover">
+              <img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">
             </div>
           ` : `
             <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5648ee] to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs flex-shrink-0">
@@ -6381,18 +6385,26 @@ function updateAuthUI() {
       avatarEl.classList.remove('hidden');
       avatarEl.title = `${currentAuthUser.fullName} (@${currentAuthUser.username}) — Bấm xem tài khoản`;
       const img = avatarEl.querySelector('img');
-      if (img) img.src = currentAuthUser.avatar || '/mihi.jpg';
+      if (img) {
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = function() { this.onerror = null; this.src = '/mihi.jpg'; };
+        img.src = currentAuthUser.avatar || '/mihi.jpg';
+      }
     }
     if (dbGreetingEl) {
       dbGreetingEl.textContent = currentAuthUser.fullName || 'Phan Minh Hiếu';
     }
     if (dbAvatarEl) {
-      dbAvatarEl.innerHTML = `<img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" class="w-full h-full object-cover">`;
+      dbAvatarEl.innerHTML = `<img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">`;
     }
     otherAvatars.forEach(el => {
       el.classList.remove('hidden');
       const img = el.querySelector('img');
-      if (img) img.src = currentAuthUser.avatar || '/mihi.jpg';
+      if (img) {
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = function() { this.onerror = null; this.src = '/mihi.jpg'; };
+        img.src = currentAuthUser.avatar || '/mihi.jpg';
+      }
     });
   } else {
     if (loginBtn) loginBtn.classList.remove('hidden');
@@ -6592,6 +6604,13 @@ async function handleGoogleCredentialResponse(response) {
       return;
     }
     setAuthSession(data.token, data.user);
+    if (data.isNewUser) {
+      try {
+        localStorage.removeItem(STREAK_STORAGE_KEY);
+        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
+        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
+      } catch (e) {}
+    }
     await syncAccountProgress(true);
     closeModal('auth-modal');
   } catch (err) {
@@ -6655,6 +6674,13 @@ async function submitAuthLogin(e) {
       return;
     }
     setAuthSession(data.token, data.user);
+    if (data.isNewUser) {
+      try {
+        localStorage.removeItem(STREAK_STORAGE_KEY);
+        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
+        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
+      } catch (e) {}
+    }
     await syncAccountProgress(true);
     closeModal('auth-modal');
   } catch (err) {
@@ -6692,6 +6718,13 @@ async function submitAuthRegister(e) {
       return;
     }
     setAuthSession(data.token, data.user);
+    if (data.isNewUser) {
+      try {
+        localStorage.removeItem(STREAK_STORAGE_KEY);
+        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
+        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
+      } catch (e) {}
+    }
     await syncAccountProgress(true);
     closeModal('auth-modal');
   } catch (err) {
@@ -6714,7 +6747,7 @@ function openAccountModal() {
 
         <div class="text-center mb-5">
           <div class="w-16 h-16 mx-auto rounded-full overflow-hidden ring-4 ring-indigo-100 shadow-md mb-3">
-            <img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" class="w-full h-full object-cover">
+            <img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">
           </div>
           <h3 class="text-lg font-black text-slate-900">${currentAuthUser.fullName}</h3>
           <div class="text-xs text-slate-500 font-semibold">@${currentAuthUser.username}${currentAuthUser.email ? ` • ${currentAuthUser.email}` : ''}</div>
