@@ -6522,8 +6522,8 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
 
         <!-- Brand Header -->
         <div class="text-center mb-5">
-          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-[#5648ee] via-[#7564fb] to-[#ff6b3d] text-white font-black text-xl flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-2.5">
-            M
+          <div class="w-12 h-12 mx-auto rounded-2xl overflow-hidden shadow-lg shadow-indigo-500/25 mb-2.5">
+            <img src="/logo.jpg" alt="MiHi TOEIC" class="w-full h-full object-cover">
           </div>
           <h3 class="text-xl font-black text-slate-900">Tài khoản MiHi TOEIC</h3>
           <p class="text-xs text-slate-500 mt-0.5">Đăng nhập hoặc tạo tài khoản để đồng bộ tiến độ học tập</p>
