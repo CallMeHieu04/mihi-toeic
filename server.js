@@ -959,6 +959,65 @@ app.post('/api/auth/update-profile', (req, res) => {
   }
 });
 
+app.post('/api/auth/update-avatar', (req, res) => {
+  try {
+    const session = getSessionFromReq(req);
+    if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
+
+    const { avatar } = req.body || {};
+    const users = readJsonSafe(USERS_FILE, []);
+    const user = users.find(u => u.id === session.userId);
+    if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+
+    if (avatar === '' || avatar === null || avatar === undefined) {
+      user.avatar = '/mihi.jpg';
+    } else {
+      const str = String(avatar);
+      if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str)) {
+        return res.status(400).json({ error: 'Ảnh không hợp lệ.' });
+      }
+      if (str.length > 400000) {
+        return res.status(400).json({ error: 'Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn.' });
+      }
+      user.avatar = str;
+    }
+    writeJsonSafe(USERS_FILE, users);
+    res.json({ success: true, user: sanitizeUser(user) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/auth/change-password', (req, res) => {
+  try {
+    const session = getSessionFromReq(req);
+    if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
+
+    const { currentPassword, newPassword } = req.body || {};
+    const newPass = String(newPassword || '');
+    if (newPass.length < 6) {
+      return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+    }
+
+    const users = readJsonSafe(USERS_FILE, []);
+    const user = users.find(u => u.id === session.userId);
+    if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+
+    const hasPassword = Boolean(user.passwordHash && user.salt);
+    if (hasPassword && !verifyPassword(String(currentPassword || ''), user.salt, user.passwordHash)) {
+      return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
+    }
+
+    const { salt, hash } = hashPassword(newPass);
+    user.salt = salt;
+    user.passwordHash = hash;
+    writeJsonSafe(USERS_FILE, users);
+    res.json({ success: true, hadPassword: hasPassword });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ================= GOOGLE SIGN-IN / SIGN-UP (GOOGLE IDENTITY SERVICES) =================
 const GOOGLE_AUTH_CONFIG_FILE = path.join(DATA_DIR, 'google_auth_config.json');
 

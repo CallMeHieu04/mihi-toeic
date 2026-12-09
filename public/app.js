@@ -207,6 +207,9 @@ function showView(viewName) {
   if (viewName === 'dashboard') {
     renderDashboardView();
   }
+  if (viewName === 'settings' && typeof renderSettingsView === 'function') {
+    renderSettingsView();
+  }
   updateStreakUI();
 }
 
@@ -6465,6 +6468,8 @@ function updateAuthUI() {
 
   if (currentAuthUser) {
     if (loginBtn) loginBtn.classList.add('hidden');
+    const settingsBtn = document.getElementById('header-settings-btn');
+    if (settingsBtn) { settingsBtn.classList.remove('hidden'); settingsBtn.classList.add('flex'); }
     if (avatarEl) {
       avatarEl.classList.remove('hidden');
       avatarEl.title = `${currentAuthUser.fullName} (@${currentAuthUser.username}) — Bấm xem tài khoản`;
@@ -6492,6 +6497,8 @@ function updateAuthUI() {
     });
   } else {
     if (loginBtn) loginBtn.classList.remove('hidden');
+    const settingsBtn2 = document.getElementById('header-settings-btn');
+    if (settingsBtn2) { settingsBtn2.classList.add('hidden'); settingsBtn2.classList.remove('flex'); }
     if (avatarEl) {
       avatarEl.classList.add('hidden');
     }
@@ -6848,6 +6855,9 @@ function openAccountModal() {
         </form>
 
         <div class="space-y-2">
+          <button onclick="closeModal('account-modal'); showView('settings')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition cursor-pointer">
+            ⚙️ Cài đặt tài khoản & học tập
+          </button>
           <button onclick="closeModal('account-modal'); showView('dashboard')" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#5648ee] font-black text-xs transition cursor-pointer">
             📊 Xem Dashboard Cá Nhân
           </button>
@@ -6981,3 +6991,297 @@ async function logoutUser() {
 
 
 
+
+// ================= SETTINGS PAGE (PROFILE / PASSWORD / LEARNING PREFERENCES) =================
+function settingsToggleHtml(label, desc, icon, isOn, onclickFn) {
+  return `
+    <div onclick="${onclickFn}" class="p-3 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 cursor-pointer select-none transition">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-[#5648ee] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+          <i data-lucide="${icon}" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-900">${label}</div>
+          <div class="text-[11px] text-slate-500 font-medium">${desc}</div>
+        </div>
+      </div>
+      <div class="w-12 h-7 rounded-full ${isOn ? 'bg-[#5648ee]' : 'bg-slate-300'} p-1 transition-colors duration-200 flex items-center flex-shrink-0">
+        <div class="w-5 h-5 rounded-full bg-white shadow-sm transform ${isOn ? 'translate-x-5' : 'translate-x-0'} transition-transform duration-200"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSettingsView() {
+  const container = document.getElementById('view-settings');
+  if (!container) return;
+  if (!currentAuthUser) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const u = currentAuthUser;
+  const vs = getVocabSettings();
+  const es = getExamSettings();
+  const safeName = String(u.fullName || '').replace(/"/g, '&quot;');
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Cài đặt</h1>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Quản lý tài khoản và tuỳ chỉnh cách học của bạn.</p>
+      </div>
+      <button onclick="showView('home')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-black text-slate-700 transition cursor-pointer">← Về trang chủ</button>
+    </div>
+
+    <div id="settings-msg" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
+
+    <!-- PROFILE -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
+      <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Hồ sơ</h2>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="w-24 h-24 rounded-full overflow-hidden ring-4 ring-indigo-100 shadow-md flex-shrink-0">
+          <img src="${u.avatar || '/mihi.jpg'}" alt="Avatar" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs text-slate-500 font-semibold mb-2">@${u.username}${u.email ? ` • ${u.email}` : ''}</div>
+          <div class="flex flex-wrap gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white text-xs font-black transition cursor-pointer">
+              📷 Đổi ảnh đại diện
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleAvatarFileChosen(this)">
+            </label>
+            <button onclick="resetAvatarToDefault()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition cursor-pointer">Dùng ảnh mặc định</button>
+          </div>
+        </div>
+      </div>
+
+      <form onsubmit="submitSettingsProfile(event)" class="mt-5">
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">Tên hiển thị</label>
+        <div class="flex gap-2">
+          <input id="settings-fullname" type="text" required value="${safeName}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white text-xs font-black transition cursor-pointer">Lưu</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PASSWORD -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
+      <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Đổi mật khẩu</h2>
+      <form onsubmit="submitChangePassword(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu hiện tại <span class="text-slate-400 font-semibold">(bỏ trống nếu tài khoản đăng ký bằng Google)</span></label>
+          <input id="settings-pass-current" type="password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+            <input id="settings-pass-new" type="password" minlength="6" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Nhập lại mật khẩu mới</label>
+            <input id="settings-pass-confirm" type="password" minlength="6" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+          </div>
+        </div>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white text-xs font-black transition cursor-pointer">Cập nhật mật khẩu</button>
+      </form>
+    </section>
+
+    <!-- VOCAB SETTINGS -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
+      <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Học từ vựng</h2>
+      <div class="space-y-3">
+        ${settingsToggleHtml('Tự phát âm khi vào từ mới', 'Tự động đọc từ (giọng Anh - Mỹ) mỗi khi chuyển thẻ / câu hỏi.', 'volume-2', vs.autoPronounce, 'toggleSettingsVocabAuto()')}
+        ${settingsToggleHtml('Hiển thị phím tắt', 'Hiện thanh gợi ý phím tắt trong màn hình học từ vựng.', 'keyboard', vs.showShortcuts, 'toggleSettingsVocabShortcuts()')}
+      </div>
+    </section>
+
+    <!-- EXAM SETTINGS -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
+      <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Làm bài thi & nghe audio</h2>
+      <div class="space-y-3">
+        ${settingsToggleHtml('Tự phát audio khi vào câu', 'Tự động phát audio của phần nghe khi chuyển sang câu mới.', 'play', es.autoAudio, 'toggleSettingsExamAuto()')}
+        ${settingsToggleHtml('Hiển thị phím tắt', 'Hiện thanh gợi ý phím tắt trong phòng thi.', 'keyboard', es.showShortcuts, 'toggleSettingsExamShortcuts()')}
+      </div>
+    </section>
+
+    <!-- OTHER -->
+    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
+      <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Khác</h2>
+      <div class="space-y-3">
+        <div class="p-3 px-4 rounded-2xl bg-slate-50 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-bold text-slate-900">Giao diện sáng / tối</div>
+            <div class="text-[11px] text-slate-500 font-medium">Đổi nền sáng hoặc tối cho toàn bộ trang web.</div>
+          </div>
+          <button onclick="toggleDarkMode()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black text-slate-700 transition cursor-pointer flex-shrink-0">Đổi giao diện</button>
+        </div>
+        <div class="p-3 px-4 rounded-2xl bg-slate-50 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-bold text-slate-900">Nhắc nhở học tập (Telegram)</div>
+            <div class="text-[11px] text-slate-500 font-medium">Cài giờ nhắc học và kết nối bot Telegram.</div>
+          </div>
+          <button onclick="openReminderSettingsModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black text-slate-700 transition cursor-pointer flex-shrink-0">Mở cài đặt</button>
+        </div>
+      </div>
+    </section>
+
+    <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-sm transition cursor-pointer">🚪 Đăng xuất</button>
+  `;
+  if (window.lucide) lucide.createIcons();
+}
+
+function showSettingsMessage(msg, ok = true) {
+  const el = document.getElementById('settings-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `mb-4 p-3 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-rose-50 border border-rose-200 text-rose-700'}`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleSettingsVocabAuto() {
+  const s = getVocabSettings();
+  s.autoPronounce = !s.autoPronounce;
+  saveVocabSettings(s);
+  renderSettingsView();
+}
+
+function toggleSettingsVocabShortcuts() {
+  const s = getVocabSettings();
+  s.showShortcuts = !s.showShortcuts;
+  saveVocabSettings(s);
+  if (typeof applyShortcutHintsVisibility === 'function') applyShortcutHintsVisibility();
+  renderSettingsView();
+}
+
+function toggleSettingsExamAuto() {
+  const s = getExamSettings();
+  s.autoAudio = !s.autoAudio;
+  saveExamSettings(s);
+  renderSettingsView();
+}
+
+function toggleSettingsExamShortcuts() {
+  const s = getExamSettings();
+  s.showShortcuts = !s.showShortcuts;
+  saveExamSettings(s);
+  if (typeof applyShortcutHintsVisibility === 'function') applyShortcutHintsVisibility();
+  renderSettingsView();
+}
+
+async function submitSettingsProfile(e) {
+  e.preventDefault();
+  const token = getAuthToken();
+  if (!token) return;
+  const fullName = (document.getElementById('settings-fullname')?.value || '').trim();
+  if (!fullName) return;
+  try {
+    const res = await fetch('/api/auth/update-profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ fullName })
+    });
+    const data = await res.json();
+    if (res.ok && data.user) {
+      setAuthSession(token, data.user);
+      renderSettingsView();
+      showSettingsMessage('✅ Đã cập nhật tên hiển thị.');
+    } else {
+      showSettingsMessage(data.error || 'Không thể cập nhật tên.', false);
+    }
+  } catch (err) {
+    showSettingsMessage('Lỗi kết nối máy chủ.', false);
+  }
+}
+
+function resizeImageFileToDataUrl(file, size = 256) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Không đọc được ảnh.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Ảnh không hợp lệ.'));
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveAvatar(avatarValue) {
+  const token = getAuthToken();
+  if (!token) return;
+  try {
+    const res = await fetch('/api/auth/update-avatar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ avatar: avatarValue })
+    });
+    const data = await res.json();
+    if (res.ok && data.user) {
+      setAuthSession(token, data.user);
+      renderSettingsView();
+      showSettingsMessage('✅ Đã cập nhật ảnh đại diện.');
+    } else {
+      showSettingsMessage(data.error || 'Không thể cập nhật ảnh.', false);
+    }
+  } catch (err) {
+    showSettingsMessage('Lỗi kết nối máy chủ.', false);
+  }
+}
+
+async function handleAvatarFileChosen(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await resizeImageFileToDataUrl(file);
+    await saveAvatar(dataUrl);
+  } catch (err) {
+    showSettingsMessage(err.message || 'Không thể xử lý ảnh.', false);
+  }
+  input.value = '';
+}
+
+function resetAvatarToDefault() {
+  saveAvatar('');
+}
+
+async function submitChangePassword(e) {
+  e.preventDefault();
+  const token = getAuthToken();
+  if (!token) return;
+  const currentPassword = document.getElementById('settings-pass-current')?.value || '';
+  const newPassword = document.getElementById('settings-pass-new')?.value || '';
+  const confirmPassword = document.getElementById('settings-pass-confirm')?.value || '';
+  if (newPassword !== confirmPassword) {
+    showSettingsMessage('Mật khẩu nhập lại không khớp.', false);
+    return;
+  }
+  try {
+    const res = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      ['settings-pass-current', 'settings-pass-new', 'settings-pass-confirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      showSettingsMessage('✅ Đã đổi mật khẩu thành công.');
+    } else {
+      showSettingsMessage(data.error || 'Không thể đổi mật khẩu.', false);
+    }
+  } catch (err) {
+    showSettingsMessage('Lỗi kết nối máy chủ.', false);
+  }
+}

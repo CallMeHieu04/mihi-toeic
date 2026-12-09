@@ -139,6 +139,11 @@
           <i data-lucide="log-in" class="w-3.5 h-3.5"></i> <span>Đăng nhập</span>
         </button>
 
+        <!-- Settings Button (shown ONLY when logged in) -->
+        <button id="header-settings-btn" onclick="showView('settings')" class="hidden items-center justify-center w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition cursor-pointer flex-shrink-0" title="Cài đặt">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+
         <!-- User Avatar (shown ONLY when logged in) -->
         <div id="header-user-avatar" onclick="handleHeaderUserClick()" class="hidden w-9 h-9 rounded-full overflow-hidden shadow-md ring-2 ring-indigo-200 cursor-pointer hover:scale-105 active:scale-95 transition flex-shrink-0" title="Tài khoản">
           <img src="/mihi.jpg" alt="Avatar" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="user-avatar-img w-full h-full object-cover">
@@ -1293,6 +1298,9 @@
         <div id="history-container"></div>
       </div>
     </div>
+
+    <!-- ================= VIEW 7: SETTINGS ================= -->
+    <div id="view-settings" class="view-panel hidden max-w-3xl mx-auto px-4 sm:px-6 py-8"></div>
 
     <!-- ================= VIEW 6: DASHBOARD (STUDY TIME & STATS) ================= -->
     <div id="view-dashboard" class="view-panel hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
