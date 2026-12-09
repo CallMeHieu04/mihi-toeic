@@ -657,21 +657,47 @@ function writeWrongVocabList(list) {
   fs.writeFileSync(filePath, JSON.stringify(list, null, 2), 'utf-8');
 }
 
+// Per-user wrong vocab (global wrong_vocab.json is kept only for owner account used by Telegram bot)
+function readUserWrongVocab(session) {
+  if (!session) return [];
+  const p = readJsonSafe(getUserProgressPath(session.userId), {});
+  return Array.isArray(p.wrongVocab) ? p.wrongVocab : [];
+}
+
+function writeUserWrongVocab(session, list) {
+  if (!session) return;
+  const pPath = getUserProgressPath(session.userId);
+  const p = readJsonSafe(pPath, {
+    streak: null,
+    studyTime: null,
+    wrongVocab: [],
+    flashcardProgress: {},
+    history: []
+  });
+  p.wrongVocab = list;
+  writeJsonSafe(pPath, p);
+  if (session.username === 'hieumihi04') writeWrongVocabList(list);
+}
+
 app.get('/api/wrong-vocab', (req, res) => {
-  const list = readWrongVocabList();
+  const session = getSessionFromReq(req);
+  if (!session) return res.json({ items: [], today: getVnDateOffsetStr(0) });
+  const list = readUserWrongVocab(session);
   list.sort((a, b) => (a.reviewDueDate || '').localeCompare(b.reviewDueDate || ''));
   res.json({ items: list, today: getVnDateOffsetStr(0) });
 });
 
 app.post('/api/wrong-vocab/add', (req, res) => {
   try {
+    const session = getSessionFromReq(req);
+    if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
     const body = req.body || {};
     const incoming = Array.isArray(body.cards) ? body.cards : (body.card ? [body.card] : []);
     if (incoming.length === 0) return res.status(400).json({ error: 'No card provided' });
 
     const today = getVnDateOffsetStr(0);
     const dueDate = getVnDateOffsetStr(3);
-    const list = readWrongVocabList();
+    const list = readUserWrongVocab(session);
 
     incoming.forEach(c => {
       if (!c || !c.word) return;
@@ -700,7 +726,7 @@ app.post('/api/wrong-vocab/add', (req, res) => {
       }
     });
 
-    writeWrongVocabList(list);
+    writeUserWrongVocab(session, list);
     res.json({ success: true, items: list, today });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -709,15 +735,17 @@ app.post('/api/wrong-vocab/add', (req, res) => {
 
 app.post('/api/wrong-vocab/mastered', (req, res) => {
   try {
+    const session = getSessionFromReq(req);
+    if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
     const { id, word } = req.body || {};
     const wordKey = word ? String(word).trim().toLowerCase() : '';
-    let list = readWrongVocabList();
+    let list = readUserWrongVocab(session);
     list = list.filter(x => {
       if (id && x.id === id) return false;
       if (wordKey && x.word && x.word.toLowerCase() === wordKey) return false;
       return true;
     });
-    writeWrongVocabList(list);
+    writeUserWrongVocab(session, list);
     res.json({ success: true, items: list });
   } catch (err) {
     res.status(500).json({ error: err.message });

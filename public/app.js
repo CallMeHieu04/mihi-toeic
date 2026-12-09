@@ -6135,6 +6135,13 @@ function saveLocalWrongVocab(list) {
   } catch (e) {}
 }
 
+function wrongVocabHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  const t = getAuthToken();
+  if (t) h['Authorization'] = `Bearer ${t}`;
+  return h;
+}
+
 async function loadWrongVocab() {
   if (!currentAuthUser || !getAuthToken()) {
     wrongVocabList = [];
@@ -6146,7 +6153,7 @@ async function loadWrongVocab() {
   renderHomeWrongVocabSection();
 
   try {
-    const res = await fetch('/api/wrong-vocab');
+    const res = await fetch('/api/wrong-vocab', { headers: wrongVocabHeaders() });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.items)) {
@@ -6158,7 +6165,7 @@ async function loadWrongVocab() {
           // Sync local items up to server
           fetch('/api/wrong-vocab/add', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: wrongVocabHeaders(),
             body: JSON.stringify({ cards: wrongVocabList })
           }).catch(() => {});
         }
@@ -6206,7 +6213,7 @@ async function recordWrongVocabWord(card) {
   try {
     const res = await fetch('/api/wrong-vocab/add', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: wrongVocabHeaders(),
       body: JSON.stringify({ card: payloadCard })
     });
     if (res.ok) {
@@ -6235,7 +6242,7 @@ async function markWrongVocabMastered(id, word, silent = false) {
   try {
     const res = await fetch('/api/wrong-vocab/mastered', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: wrongVocabHeaders(),
       body: JSON.stringify({ id, word })
     });
     if (res.ok) {
@@ -6666,7 +6673,7 @@ async function handleGoogleCredentialResponse(response) {
       return;
     }
     setAuthSession(data.token, data.user);
-    if (data.isNewUser) {
+    if (true) { // always start from clean local cache; server holds per-account progress
       try {
         localStorage.removeItem(STREAK_STORAGE_KEY);
         localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
@@ -6736,7 +6743,7 @@ async function submitAuthLogin(e) {
       return;
     }
     setAuthSession(data.token, data.user);
-    if (data.isNewUser) {
+    if (true) { // always start from clean local cache; server holds per-account progress
       try {
         localStorage.removeItem(STREAK_STORAGE_KEY);
         localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
@@ -6780,7 +6787,7 @@ async function submitAuthRegister(e) {
       return;
     }
     setAuthSession(data.token, data.user);
-    if (data.isNewUser) {
+    if (true) { // always start from clean local cache; server holds per-account progress
       try {
         localStorage.removeItem(STREAK_STORAGE_KEY);
         localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
