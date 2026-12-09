@@ -4,6 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+// Prefer IPv4 for outbound requests (Telegram API) regardless of how the process was started
+try { require('dns').setDefaultResultOrder('ipv4first'); } catch (e) {}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
