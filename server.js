@@ -1052,7 +1052,7 @@ function mergeStreakObjects(a, b) {
   const lastActiveA = a.lastActiveDate || '';
   const lastActiveB = b.lastActiveDate || '';
   const lastActiveDate = lastActiveA >= lastActiveB ? lastActiveA : lastActiveB;
-  const startDate = (a.startDate && b.startDate) ? (a.startDate <= b.startDate ? a.startDate : b.startDate) : (a.startDate || b.startDate || '2026-11-22');
+  const startDate = (a.startDate && b.startDate) ? (a.startDate <= b.startDate ? a.startDate : b.startDate) : (a.startDate || b.startDate || getVnDateOffsetStr(0));
 
   return {
     currentStreak: Math.max(a.currentStreak || 0, b.currentStreak || 0),
@@ -1064,6 +1064,80 @@ function mergeStreakObjects(a, b) {
   };
 }
 
+function getRequiredStreakSecondsServer(startDateStr, todayStr) {
+  const start = new Date((startDateStr || todayStr) + 'T00:00:00');
+  const cur = new Date(todayStr + 'T00:00:00');
+  const diffDays = Math.max(0, Math.floor((cur - start) / 86400000));
+  if (diffDays < 14) return 15 * 60;
+  if (diffDays < 28) return 30 * 60;
+  return 60 * 60;
+}
+
+function sanitizeUserStreak(streak, studyTime, userCreatedAt) {
+  const today = getVnDateOffsetStr(0);
+  const yesterday = getVnDateOffsetStr(-1);
+  if (!streak || typeof streak !== 'object') {
+    return {
+      currentStreak: 0,
+      bestStreak: 0,
+      totalDays: 0,
+      startDate: today,
+      lastActiveDate: null,
+      history: []
+    };
+  }
+
+  let history = [...new Set(Array.isArray(streak.history) ? streak.history.filter(Boolean) : [])].sort();
+  const userCreatedDate = userCreatedAt
+    ? new Date(new Date(userCreatedAt).getTime() + 7 * 3600000).toISOString().slice(0, 10)
+    : today;
+
+  let startDate = streak.startDate || (history[0] || userCreatedDate || today);
+  if (history.length === 0 || history[0] >= userCreatedDate) {
+    if (startDate < userCreatedDate) startDate = userCreatedDate;
+  }
+
+  const todaySeconds = (studyTime && studyTime.daily && studyTime.daily[today] && studyTime.daily[today].total) || 0;
+  const reqSec = getRequiredStreakSecondsServer(startDate, today);
+
+  if (todaySeconds < reqSec && (streak.lastActiveDate === today || history.includes(today))) {
+    history = history.filter(d => d !== today);
+    const lastActiveDate = history.length > 0 ? history[history.length - 1] : null;
+    const totalDays = history.length;
+
+    let currentStreak = 0;
+    if (lastActiveDate === yesterday) {
+      let checkDate = yesterday;
+      const historySet = new Set(history);
+      while (historySet.has(checkDate)) {
+        currentStreak++;
+        const dt = new Date(checkDate + 'T00:00:00Z');
+        dt.setUTCDate(dt.getUTCDate() - 1);
+        checkDate = dt.toISOString().slice(0, 10);
+      }
+    }
+
+    const bestStreak = totalDays === 0
+      ? 0
+      : Math.max(currentStreak, Math.min(streak.bestStreak || 0, totalDays));
+
+    return {
+      currentStreak,
+      bestStreak,
+      totalDays,
+      startDate,
+      lastActiveDate,
+      history
+    };
+  }
+
+  return {
+    ...streak,
+    startDate,
+    history
+  };
+}
+
 app.get('/api/auth/progress', (req, res) => {
   const token = getAuthTokenFromReq(req);
   const sessions = readJsonSafe(SESSIONS_FILE, {});
@@ -1071,7 +1145,8 @@ app.get('/api/auth/progress', (req, res) => {
   if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
 
   const today = getVnDateOffsetStr(0);
-  const progress = readJsonSafe(getUserProgressPath(session.userId), {
+  const pPath = getUserProgressPath(session.userId);
+  const progress = readJsonSafe(pPath, {
     streak: {
       currentStreak: 0,
       bestStreak: 0,
@@ -1085,6 +1160,15 @@ app.get('/api/auth/progress', (req, res) => {
     flashcardProgress: {},
     history: []
   });
+
+  const users = readJsonSafe(USERS_FILE, []);
+  const user = users.find(u => u.id === session.userId);
+  const prevJson = JSON.stringify(progress.streak || null);
+  progress.streak = sanitizeUserStreak(progress.streak, progress.studyTime, user && user.createdAt);
+  if (JSON.stringify(progress.streak) !== prevJson) {
+    writeJsonSafe(pPath, progress);
+  }
+
   res.json({ success: true, progress });
 });
 
@@ -1105,9 +1189,18 @@ app.post('/api/auth/progress', (req, res) => {
       history: []
     });
 
+    const users = readJsonSafe(USERS_FILE, []);
+    const user = users.find(u => u.id === session.userId);
+    const mergedStudyTime = mergeStudyTimeObjects(existing.studyTime, incoming.studyTime);
+    const mergedStreak = sanitizeUserStreak(
+      mergeStreakObjects(existing.streak, incoming.streak),
+      mergedStudyTime,
+      user && user.createdAt
+    );
+
     const merged = {
-      streak: mergeStreakObjects(existing.streak, incoming.streak),
-      studyTime: mergeStudyTimeObjects(existing.studyTime, incoming.studyTime),
+      streak: mergedStreak,
+      studyTime: mergedStudyTime,
       wrongVocab: (Array.isArray(incoming.wrongVocab) && incoming.wrongVocab.length > 0)
         ? incoming.wrongVocab
         : (existing.wrongVocab || []),

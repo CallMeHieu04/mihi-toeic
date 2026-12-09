@@ -4539,9 +4539,9 @@ function toggleFullScreen() {
 const STREAK_STORAGE_KEY = 'mihi_toeic_streak_v1';
 const DEFAULT_STREAK_START_DATE = '2026-11-22';
 
-function getStreakGoalInfo(startDateStr = DEFAULT_STREAK_START_DATE, todayStr = null) {
+function getStreakGoalInfo(startDateStr, todayStr = null) {
   const today = todayStr || getLocalDateString();
-  const start = new Date((startDateStr || DEFAULT_STREAK_START_DATE) + 'T00:00:00');
+  const start = new Date((startDateStr || today) + 'T00:00:00');
   const cur = new Date(today + 'T00:00:00');
   const diffDays = Math.max(0, Math.floor((cur - start) / 86400000));
 
@@ -4643,8 +4643,51 @@ function saveStreakData(data) {
   }
 }
 
+function sanitizeTodayStreak(data) {
+  if (!data || typeof data !== 'object') return data;
+  const today = getLocalDateString();
+  const yesterday = getYesterdayDateString();
+  if (!data.startDate) {
+    data.startDate = (Array.isArray(data.history) && data.history[0]) || today;
+  }
+
+  const hasToday = data.lastActiveDate === today || (Array.isArray(data.history) && data.history.includes(today));
+  if (hasToday) {
+    const todaySeconds = getTodayLocalStudySeconds();
+    const goalInfo = getStreakGoalInfo(data.startDate, today);
+    if (todaySeconds < goalInfo.requiredSeconds) {
+      data.history = (Array.isArray(data.history) ? data.history : []).filter(d => d !== today);
+      data.lastActiveDate = data.history.length > 0 ? data.history[data.history.length - 1] : null;
+      data.totalDays = data.history.length;
+
+      let currentStreak = 0;
+      if (data.lastActiveDate === yesterday) {
+        let checkDate = yesterday;
+        const historySet = new Set(data.history);
+        while (historySet.has(checkDate)) {
+          currentStreak++;
+          const dt = new Date(checkDate + 'T00:00:00');
+          dt.setDate(dt.getDate() - 1);
+          checkDate = getLocalDateString(dt);
+        }
+      }
+      data.currentStreak = currentStreak;
+      if (data.totalDays === 0) {
+        data.bestStreak = 0;
+      } else {
+        data.bestStreak = Math.max(currentStreak, Math.min(data.bestStreak || 0, data.totalDays));
+      }
+
+      try {
+        localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+  }
+  return data;
+}
+
 function initStreak() {
-  const data = getStreakData();
+  const data = sanitizeTodayStreak(getStreakData());
   const today = getLocalDateString();
   const yesterday = getYesterdayDateString();
 
@@ -4660,10 +4703,10 @@ function initStreak() {
 
 function recordStreakActivity(actionName = 'học bài') {
   const data = getStreakData();
-  if (!data.startDate) {
-    data.startDate = (Array.isArray(data.history) && data.history[0]) || DEFAULT_STREAK_START_DATE;
-  }
   const today = getLocalDateString();
+  if (!data.startDate) {
+    data.startDate = (Array.isArray(data.history) && data.history[0]) || today;
+  }
   const yesterday = getYesterdayDateString();
 
   // Require minimum daily study time (15p -> 30p -> 60p) to light streak
@@ -4705,7 +4748,7 @@ function recordStreakActivity(actionName = 'học bài') {
 function checkInStreakManually() {
   const data = getStreakData();
   const today = getLocalDateString();
-  const goalInfo = getStreakGoalInfo(data.startDate || DEFAULT_STREAK_START_DATE, today);
+  const goalInfo = getStreakGoalInfo(data.startDate || today, today);
   const todaySeconds = getTodayLocalStudySeconds();
 
   if (todaySeconds < goalInfo.requiredSeconds) {
@@ -4722,6 +4765,7 @@ function checkInStreakManually() {
 function updateStreakUI(data) {
   const isLoggedIn = !!(typeof currentAuthUser !== 'undefined' && currentAuthUser && getAuthToken());
   if (!data) data = getStreakData();
+  if (isLoggedIn) data = sanitizeTodayStreak(data);
   const today = getLocalDateString();
   const isTodayActive = isLoggedIn && (data.lastActiveDate === today);
   const displayStreak = isLoggedIn ? (data.currentStreak || 0) : 0;
