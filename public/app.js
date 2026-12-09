@@ -6524,10 +6524,9 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
 
   document.body.insertAdjacentHTML('beforeend', modalHtml);
   switchAuthTab(defaultTab);
-  initGoogleSignInButton();
 }
 
-async function initGoogleSignInButton(retryCount = 0) {
+async function initGoogleSignInButton(tab = 'login', retryCount = 0) {
   const container = document.getElementById('google-signin-btn-container');
   if (!container) return;
 
@@ -6552,14 +6551,15 @@ async function initGoogleSignInButton(retryCount = 0) {
         theme: document.body.classList.contains('dark-mode') ? 'filled_black' : 'outline',
         size: 'large',
         width: 360,
-        text: 'continue_with',
+        text: tab === 'register' ? 'signup_with' : 'signin_with',
         shape: 'pill',
         locale: 'vi'
       });
     } else if (retryCount < 15) {
-      setTimeout(() => initGoogleSignInButton(retryCount + 1), 250);
+      setTimeout(() => initGoogleSignInButton(window._currentAuthTab || tab, retryCount + 1), 250);
     }
   } else {
+    const label = tab === 'register' ? 'Đăng ký bằng tài khoản Google' : 'Đăng nhập bằng tài khoản Google';
     container.innerHTML = `
       <button type="button" onclick="showAuthError('Chức năng Google chưa có GOOGLE_CLIENT_ID. Vui lòng tạo OAuth 2.0 Client ID trên Google Cloud Console rồi thêm vào biến môi trường GOOGLE_CLIENT_ID trên Render hoặc file data/google_auth_config.json.')" class="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2.5 shadow-2xs transition cursor-pointer">
         <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
@@ -6568,7 +6568,7 @@ async function initGoogleSignInButton(retryCount = 0) {
           <path fill="#FBBC05" d="M5.02 14c-.25-.72-.39-1.49-.39-2.28s.14-1.56.39-2.28V6.3H1.01C.37 7.58 0 9.01 0 10.5s.37 2.92 1.01 4.2l4.01-3.14z"/>
           <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.03 2.85 1.01 7.01l4.01 3.14C6 6.94 8.75 4.75 12 4.75z"/>
         </svg>
-        <span>Tiếp tục với Google</span>
+        <span>${label}</span>
       </button>
     `;
   }
@@ -6600,6 +6600,7 @@ async function handleGoogleCredentialResponse(response) {
 }
 
 function switchAuthTab(tab) {
+  window._currentAuthTab = tab;
   const loginTab = document.getElementById('auth-tab-login');
   const regTab = document.getElementById('auth-tab-register');
   const loginForm = document.getElementById('auth-login-form');
@@ -6618,6 +6619,7 @@ function switchAuthTab(tab) {
     if (loginTab) loginTab.className = 'py-2 rounded-xl bg-white text-[#5648ee] shadow-2xs transition cursor-pointer';
     if (regTab) regTab.className = 'py-2 rounded-xl text-slate-500 hover:text-slate-800 transition cursor-pointer';
   }
+  initGoogleSignInButton(tab);
 }
 
 function toggleAuthPasswordVisibility(inputId) {
