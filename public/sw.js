@@ -1,8 +1,8 @@
 // MiHi TOEIC Service Worker for Daily Reminders, Web Push & PWA
-const CACHE_NAME = 'mihi-offline-v3';
+const CACHE_NAME = 'mihi-offline-v4';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(['/offline.html','/app-192.png','/app-512.png'])).then(()=>self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(['/offline.html','/apple-touch-icon.png','/app-192.png','/app-512.png'])).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
