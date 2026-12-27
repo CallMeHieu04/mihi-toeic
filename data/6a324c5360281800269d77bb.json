@@ -27,8 +27,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "onfirm",
+              "letter": "B",
+              "text": "confirm",
               "raw": "confirm",
               "isCorrect": true
             },
@@ -45,7 +45,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "B",
           "explanationHtml": "<p style=\"text-align: justify;\">\"Confirm\" means to verify or officially state that something is correct. In business emails, it is very common to write to confirm an order after discussing it by phone.</p>\n\n<ul>\n\t<li data-end=\"441\" data-start=\"380\"><strong data-end=\"392\" data-start=\"382\">notify</strong> = inform someone about something (wrong meaning)</li>\n\t<li data-end=\"496\" data-start=\"442\"><strong data-end=\"453\" data-start=\"444\">refer</strong> = mention or direct attention to something</li>\n\t<li data-end=\"553\" data-start=\"497\"><strong data-end=\"510\" data-start=\"499\">respect</strong> = admire or show consideration for someone</li>\n</ul>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p style=\"text-align: justify;\">\"Confirm\" means to verify or officially state that something is correct. In business emails, it is very common to write to confirm an order after discussing it by phone.</p>\n\n<ul>\n\t<li data-end=\"441\" data-start=\"380\"><strong data-end=\"392\" data-start=\"382\">notify</strong> = inform someone about something (wrong meaning)</li>\n\t<li data-end=\"496\" data-start=\"442\"><strong data-end=\"453\" data-start=\"444\">refer</strong> = mention or direct attention to something</li>\n\t<li data-end=\"553\" data-start=\"497\"><strong data-end=\"510\" data-start=\"499\">respect</strong> = admire or show consideration for someone</li>\n</ul>\n"
@@ -65,7 +65,7 @@
             },
             {
               "letter": "B",
-              "text": "elow",
+              "text": "below",
               "raw": "below",
               "isCorrect": false
             },
@@ -96,7 +96,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "sked",
+              "text": "asked",
               "raw": "asked",
               "isCorrect": false
             },
@@ -108,13 +108,13 @@
             },
             {
               "letter": "C",
-              "text": "harged",
+              "text": "charged",
               "raw": "charged",
               "isCorrect": true
             },
             {
-              "letter": "B",
-              "text": "ought",
+              "letter": "D",
+              "text": "bought",
               "raw": "bought",
               "isCorrect": false
             }
@@ -150,8 +150,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "rrangement",
+              "letter": "D",
+              "text": "arrangement",
               "raw": "arrangement",
               "isCorrect": false
             }
@@ -181,13 +181,13 @@
           "choices": [
             {
               "letter": "A",
-              "text": "gree",
+              "text": "agree",
               "raw": "agree",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ffirmation",
+              "letter": "B",
+              "text": "affirmation",
               "raw": "affirmation",
               "isCorrect": false
             },
@@ -236,7 +236,7 @@
             },
             {
               "letter": "D",
-              "text": "eposited",
+              "text": "deposited",
               "raw": "deposited",
               "isCorrect": true
             }
@@ -254,8 +254,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "onsultation",
+              "letter": "A",
+              "text": "consultation",
               "raw": "consultation",
               "isCorrect": true
             },
@@ -273,12 +273,12 @@
             },
             {
               "letter": "D",
-              "text": "enomination",
+              "text": "denomination",
               "raw": "denomination",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "A",
           "explanationHtml": "<p data-end=\"1510\" data-start=\"1439\">A <strong data-end=\"1457\" data-start=\"1441\">consultation</strong> is a meeting to discuss a problem or receive advice.</p>\n\n<p data-end=\"1613\" data-start=\"1512\">The office is inviting Mrs. Whitman to make an appointment to discuss possible child-care assistance.</p>\n\n<ul>\n\t<li data-end=\"1697\" data-start=\"1634\"><strong data-end=\"1652\" data-start=\"1636\">denomination</strong> = a type or value of money/religious group&nbsp;</li>\n\t<li data-end=\"1740\" data-start=\"1698\"><strong data-end=\"1714\" data-start=\"1700\">remittance</strong> = money sent to someone&nbsp;</li>\n\t<li data-end=\"1786\" data-start=\"1741\"><strong data-end=\"1754\" data-start=\"1743\">talking</strong> = informal and unnatural here&nbsp;</li>\n</ul>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p data-end=\"1510\" data-start=\"1439\">A <strong data-end=\"1457\" data-start=\"1441\">consultation</strong> is a meeting to discuss a problem or receive advice.</p>\n\n<p data-end=\"1613\" data-start=\"1512\">The office is inviting Mrs. Whitman to make an appointment to discuss possible child-care assistance.</p>\n\n<ul>\n\t<li data-end=\"1697\" data-start=\"1634\"><strong data-end=\"1652\" data-start=\"1636\">denomination</strong> = a type or value of money/religious group&nbsp;</li>\n\t<li data-end=\"1740\" data-start=\"1698\"><strong data-end=\"1714\" data-start=\"1700\">remittance</strong> = money sent to someone&nbsp;</li>\n\t<li data-end=\"1786\" data-start=\"1741\"><strong data-end=\"1754\" data-start=\"1743\">talking</strong> = informal and unnatural here&nbsp;</li>\n</ul>\n"
@@ -340,7 +340,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "lot of",
+              "text": "a lot of",
               "raw": "a lot of ",
               "isCorrect": true
             },
@@ -377,7 +377,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "roused",
+              "text": "aroused",
               "raw": "aroused",
               "isCorrect": false
             },
@@ -388,8 +388,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "roused more",
+              "letter": "C",
+              "text": "aroused more",
               "raw": "aroused more",
               "isCorrect": true
             },
@@ -400,7 +400,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p data-end=\"930\" data-start=\"872\"><strong data-end=\"891\" data-start=\"872\">Arouse interest</strong> = make people interested in something.</p>\n\n<p data-end=\"1039\" data-start=\"932\">Because the sentence contains <strong data-end=\"995\" data-start=\"962\">\"than the clothes themselves\"</strong>, a comparative form (<strong data-end=\"1025\" data-start=\"1017\">more</strong>) is required.</p>\n\n<ul>\n\t<li data-end=\"1109\" data-start=\"1060\"><strong data-end=\"1073\" data-start=\"1062\">aroused</strong> &nbsp;→ missing the comparison (\"more\")</li>\n\t<li data-end=\"1180\" data-start=\"1110\"><strong data-end=\"1125\" data-start=\"1112\">made more</strong> &nbsp;→ we say <em data-end=\"1154\" data-start=\"1137\">arouse interest</em>, not <em data-end=\"1180\" data-start=\"1160\">make more interest</em></li>\n\t<li data-end=\"1276\" data-start=\"1181\"><strong data-end=\"1195\" data-start=\"1183\">provoked</strong> &nbsp;→ usually provokes reactions, anger, controversy, not interest in this context</li>\n</ul>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p data-end=\"930\" data-start=\"872\"><strong data-end=\"891\" data-start=\"872\">Arouse interest</strong> = make people interested in something.</p>\n\n<p data-end=\"1039\" data-start=\"932\">Because the sentence contains <strong data-end=\"995\" data-start=\"962\">\"than the clothes themselves\"</strong>, a comparative form (<strong data-end=\"1025\" data-start=\"1017\">more</strong>) is required.</p>\n\n<ul>\n\t<li data-end=\"1109\" data-start=\"1060\"><strong data-end=\"1073\" data-start=\"1062\">aroused</strong> &nbsp;→ missing the comparison (\"more\")</li>\n\t<li data-end=\"1180\" data-start=\"1110\"><strong data-end=\"1125\" data-start=\"1112\">made more</strong> &nbsp;→ we say <em data-end=\"1154\" data-start=\"1137\">arouse interest</em>, not <em data-end=\"1180\" data-start=\"1160\">make more interest</em></li>\n\t<li data-end=\"1276\" data-start=\"1181\"><strong data-end=\"1195\" data-start=\"1183\">provoked</strong> &nbsp;→ usually provokes reactions, anger, controversy, not interest in this context</li>\n</ul>\n"
@@ -420,13 +420,13 @@
             },
             {
               "letter": "B",
-              "text": "argain",
+              "text": "bargain",
               "raw": "bargain",
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "iscount",
+              "letter": "C",
+              "text": "discount",
               "raw": "discount",
               "isCorrect": true
             },
@@ -437,7 +437,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "D",
+          "correctAnswer": "C",
           "explanationHtml": "<p>The fixed expression is: \"at a discount\" =&gt;&nbsp;&nbsp;meaning <strong data-end=\"1638\" data-start=\"1616\">at a reduced price</strong>.</p>\n\n<ul>\n\t<li data-end=\"1706\" data-start=\"1660\"><strong data-end=\"1673\" data-start=\"1662\">bargain</strong> &nbsp;→ usually \"at a bargain price\"</li>\n\t<li data-end=\"1760\" data-start=\"1707\"><strong data-end=\"1727\" data-start=\"1709\">major retailer</strong> &nbsp;→ completely different meaning</li>\n\t<li data-end=\"1801\" data-start=\"1761\"><strong data-end=\"1776\" data-start=\"1763\">price off</strong> &nbsp;→ incorrect expression</li>\n</ul>\n\n<p>Example:</p>\n\n<ul>\n\t<li data-end=\"1857\" data-start=\"1817\">Members can buy tickets at a discount.</li>\n\t<li data-end=\"1892\" data-start=\"1858\">The store offers a 20% discount.</li>\n</ul>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p>The fixed expression is: \"at a discount\" =&gt;&nbsp;&nbsp;meaning <strong data-end=\"1638\" data-start=\"1616\">at a reduced price</strong>.</p>\n\n<ul>\n\t<li data-end=\"1706\" data-start=\"1660\"><strong data-end=\"1673\" data-start=\"1662\">bargain</strong> &nbsp;→ usually \"at a bargain price\"</li>\n\t<li data-end=\"1760\" data-start=\"1707\"><strong data-end=\"1727\" data-start=\"1709\">major retailer</strong> &nbsp;→ completely different meaning</li>\n\t<li data-end=\"1801\" data-start=\"1761\"><strong data-end=\"1776\" data-start=\"1763\">price off</strong> &nbsp;→ incorrect expression</li>\n</ul>\n\n<p>Example:</p>\n\n<ul>\n\t<li data-end=\"1857\" data-start=\"1817\">Members can buy tickets at a discount.</li>\n\t<li data-end=\"1892\" data-start=\"1858\">The store offers a 20% discount.</li>\n</ul>\n"
@@ -457,7 +457,7 @@
             },
             {
               "letter": "B",
-              "text": "reak",
+              "text": "break",
               "raw": "break",
               "isCorrect": false
             },
@@ -516,13 +516,13 @@
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "rought",
+              "letter": "D",
+              "text": "brought",
               "raw": "brought",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "D",
           "explanationHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">This is a very common business expression:&nbsp;bring something to someone's attention&nbsp;= make someone aware of something.</p>\n\n<p style=\"text-align: justify;\">The sentence is in the passive voice:&nbsp;It has been brought to my attention...</p>\n\n<p style=\"text-align: justify;\">Example:&nbsp;The problem was brought to my attention yesterday.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">This is a very common business expression:&nbsp;bring something to someone's attention&nbsp;= make someone aware of something.</p>\n\n<p style=\"text-align: justify;\">The sentence is in the passive voice:&nbsp;It has been brought to my attention...</p>\n\n<p style=\"text-align: justify;\">Example:&nbsp;The problem was brought to my attention yesterday.</p>\n"
@@ -541,8 +541,8 @@
               "isCorrect": true
             },
             {
-              "letter": "C",
-              "text": "ircumstance",
+              "letter": "B",
+              "text": "circumstance",
               "raw": "circumstance",
               "isCorrect": false
             },
@@ -554,7 +554,7 @@
             },
             {
               "letter": "D",
-              "text": "evelopment",
+              "text": "development",
               "raw": "development",
               "isCorrect": false
             }
@@ -578,14 +578,14 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "arefully",
+              "letter": "B",
+              "text": "carefully",
               "raw": "carefully",
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "etails",
+              "letter": "C",
+              "text": "details",
               "raw": "details",
               "isCorrect": true
             },
@@ -596,7 +596,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "D",
+          "correctAnswer": "C",
           "explanationHtml": "<p>The fixed expression is:&nbsp;go into details&nbsp;= explain something thoroughly.</p>\n\n<p>The manager does not want to explain everything in the memo because it will be discussed in the meeting.</p>\n\n<ul>\n\t<li data-end=\"1488\" data-start=\"1435\"><b>carefully:</b> adverb; doesn't fit after \"go into\"</li>\n\t<li data-end=\"1566\" data-start=\"1489\"><strong data-end=\"1504\" data-start=\"1491\">in detail:</strong>&nbsp;We say <em data-end=\"1530\" data-start=\"1514\">go into detail</em> (singular), not <em data-end=\"1566\" data-start=\"1547\">go into in detail</em></li>\n\t<li data-end=\"1608\" data-start=\"1567\"><strong data-end=\"1584\" data-start=\"1569\">information:</strong>&nbsp;incorrect collocation</li>\n</ul>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p>The fixed expression is:&nbsp;go into details&nbsp;= explain something thoroughly.</p>\n\n<p>The manager does not want to explain everything in the memo because it will be discussed in the meeting.</p>\n\n<ul>\n\t<li data-end=\"1488\" data-start=\"1435\"><b>carefully:</b> adverb; doesn't fit after \"go into\"</li>\n\t<li data-end=\"1566\" data-start=\"1489\"><strong data-end=\"1504\" data-start=\"1491\">in detail:</strong>&nbsp;We say <em data-end=\"1530\" data-start=\"1514\">go into detail</em> (singular), not <em data-end=\"1566\" data-start=\"1547\">go into in detail</em></li>\n\t<li data-end=\"1608\" data-start=\"1567\"><strong data-end=\"1584\" data-start=\"1569\">information:</strong>&nbsp;incorrect collocation</li>\n</ul>\n"

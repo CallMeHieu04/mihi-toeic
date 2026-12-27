@@ -3350,13 +3350,13 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
+              "letter": "B",
               "text": "An aggressive advertising policy",
               "raw": "(A)An aggressive advertising policy",
               "isCorrect": false
             },
             {
-              "letter": "B",
+              "letter": "C",
               "text": "Excellent editorial content",
               "raw": "(B)Excellent editorial content",
               "isCorrect": true
@@ -3368,7 +3368,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "C",
           "explanationHtml": "<p>According to the transcript, the circulation director attributed the magazine’s success to \"quality articles by independent journalists.\" This means that the main factor behind the business's success was its excellent editorial content, rather than pricing, advertising, or cooperation with newsstands. Therefore, the correct answer is (B) Excellent editorial content.</p>",
           "explanationViHtml": "<p>Theo nội dung bài nghe, giám đốc phát hành cho rằng thành công của tạp chí là nhờ vào \"các bài viết chất lượng của các nhà báo độc lập.\" Điều này cho thấy yếu tố chính giúp doanh nghiệp thành công là nội dung biên tập xuất sắc, chứ không phải giá bìa hợp lý, chính sách quảng cáo mạnh mẽ hay sự hợp tác của các sạp báo. Vì vậy, đáp án đúng là (B) Nội dung biên tập xuất sắc.</p>",
           "transcriptHtml": "<p>According to the transcript, the circulation director attributed the magazine’s success to \"quality articles by independent journalists.\" This means that the main factor behind the business's success was its excellent editorial content, rather than pricing, advertising, or cooperation with newsstands. Therefore, the correct answer is (B) Excellent editorial content.</p>"
@@ -5553,7 +5553,7 @@
             },
             {
               "letter": "B",
-              "text": "arrive",
+              "text": "(B arrive",
               "raw": "(B arrive",
               "isCorrect": false
             },

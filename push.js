@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const webpush = require('web-push');
 
-const DATA_DIR = path.join(__dirname, 'data');
+const { stateDir: DATA_DIR, writeJson } = require('./lib/storage');
 const VAPID_FILE = path.join(DATA_DIR, 'vapid.json');
 const SUBS_FILE = path.join(DATA_DIR, 'push_subscriptions.json');
 
@@ -19,7 +19,7 @@ if (fs.existsSync(VAPID_FILE)) {
 if (!vapidKeys || !vapidKeys.publicKey || !vapidKeys.privateKey) {
   vapidKeys = webpush.generateVAPIDKeys();
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(VAPID_FILE, JSON.stringify(vapidKeys, null, 2), 'utf-8');
+  writeJson(VAPID_FILE, vapidKeys);
 }
 
 webpush.setVapidDetails(
@@ -38,6 +38,7 @@ function getSubscriptions() {
   return [];
 }
 
+let subscriptionVersion=0;
 function saveSubscription(sub) {
   if (!sub || !sub.endpoint) return;
   const subs = getSubscriptions();
@@ -48,18 +49,19 @@ function saveSubscription(sub) {
     subs.push(sub);
   }
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(SUBS_FILE, JSON.stringify(subs, null, 2), 'utf-8');
+  writeJson(SUBS_FILE, subs);
+  subscriptionVersion++;
   return subs;
 }
 
 function removeSubscription(endpoint) {
   let subs = getSubscriptions();
   subs = subs.filter(s => s.endpoint !== endpoint);
-  fs.writeFileSync(SUBS_FILE, JSON.stringify(subs, null, 2), 'utf-8');
+  writeJson(SUBS_FILE, subs);
+  subscriptionVersion++;
 }
 
-async function sendPushToAll(payload) {
-  const subs = getSubscriptions();
+async function deliver(subs,payload) {
   if (subs.length === 0) {
     return { count: 0, successful: 0, failed: 0, reason: 'No subscriptions registered' };
   }
@@ -70,7 +72,7 @@ async function sendPushToAll(payload) {
 
   for (const sub of subs) {
     try {
-      await webpush.sendNotification(sub, payloadString);
+      await module.exports.notify(sub, payloadString);
       successful++;
     } catch (err) {
       failed++;
@@ -85,121 +87,50 @@ async function sendPushToAll(payload) {
   return { count: subs.length, successful, failed };
 }
 
-function getVietnamDate() {
-  const now = new Date();
-  const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-  return new Date(utc + (3600000 * 7));
+const Study = require('./public/study');
+const sent=new Map();
+
+function preferences(settings={}) {
+  const time=(s,fallback)=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s)?s:fallback;
+  return {enabled:settings.enabled!==false,
+    morningEnabled:settings.morningEnabled!==false,eveningEnabled:settings.eveningEnabled!==false,
+    morningTime:time(settings.morningTime,'08:00'),eveningTime:time(settings.eveningTime,'20:00')};
 }
 
-function getVietnamDateStr() {
-  const d = getVietnamDate();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function getStreakGoalMinutes(startDateStr = '2026-11-22', todayStr = null) {
-  const today = todayStr || getVietnamDateStr();
-  const start = new Date(startDateStr + 'T00:00:00');
-  const cur = new Date(today + 'T00:00:00');
-  const diffDays = Math.max(0, Math.floor((cur - start) / 86400000));
-  if (diffDays < 14) return 15;
-  if (diffDays < 28) return 30;
-  return 60;
-}
-
-function isStudiedToday() {
-  const todayStr = getVietnamDateStr();
-  let startDate = '2026-11-22';
-
-  const streakPath = path.join(DATA_DIR, 'streak.json');
-  if (fs.existsSync(streakPath)) {
-    try {
-      const s = JSON.parse(fs.readFileSync(streakPath, 'utf-8'));
-      if (s && s.startDate) startDate = s.startDate;
-    } catch (e) {}
-  }
-
-  const requiredSeconds = getStreakGoalMinutes(startDate, todayStr) * 60;
-  let totalSec = 0;
-
-  // 1. Check study_time.json
-  const studyTimePath = path.join(DATA_DIR, 'study_time.json');
-  if (fs.existsSync(studyTimePath)) {
-    try {
-      const studyData = JSON.parse(fs.readFileSync(studyTimePath, 'utf-8'));
-      if (studyData[todayStr] && typeof studyData[todayStr].totalSeconds === 'number') {
-        totalSec = Math.max(totalSec, studyData[todayStr].totalSeconds);
+async function triggerPushScheduler(forceType,db,now=Date.now()) {
+  const today=Study.vnDate(now);
+  const time=new Date(now+7*3600000).toISOString().slice(11,16);
+  const results={successful:0,failed:0};
+  for(const [key,date] of sent) if(date!==today) sent.delete(key);
+  const version=subscriptionVersion;
+  for(const sub of getSubscriptions()) {
+    // Older subscriptions are linked to the learner on the next authenticated visit.
+    if(!sub.userId || !sub.settings?.enabled) continue;
+    for(const type of ['morning','evening']) {
+      if(!sub.settings[type+'Enabled'] || (forceType?type!==forceType:time!==sub.settings[type+'Time'])) continue;
+      const key=type+':'+sub.userId+':'+sub.endpoint;
+      if(sent.get(key)===today) continue;
+      sent.set(key,today);
+      const evening=type==='evening';
+      const user=await db.user(sub.userId);
+      if(!user) continue;
+      if(evening) {
+        const p=await db.progress(sub.userId);
+        if((p.studyTime?.daily?.[today]?.total||0)>=Study.goal(p.streak?.startDate,today)) continue;
       }
-    } catch (e) {}
-  }
-
-  // 2. Check history.json (tests taken)
-  const historyPath = path.join(DATA_DIR, 'history.json');
-  if (fs.existsSync(historyPath)) {
-    try {
-      const history = JSON.parse(fs.readFileSync(historyPath, 'utf-8'));
-      if (Array.isArray(history)) {
-        let histSec = 0;
-        history.forEach(item => {
-          if (item.date && item.date.startsWith(todayStr)) {
-            histSec += (item.timeSpentSeconds || 0);
-          }
-        });
-        totalSec = Math.max(totalSec, histSec);
-      }
-    } catch (e) {}
-  }
-
-  return totalSec >= requiredSeconds;
-}
-
-async function triggerPushScheduler(forceType = null) {
-  const vnDate = getVietnamDate();
-  const currentHours = String(vnDate.getHours()).padStart(2, '0');
-  const currentMins = String(vnDate.getMinutes()).padStart(2, '0');
-  const currentTimeStr = `${currentHours}:${currentMins}`;
-  const dayOfWeek = vnDate.getDay();
-
-  // 1. Morning Reminder (8h00 Sáng)
-  if (forceType === 'morning' || currentTimeStr === '08:00') {
-    const morningPayload = {
-      title: '🌅 MiHi TOEIC: Chào buổi sáng Minh Hiếu!',
-      body: 'Dành 20 - 30 phút mở Flashcard học 1 chủ đề từ vựng & ôn lại từ cũ hôm nay nhé! 🔥',
-      icon: 'https://estudyme.com/images/icon/estudyme/favicon.png',
-      badge: 'https://estudyme.com/images/icon/estudyme/favicon.png',
-      tag: 'mihi-morning-webpush',
-      data: { url: '/' }
-    };
-    return sendPushToAll(morningPayload);
-  }
-
-  // 2. Evening Streak Rescue (20h00 Tối - 8h Tối)
-  if (forceType === 'evening' || currentTimeStr === '20:00') {
-    if (isStudiedToday()) {
-      return { skipped: true, reason: 'Already studied today, streak is safe!' };
+      // An account may have signed out or switched while the database was queried.
+      if(version!==subscriptionVersion && !getSubscriptions().some(s=>s.endpoint===sub.endpoint && s.userId===sub.userId && s.settings?.enabled)) continue;
+      const name=Study.learnerName(user);
+      const result=await deliver([sub],{
+        title:evening?'🔥 '+name+' ơi, cùng giữ chuỗi học tập nhé!':'🌅 Chào buổi sáng, '+name+'!',
+        body:evening?'Bạn chưa đạt mục tiêu duy trì chuỗi hôm nay. Hãy dành thêm ít phút luyện tập.':'Mở lộ trình để xem nhiệm vụ và ôn từ đến hạn hôm nay.',
+        icon:'/logo.jpg',badge:'/logo.jpg',tag:'mihi-'+type+'-webpush',data:{url:'/'}
+      });
+      results.successful+=result.successful;
+      results.failed+=result.failed;
     }
-
-    let scheduleText = 'Đọc 1 chuyên đề Ngữ pháp + Luyện Reading Part 5/7 (60-80 phút)';
-    if (dayOfWeek === 0) {
-      scheduleText = 'Làm 1 đề Mini Test / Full Test 200 câu & chữa bài cặn kẽ';
-    } else if (dayOfWeek === 1 || dayOfWeek === 3 || dayOfWeek === 5) {
-      scheduleText = 'Luyện nghe Listening Part 1-4 (60-80 phút) + xem transcript';
-    }
-
-    const eveningPayload = {
-      title: '🔥 MiHi TOEIC: Minh Hiếu ơi! Cứu Streak ngay!',
-      body: `Hôm nay bạn chưa học bài! Ngọn lửa Streak sắp tắt rồi. Tối nay theo lịch: ${scheduleText}. Vào học ngay nào!`,
-      icon: 'https://estudyme.com/images/icon/estudyme/favicon.png',
-      badge: 'https://estudyme.com/images/icon/estudyme/favicon.png',
-      tag: 'mihi-evening-webpush',
-      data: { url: '/' }
-    };
-    return sendPushToAll(eveningPayload);
   }
-
-  return { status: 'idle', currentTime: currentTimeStr };
+  return results;
 }
 
 module.exports = {
@@ -207,6 +138,7 @@ module.exports = {
   getSubscriptions,
   saveSubscription,
   removeSubscription,
-  sendPushToAll,
+  notify:(sub,payload)=>webpush.sendNotification(sub,payload),
+  deliver, preferences,
   triggerPushScheduler
 };

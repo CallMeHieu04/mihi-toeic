@@ -118,8 +118,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "description of tasks performed in your last job",
+              "letter": "C",
+              "text": "A description of tasks performed in your last job",
               "raw": "A description of tasks performed in your last job",
               "isCorrect": false
             },
@@ -144,7 +144,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n outline of educational background should end with the most recent information.",
+              "text": "An outline of educational background should end with the most recent information.",
               "raw": " An outline of educational background should end with the most recent information.",
               "isCorrect": false
             },
@@ -155,8 +155,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "resume should have three-quarter inch margins on both sides.",
+              "letter": "C",
+              "text": "A resume should have three-quarter inch margins on both sides.",
               "raw": " A resume should have three-quarter inch margins on both sides.",
               "isCorrect": false
             },
@@ -229,7 +229,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "letter",
+              "text": "A letter",
               "raw": "A letter",
               "isCorrect": false
             },
@@ -240,19 +240,19 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "fax",
+              "letter": "C",
+              "text": "A fax",
               "raw": "A fax ",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "n email",
+              "letter": "D",
+              "text": "An email",
               "raw": "An email ",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p style=\"text-align: justify;\">The fax ends with: <em data-end=\"455\" data-start=\"410\">“please fax us once payment has been made.”</em> This clearly indicates the required follow-up.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p style=\"text-align: justify;\">The fax ends with: <em data-end=\"455\" data-start=\"410\">“please fax us once payment has been made.”</em> This clearly indicates the required follow-up.</p>\n"
@@ -326,7 +326,7 @@
             },
             {
               "letter": "C",
-              "text": "onstance Hayes",
+              "text": "Constance Hayes",
               "raw": "Constance Hayes",
               "isCorrect": true
             },
@@ -417,7 +417,7 @@
             },
             {
               "letter": "D",
-              "text": "avid Sales and William Maxwell",
+              "text": "David Sales and William Maxwell",
               "raw": "David Sales and William Maxwell",
               "isCorrect": false
             }
@@ -436,30 +436,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n airline",
+              "text": "An airline",
               "raw": "An airline",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "travel agency",
+              "letter": "B",
+              "text": "A travel agency",
               "raw": "A travel agency",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "hotel",
+              "letter": "C",
+              "text": "A hotel",
               "raw": "A hotel",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "messenger service",
+              "letter": "D",
+              "text": "A messenger service",
               "raw": "A messenger service",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p>She works at <strong data-end=\"477\" data-start=\"461\">Blade Travel</strong> and handles bookings and confirmations, so she likely works at a <strong data-end=\"560\" data-start=\"543\">travel agency</strong>.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p>She works at <strong data-end=\"477\" data-start=\"461\">Blade Travel</strong> and handles bookings and confirmations, so she likely works at a <strong data-end=\"560\" data-start=\"543\">travel agency</strong>.</p>\n"
@@ -623,8 +623,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ll employees",
+              "letter": "D",
+              "text": "All employees",
               "raw": "All employees",
               "isCorrect": false
             }
@@ -679,31 +679,31 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "B",
-              "text": "y the end of the month",
+              "letter": "A",
+              "text": "By the end of the month",
               "raw": "By the end of the month",
               "isCorrect": false
             },
             {
               "letter": "B",
-              "text": "y the end of the day",
+              "text": "By the end of the day",
               "raw": "By the end of the day",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "y the end of the year",
+              "letter": "C",
+              "text": "By the end of the year",
               "raw": "By the end of the year",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "y the end of the week",
+              "letter": "D",
+              "text": "By the end of the week",
               "raw": "By the end of the week",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "D",
           "explanationHtml": "<p>The memo clearly states:&nbsp;“before the end of the week”</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p>The memo clearly states:&nbsp;“before the end of the week”</p>\n"
@@ -722,8 +722,8 @@
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "epartmental managers often reject requests for time off.",
+              "letter": "B",
+              "text": "Departmental managers often reject requests for time off.",
               "raw": "Departmental managers often reject requests for time off.",
               "isCorrect": false
             },
@@ -802,7 +802,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "coupon",
+              "text": "A coupon",
               "raw": "A coupon",
               "isCorrect": true
             },
@@ -814,7 +814,7 @@
             },
             {
               "letter": "C",
-              "text": "ourteous service",
+              "text": "Courteous service",
               "raw": "Courteous service",
               "isCorrect": false
             },
@@ -887,30 +887,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "bank statement",
+              "text": "A bank statement",
               "raw": "A bank statement",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "Personal Identification Number",
+              "letter": "B",
+              "text": "A Personal Identification Number",
               "raw": "A Personal Identification Number",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n expiration notice",
+              "letter": "C",
+              "text": "An expiration notice",
               "raw": "An expiration notice",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "new Bank Card",
+              "letter": "D",
+              "text": "A new Bank Card",
               "raw": "A new Bank Card",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "<p style=\"text-align: justify;\">The letter says:&nbsp;“If the enclosed Alberta Bank Card replaces a valid card...” =&gt;&nbsp;This shows that a <strong data-end=\"208\" data-start=\"191\">new Bank Card</strong> was enclosed with the letter.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p style=\"text-align: justify;\">The letter says:&nbsp;“If the enclosed Alberta Bank Card replaces a valid card...” =&gt;&nbsp;This shows that a <strong data-end=\"208\" data-start=\"191\">new Bank Card</strong> was enclosed with the letter.</p>\n"
@@ -924,13 +924,13 @@
           "choices": [
             {
               "letter": "A",
-              "text": "customer",
+              "text": "A customer",
               "raw": "A customer",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "bank",
+              "letter": "B",
+              "text": "A bank",
               "raw": "A bank",
               "isCorrect": true
             },
@@ -941,13 +941,13 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n advertising agency",
+              "letter": "D",
+              "text": "An advertising agency",
               "raw": "An advertising agency",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p>The letter begins with:&nbsp;“Dear Alberta Bank Customer”&nbsp;and ends with:&nbsp;“Sincerely, Alberta Bank” =&gt;&nbsp;So the sender is <strong data-end=\"444\" data-start=\"434\">a bank</strong>.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p>The letter begins with:&nbsp;“Dear Alberta Bank Customer”&nbsp;and ends with:&nbsp;“Sincerely, Alberta Bank” =&gt;&nbsp;So the sender is <strong data-end=\"444\" data-start=\"434\">a bank</strong>.</p>\n"
@@ -967,7 +967,7 @@
             },
             {
               "letter": "B",
-              "text": "egin using the card as usual",
+              "text": "Begin using the card as usual",
               "raw": "Begin using the card as usual",
               "isCorrect": false
             },
@@ -978,8 +978,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "all Alberta Bank",
+              "letter": "D",
+              "text": "Call Alberta Bank",
               "raw": "Call Alberta Bank",
               "isCorrect": false
             }
@@ -997,31 +997,31 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "ustomer's date of birth",
+              "letter": "A",
+              "text": "Customer's date of birth",
               "raw": "Customer's date of birth",
               "isCorrect": true
             },
             {
               "letter": "B",
-              "text": "inary numbers",
+              "text": "Binary numbers",
               "raw": "Binary numbers",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "ustomer's favorite numbers",
+              "text": "Customer's favorite numbers",
               "raw": "Customer's favorite numbers",
               "isCorrect": false
             },
             {
               "letter": "D",
-              "text": "ates from US history",
+              "text": "Dates from US history",
               "raw": "Dates from US history",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "A",
           "explanationHtml": "<p style=\"text-align: justify;\">The letter states:&nbsp;“The Alberta Bank recommends that customers do not use dates of birth as their PIN.” =&gt;&nbsp;Therefore, a customer's <strong data-end=\"1120\" data-start=\"1103\">date of birth</strong> is not recommended.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p style=\"text-align: justify;\">The letter states:&nbsp;“The Alberta Bank recommends that customers do not use dates of birth as their PIN.” =&gt;&nbsp;Therefore, a customer's <strong data-end=\"1120\" data-start=\"1103\">date of birth</strong> is not recommended.</p>\n"
@@ -1046,30 +1046,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ndrew Mathers and Alice Lang",
+              "text": "Andrew Mathers and Alice Lang",
               "raw": "Andrew Mathers and Alice Lang",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "lice Lang and Robert Bayer",
+              "letter": "B",
+              "text": "Alice Lang and Robert Bayer",
               "raw": "Alice Lang and Robert Bayer",
               "isCorrect": true
             },
             {
               "letter": "C",
-              "text": "elia Kelly and Andrew Mathers",
+              "text": "Celia Kelly and Andrew Mathers",
               "raw": "Celia Kelly and Andrew Mathers",
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "elia Kelly and Robert Bayer",
+              "letter": "D",
+              "text": "Celia Kelly and Robert Bayer",
               "raw": "Celia Kelly and Robert Bayer",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p>Andrew says:&nbsp;“My assistant, Ms. Alice Lang, will be arriving there as planned... I have asked her ... to meet with him on my behalf.” =&gt;&nbsp;Here, <strong data-end=\"249\" data-start=\"242\">him</strong> refers to <strong data-end=\"276\" data-start=\"260\">Robert Bayer</strong>.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p>Andrew says:&nbsp;“My assistant, Ms. Alice Lang, will be arriving there as planned... I have asked her ... to meet with him on my behalf.” =&gt;&nbsp;Here, <strong data-end=\"249\" data-start=\"242\">him</strong> refers to <strong data-end=\"276\" data-start=\"260\">Robert Bayer</strong>.</p>\n"
@@ -1082,8 +1082,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "elia Kelly",
+              "letter": "A",
+              "text": "Celia Kelly",
               "raw": "Celia Kelly",
               "isCorrect": false
             },
@@ -1094,14 +1094,14 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "ndrew Mathers",
+              "letter": "C",
+              "text": "Andrew Mathers",
               "raw": "Andrew Mathers",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "lice Lang",
+              "letter": "D",
+              "text": "Alice Lang",
               "raw": "Alice Lang",
               "isCorrect": false
             }

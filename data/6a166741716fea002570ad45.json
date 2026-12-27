@@ -27,8 +27,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "dding lighting can improve the appearance of a carefully planned garden.",
+              "letter": "B",
+              "text": "Adding lighting can improve the appearance of a carefully planned garden.",
               "raw": "Adding lighting can improve the appearance of a carefully planned garden.",
               "isCorrect": false
             },
@@ -64,14 +64,14 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "rea",
+              "letter": "B",
+              "text": "area",
               "raw": "area",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "eauty",
+              "letter": "C",
+              "text": "beauty",
               "raw": "beauty",
               "isCorrect": true
             },
@@ -82,7 +82,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "C",
           "explanationHtml": "<p data-end=\"35\" data-start=\"0\">The structure is “<strong>add + Noun + to</strong>.”</p>\n\n<p data-end=\"200\" data-start=\"37\">The context before the blank includes phrases such as “eye-catching colors,” “plants,” and “year-round,” which all describe visual beauty and landscaping features.</p>\n\n<p data-end=\"261\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"202\">→ Therefore, C is the most semantically appropriate choice.</p>\n",
           "explanationViHtml": "<p>Cấu tr&uacute;c: <strong>add + NOUN + to</strong><br />\nNgữ cảnh ở trước c&oacute; những từ như &ldquo;eye-catching colors&rdquo; m&agrave;u sắc bắt mắt, &ldquo;plants&rdquo;c&acirc;y cối, &ldquo;year-round&rdquo; đẹp quanh năm<br />\n-&gt; chọn C l&agrave; ph&ugrave; hợp ngữ nghĩa nhất.<br />\n(A) years (n) năm<br />\n(B) area (n) khu vực&nbsp;<br />\n(C) beauty (n) vẻ đẹp<br />\n(D) humidity (n) độ ẩm<br />\n<strong>Dịch</strong>:<br />\nBạn chắc chắn sẽ t&igrave;m được thứ g&igrave; đ&oacute; c&oacute; thể tăng th&ecirc;m vẻ đẹp cho khu vườn của m&igrave;nh.</p>\n",
           "transcriptHtml": "<p data-end=\"35\" data-start=\"0\">The structure is “<strong>add + Noun + to</strong>.”</p>\n\n<p data-end=\"200\" data-start=\"37\">The context before the blank includes phrases such as “eye-catching colors,” “plants,” and “year-round,” which all describe visual beauty and landscaping features.</p>\n\n<p data-end=\"261\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"202\">→ Therefore, C is the most semantically appropriate choice.</p>\n"
@@ -96,7 +96,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "lso",
+              "text": "also",
               "raw": "also",
               "isCorrect": true
             },
@@ -255,7 +255,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "fter",
+              "text": "after",
               "raw": "after ",
               "isCorrect": false
             },
@@ -273,7 +273,7 @@
             },
             {
               "letter": "D",
-              "text": "espite",
+              "text": "despite",
               "raw": "despite ",
               "isCorrect": false
             }
@@ -297,20 +297,20 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "greement",
+              "letter": "B",
+              "text": "agreement",
               "raw": "agreement",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "omprehension",
+              "text": "comprehension",
               "raw": "comprehension",
               "isCorrect": false
             },
             {
               "letter": "D",
-              "text": "estination",
+              "text": "destination",
               "raw": "destination",
               "isCorrect": false
             }
@@ -389,7 +389,7 @@
             },
             {
               "letter": "C",
-              "text": "olors",
+              "text": "colors",
               "raw": "colors",
               "isCorrect": true
             },
@@ -590,8 +590,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "onsequently",
+              "letter": "D",
+              "text": "Consequently",
               "raw": "Consequently",
               "isCorrect": false
             }

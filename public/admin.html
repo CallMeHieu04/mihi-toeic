@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị · MiHi TOEIC</title>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/operations.css">
+<link rel="icon" href="/logo.jpg">
+<script>document.documentElement.classList.toggle('dark',localStorage.getItem('mihi_theme_mode_v1')==='dark')</script>
+<script defer src="/admin.js"></script>
+</head>
+<body class="ops">
+<header><div><a href="/"><img src="/logo.jpg" alt="">MiHi TOEIC</a><a href="/">← Về trang học</a></div></header>
+<main>
+<h1>Quản trị website</h1>
+<div id="ops-stats" class="op-stats"></div>
+<nav hidden aria-label="Các mục quản trị">
+<button data-page="reports">Báo lỗi</button><button data-page="exams">Kho đề</button>
+<button data-page="users">Tài khoản & AI</button><button data-page="backup">Sao lưu</button>
+</nav>
+<p role="status" id="ops-message">Đang kiểm tra quyền truy cập…</p>
+<section id="ops-body"></section>
+</main></body></html>

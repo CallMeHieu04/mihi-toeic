@@ -96,7 +96,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "listair Black has been communicating with Paolo Svegli.",
+              "text": "Alistair Black has been communicating with Paolo Svegli.",
               "raw": "Alistair Black has been communicating with Paolo Svegli.",
               "isCorrect": false
             },
@@ -107,19 +107,19 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "listair Black has Paolo Svegli's email address.",
+              "letter": "C",
+              "text": "Alistair Black has Paolo Svegli's email address.",
               "raw": "Alistair Black has Paolo Svegli's email address.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "listair Black is good friends with Paolo Svegli.",
+              "letter": "D",
+              "text": "Alistair Black is good friends with Paolo Svegli.",
               "raw": "Alistair Black is good friends with Paolo Svegli.",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "<p style=\"text-align: justify;\">The memo says:&nbsp;“you have already been in touch with him by email” =&gt;&nbsp;This shows they have communicated, but there is <strong data-end=\"890\" data-start=\"858\">no evidence they are friends</strong>.</p>\n\n<p data-end=\"940\" data-start=\"893\" style=\"text-align: justify;\">The other statements are supported by the text:</p>\n\n<ul data-end=\"1078\" data-start=\"941\">\n\t<li data-end=\"975\" data-start=\"941\" style=\"text-align: justify;\">He has Paolo's email address.&nbsp;</li>\n\t<li data-end=\"1018\" data-start=\"976\" style=\"text-align: justify;\">He has been communicating with Paolo.&nbsp;</li>\n\t<li data-end=\"1078\" data-start=\"1019\" style=\"text-align: justify;\">Paolo has little spare time (only one hour available).&nbsp;</li>\n</ul>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p style=\"text-align: justify;\">The memo says:&nbsp;“you have already been in touch with him by email” =&gt;&nbsp;This shows they have communicated, but there is <strong data-end=\"890\" data-start=\"858\">no evidence they are friends</strong>.</p>\n\n<p data-end=\"940\" data-start=\"893\" style=\"text-align: justify;\">The other statements are supported by the text:</p>\n\n<ul data-end=\"1078\" data-start=\"941\">\n\t<li data-end=\"975\" data-start=\"941\" style=\"text-align: justify;\">He has Paolo's email address.&nbsp;</li>\n\t<li data-end=\"1018\" data-start=\"976\" style=\"text-align: justify;\">He has been communicating with Paolo.&nbsp;</li>\n\t<li data-end=\"1078\" data-start=\"1019\" style=\"text-align: justify;\">Paolo has little spare time (only one hour available).&nbsp;</li>\n</ul>\n"

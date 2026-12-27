@@ -1,0 +1,81 @@
+#view-history {color:var(--ink);font-size:14px;line-height:1.5}
+#view-history [hidden] {display:none}
+.journal-head,.journal-summary,.journal-row,.journal-actions,#journal-pages,#journal-steps {
+  display:flex;align-items:center;gap:12px;justify-content:space-between
+}
+.journal-head {flex-wrap:wrap;margin-bottom:22px}
+.journal-head h1 {font-size:clamp(24px,4vw,32px);font-weight:850;letter-spacing:-.035em}
+.journal-link,.journal-btn,.journal-wrong {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  color:var(--accent);font-weight:750;cursor:pointer;border-radius:12px
+}
+.journal-btn,.journal-wrong {background:var(--soft);padding:9px 14px}
+.journal-wrong {background:var(--peach);color:var(--warm)}
+.journal-btn:disabled {opacity:.45;cursor:default}
+.journal-link:hover {text-decoration:underline}
+.journal-btn:hover:not(:disabled),.journal-wrong:hover {box-shadow:inset 0 0 0 1px currentColor}
+#journal-main svg,.journal-link svg,.journal-btn svg {width:18px;height:18px;flex:none}
+#journal-types {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px
+}
+#journal-types button {
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;
+  padding:16px;gap:10px;background:var(--surface);color:var(--muted);
+  border:1px solid var(--edge);border-radius:18px;font-weight:700;cursor:pointer
+}
+#journal-types button[aria-pressed=true] {
+  background:var(--soft);color:var(--accent);border-color:var(--accent)
+}
+#journal-types button:hover {border-color:var(--accent)}
+#journal-types strong {font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}
+.journal-tools {display:flex;gap:10px}
+.journal-tools label {flex:1;position:relative;min-width:0}
+.journal-tools svg {position:absolute;left:15px;top:14px;color:var(--muted);z-index:1}
+.journal-tools input,.journal-tools select {
+  height:46px;padding:0 14px;color:var(--ink);background:var(--surface);
+  border-radius:13px;border:1px solid var(--edge);font-weight:600;min-width:0
+}
+.journal-tools input {width:100%;padding-left:42px}
+.journal-tools input::placeholder {color:var(--muted)}
+.journal-summary {min-height:48px;font-size:13px;color:var(--muted);font-weight:600}
+#journal-count,#journal-steps {scroll-margin-top:110px}
+#history-container h2 {font-size:16px;font-weight:800;margin:20px 0 9px}
+#history-container h2:first-child {margin-top:4px}
+.journal-row,.journal-empty {
+  margin-bottom:10px;padding:18px 20px;background:var(--surface);
+  border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow)
+}
+.journal-info {flex:1;min-width:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.journal-badge {
+  display:inline-block;margin-right:6px;font-size:12px;font-weight:750;
+  padding:3px 9px;border-radius:8px;background:var(--green-tint);color:var(--mint)
+}
+.journal-info h3 {font-size:16px;font-weight:800;margin:6px 0 2px;color:var(--ink)}
+.journal-score {text-align:right;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.journal-score small {display:block;color:var(--muted);font-size:13px;font-weight:600}
+.journal-actions {justify-content:flex-end;gap:8px;min-width:235px;flex-wrap:wrap}
+#journal-pages,#journal-steps {justify-content:center;gap:20px;font-weight:700;margin:20px 0}
+#journal-title {font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.journal-empty {text-align:center;color:var(--muted);padding:36px 16px}
+.journal-empty button {display:flex;margin:15px auto 0}
+@media (max-width:850px) {
+  #journal-types {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #journal-types button {padding:12px;gap:7px}
+  .journal-row {flex-wrap:wrap;padding:16px}
+  .journal-actions {flex-basis:100%;min-width:0}
+  .journal-actions button {flex:auto}
+}
+@media (max-width:560px) {
+  #view-history {padding-top:18px}
+  .journal-tools {display:grid;grid-template-columns:1.15fr 1fr}
+  .journal-tools label {grid-column:1/-1}
+  .journal-tools input,.journal-tools select {font-size:16px}
+  .journal-tools select {padding:0 6px}
+  #journal-types button {font-size:13px;grid-template-columns:1fr auto}
+  #journal-types button svg {display:none}
+  #journal-types strong {font-size:19px}
+  .journal-score {font-size:16px;max-width:35%;overflow-wrap:anywhere}
+  .journal-actions button {padding:8px;font-size:13px}
+  #journal-question>div {padding:14px;overflow-wrap:anywhere}
+  #journal-question .flex {flex-wrap:wrap}
+}

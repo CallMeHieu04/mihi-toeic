@@ -9,7 +9,7 @@ Cào và chuẩn hóa 100% dữ liệu chính xác tuyệt đối:
 """
 
 import os
-import re
+from choice_parser import parse_choices
 import json
 import urllib.request
 import urllib.error
@@ -39,54 +39,10 @@ def api_post(endpoint: str, payload: dict):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def clean_choice_content(raw_content: str):
-    if not raw_content:
-        return '', ''
-    s = raw_content.strip()
-    m = re.match(r'^\(?([A-Da-d])\)?[\.\:\s\-]*(.*)$', s)
-    if m:
-        letter = m.group(1).upper()
-        text = m.group(2).strip()
-        return letter, text
-    return '', s
-
-
 def parse_card_v2(card: dict, q_num: int):
     q_data = card.get('question', {})
     ans_data = card.get('answer', {})
-    raw_choices = card.get('choices', [])
-
-    parsed_choices = []
-    correct_letter = 'A'
-
-    if raw_choices and isinstance(raw_choices, list):
-        for idx, rc in enumerate(raw_choices):
-            default_letter = chr(65 + idx)
-            content = rc.get('content', '')
-            letter, text = clean_choice_content(content)
-            final_letter = letter if letter else default_letter
-            is_correct = rc.get('isCorrect', False)
-
-            if is_correct:
-                correct_letter = final_letter
-
-            parsed_choices.append({
-                'letter': final_letter,
-                'text': text,
-                'raw': content,
-                'isCorrect': is_correct
-            })
-    else:
-        correct_answers = ans_data.get('texts', [])
-        other_choices = ans_data.get('choices', [])
-        for idx, text in enumerate(correct_answers + other_choices):
-            letter = chr(65 + idx)
-            parsed_choices.append({
-                'letter': letter,
-                'text': text,
-                'raw': text,
-                'isCorrect': idx == 0
-            })
+    parsed_choices, correct_letter = parse_choices(card)
 
     sound_url = q_data.get('sound', '')
     if sound_url and not sound_url.startswith('http'):

@@ -3,3 +3,20 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+
+# User state and service configuration (keep the exercise catalogs tracked)
+/data/users.json
+/data/sessions.json
+/data/user_progress_*.json
+/data/streak.json
+/data/history.json
+/data/study_time.json
+/data/wrong_vocab.json
+/data/push_subscriptions.json
+/data/vapid.json
+/data/telegram_config.json
+/data/*.tmp
+/data/postgres/
+/data/backups/
+/.env
+/.state/

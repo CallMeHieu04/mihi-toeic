@@ -4,107 +4,46 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+if (require.main === module) {
+  const envFile = path.join(__dirname, '.env');
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+}
+
 // Prefer IPv4 for outbound requests (Telegram API) regardless of how the process was started
 try { require('dns').setDefaultResultOrder('ipv4first'); } catch (e) {}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DATA_DIR = path.join(__dirname, 'data');
+const catalog = require('./lib/catalog');
+const { prepareExam, gradeExam } = require('./lib/exams');
+const { normalizeQuestion } = require('./lib/choices');
+const Study = require('./public/study');
+const DATA_DIR = catalog.contentDir;
+const { stateDir, readJson: readJsonSafe, writeJson } = require('./lib/storage');
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
+let db;
+const operations=require('./lib/operations');
+const ready = require('./lib/database').openDatabase(stateDir, process.env.DATABASE_URL,
+  process.env.MIHI_DB_MEMORY === '1').then(async database => { db = database; await operations.init(db); });
+if(require.main===module) ready.then(()=>{
+  const backup=()=>operations.backups.run(db).catch(()=>console.error('Không xác minh được bản sao lưu tự động.'));
+  setTimeout(backup,20000).unref();
+  setInterval(backup,3600000).unref();
+});
+app.locals.ready = ready;
+app.locals.closeDatabase = async () => { await ready; await db.close(); };
+app.use('/api', async (req, res, next) => { await ready; next(); });
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// TOEIC Score Conversion Table (standard ETS mapping)
-function calculateToeicScore(listeningCorrect, readingCorrect) {
-  // Approximate standard conversion curve for 100 questions each
-  const lMap = [
-    5, 5, 5, 5, 5, 5, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, // 0-19
-    75, 80, 85, 90, 95, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 160, 165, 170, 175, 180, // 20-39
-    185, 190, 195, 200, 210, 215, 220, 230, 240, 245, 250, 255, 260, 270, 275, 280, 290, 295, 300, 310, // 40-59
-    315, 320, 325, 330, 335, 340, 350, 355, 360, 365, 370, 380, 385, 390, 395, 400, 405, 410, 420, 425, // 60-79
-    430, 440, 445, 450, 460, 465, 470, 475, 480, 485, 490, 495, 495, 495, 495, 495, 495, 495, 495, 495, 495 // 80-100
-  ];
-
-  const rMap = [
-    5, 5, 5, 5, 5, 5, 5, 5, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, // 0-19
-    65, 70, 75, 80, 85, 90, 95, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 160, 165, 170, // 20-39
-    175, 180, 185, 190, 195, 200, 210, 215, 220, 225, 230, 235, 240, 250, 255, 260, 265, 270, 280, 285, // 40-59
-    290, 295, 300, 305, 310, 320, 325, 330, 335, 340, 350, 355, 360, 365, 370, 375, 380, 385, 390, 395, // 60-79
-    400, 405, 410, 415, 420, 425, 430, 435, 445, 450, 455, 465, 470, 480, 485, 490, 495, 495, 495, 495, 495 // 80-100
-  ];
-
-  const lIdx = Math.max(0, Math.min(100, Math.round(listeningCorrect)));
-  const rIdx = Math.max(0, Math.min(100, Math.round(readingCorrect)));
-  const lScore = lMap[lIdx];
-  const rScore = rMap[rIdx];
-  return {
-    listeningScore: lScore,
-    readingScore: rScore,
-    totalScore: lScore + rScore
-  };
-}
-
-function cleanChoiceContent(rawContent) {
-  if (!rawContent) return { letter: '', text: '' };
-  const s = String(rawContent).trim();
-  const m = s.match(/^\(?([A-Da-d])\)?[\.\:\s\-]*(.*)$/);
-  if (m) {
-    return {
-      letter: m[1].toUpperCase(),
-      text: m[2].trim()
-    };
-  }
-  return { letter: '', text: s };
-}
-
-// Transform raw card to clean question (V2: 100% Accurate choices & answers)
 function parseCard(card, questionNum) {
   const qData = card.question || {};
   const ansData = card.answer || {};
-  const rawChoices = card.choices || [];
-
-  const parsedChoices = [];
-  let correctLetter = 'A';
-
-  if (Array.isArray(rawChoices) && rawChoices.length > 0) {
-    for (let i = 0; i < rawChoices.length; i++) {
-      const rc = rawChoices[i];
-      const defaultLetter = String.fromCharCode(65 + i);
-      const content = rc.content || '';
-      const { letter, text } = cleanChoiceContent(content);
-      const finalLetter = letter || defaultLetter;
-      const isCorrect = !!rc.isCorrect;
-
-      if (isCorrect) {
-        correctLetter = finalLetter;
-      }
-
-      parsedChoices.push({
-        letter: finalLetter,
-        text: text,
-        raw: content,
-        isCorrect: isCorrect
-      });
-    }
-  } else {
-    const correctAnswers = ansData.texts || [];
-    const otherChoices = ansData.choices || [];
-    const all = [...correctAnswers, ...otherChoices];
-    for (let i = 0; i < all.length; i++) {
-      const letter = String.fromCharCode(65 + i);
-      parsedChoices.push({
-        letter,
-        text: all[i],
-        raw: all[i],
-        isCorrect: i === 0
-      });
-    }
-  }
+  const choices = card.choices?.length ? card.choices :
+    [...(ansData.texts || []), ...(ansData.choices || [])].map((raw, i) => ({ raw, isCorrect: i === 0 }));
+  const parsed = { questionNumber: questionNum, choices, correctAnswer: 'A' };
+  normalizeQuestion(parsed);
 
   let soundUrl = qData.sound || '';
   let imageUrl = qData.image || '';
@@ -121,8 +60,8 @@ function parseCard(card, questionNum) {
     questionText: (qData.text || '').trim(),
     imageUrl,
     audioUrl: soundUrl,
-    choices: parsedChoices,
-    correctAnswer: correctLetter,
+    choices: parsed.choices,
+    correctAnswer: parsed.correctAnswer,
     explanationHtml: hintEn,
     explanationViHtml: hintVi,
     transcriptHtml: hintEn
@@ -156,7 +95,7 @@ function transformCards(cards, topicId, testTitle = '') {
         qCounter++;
       }
 
-      parsedQuestions.append ? null : parsedQuestions.push({
+      parsedQuestions.push({
         type: 'group',
         groupId: c._id,
         audioUrl: groupSound,
@@ -185,25 +124,30 @@ function transformCards(cards, topicId, testTitle = '') {
   };
 }
 
-// API: Get Tests Summary
-app.get('/api/tests', (req, res) => {
-  const filePath = path.join(DATA_DIR, 'tests_summary.json');
-  if (fs.existsSync(filePath)) {
-    const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    return res.json(data);
-  }
-  res.status(404).json({ error: 'tests_summary.json not found' });
-});
+// Serialize and compress the immutable lists once per process.
+function catalogResponse(json) {
+  const gzip = require('node:zlib').gzipSync(json);
+  return (req, res) => {
+    res.type('json').vary('Accept-Encoding').set('Cache-Control', 'public, max-age=300');
+    if (req.acceptsEncodings('gzip')) return res.set('Content-Encoding', 'gzip').send(gzip);
+    return res.send(json);
+  };
+}
+app.get('/api/tests', catalogResponse(catalog.testsJSON));
+app.get('/api/practice', catalogResponse(catalog.summaryJSON));
 
-// API: Get Practice Summary
-app.get('/api/practice', (req, res) => {
-  const filePath = path.join(DATA_DIR, 'practice_summary.json');
-  if (fs.existsSync(filePath)) {
-    const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    return res.json(data);
+async function loadTopic(id,original=false) {
+  if(catalog.exams.get(id)?.custom){
+    const data=await operations.content(db,id);
+    return original?data:operations.apply(db,id,data);
   }
-  res.status(404).json({ error: 'practice_summary.json not found' });
-});
+  const raw = await fs.promises.readFile(path.join(DATA_DIR, id + '.json'), 'utf8');
+  const data = JSON.parse(raw.replaceAll('storage.googleapis.com//', 'storage.googleapis.com/')
+    .replaceAll('": "estudyme/', '": "https://storage.googleapis.com/estudyme/'));
+  if(catalog.vocabulary.has(id)||data.flashcards) return data;
+  prepareExam(data,catalog.exams.get(id));
+  return original?data:operations.apply(db,id,data);
+}
 
 // API: Get specific test detail (with on-demand crawl + caching)
 app.get('/api/test/:id', async (req, res) => {
@@ -211,61 +155,24 @@ app.get('/api/test/:id', async (req, res) => {
   let filePath = path.join(DATA_DIR, `${id}.json`);
 
   // If file doesn't exist directly, resolve slug/name to actual ID from summaries
-  if (!fs.existsSync(filePath)) {
-    try {
-      const cleanId = decodeURIComponent(String(id || ''))
-        .replace(/^Từ vựng:\s*/i, '')
-        .replace(/^Ngữ pháp:\s*/i, '')
-        .replace(/\s*\(.*?\)/g, '')
-        .trim().toLowerCase();
-
-      const practiceSummaryPath = path.join(DATA_DIR, 'practice_summary.json');
-      if (fs.existsSync(practiceSummaryPath)) {
-        const pSummary = JSON.parse(fs.readFileSync(practiceSummaryPath, 'utf-8'));
-        for (const p of pSummary) {
-          const allItems = [...(p.byTopic || []), ...(p.byPart || []), ...(p.topics || []), ...(p.subTopics || []), ...(p.tests || [])];
-          const found = allItems.find(t => 
-            t.id === id || 
-            t.slug === id || 
-            (t.name && t.name.toLowerCase() === id.toLowerCase()) ||
-            (t.slug && t.slug.toLowerCase() === id.toLowerCase()) ||
-            (cleanId && t.slug && t.slug.toLowerCase() === cleanId) ||
-            (cleanId && t.name && t.name.toLowerCase() === cleanId) ||
-            (cleanId && t.name && t.name.toLowerCase().includes(cleanId))
-          );
-          if (found && found.id) {
-            id = found.id;
-            filePath = path.join(DATA_DIR, `${id}.json`);
-            break;
-          }
-        }
-      }
-    } catch (e) {
-      console.error('Error resolving test/topic slug:', e);
+  if (!/^[a-f0-9]{24}$/i.test(id)) {
+    const clean = id.replace(/^(Từ vựng|Ngữ pháp):\s*/i, '').replace(/\s*\(.*?\)/g, '').trim().toLowerCase();
+    const items = catalog.summary.flatMap(p => [...(p.byTopic || []), ...(p.byPart || []),
+      ...(p.topics || []), ...(p.tests || [])]);
+    const found = items.find(t => t.slug === clean || t.name?.trim().toLowerCase() === clean)
+      || items.find(t => clean && t.name?.toLowerCase().includes(clean));
+    if (found) {
+      id = found.id;
+      filePath = path.join(DATA_DIR, id + '.json');
     }
   }
 
-  // Check local cache first
-  if (fs.existsSync(filePath)) {
-    try {
-      let raw = fs.readFileSync(filePath, 'utf-8');
-      let changed = false;
-      if (raw.includes('storage.googleapis.com//')) {
-        raw = raw.replaceAll('storage.googleapis.com//', 'storage.googleapis.com/');
-        changed = true;
-      }
-      if (raw.includes('": "estudyme/')) {
-        raw = raw.replaceAll('": "estudyme/', '": "https://storage.googleapis.com/estudyme/');
-        changed = true;
-      }
-      if (changed) {
-        fs.writeFileSync(filePath, raw, 'utf-8');
-      }
-      const data = JSON.parse(raw);
-      return res.json({ source: 'cache', ...data });
-    } catch (err) {
-      console.error('Error reading cached file:', err);
-    }
+  if (!/^[a-f0-9]{24}$/i.test(id)) return res.status(404).json({ error: 'Không tìm thấy đề.' });
+  try {
+    const data = await loadTopic(id);
+    return res.json({ source: 'cache', ...data });
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
 
   // Not cached yet: fetch live from EstudyMe backend and cache
@@ -291,8 +198,9 @@ app.get('/api/test/:id', async (req, res) => {
 
     const testData = transformCards(cards, id, `TOEIC Practice Test ${id.substring(0, 6)}`);
 
-    // Cache locally
-    fs.writeFileSync(filePath, JSON.stringify(testData, null, 2), 'utf-8');
+    if (!testData.totalQuestions) return res.status(404).json({ error: 'Chưa có câu hỏi.' });
+    if (!catalog.vocabulary.has(id)) prepareExam(testData, catalog.exams.get(id));
+    writeJson(filePath, testData);
     console.log(`Successfully cached ${testData.totalQuestions} questions for ${id}`);
 
     res.json({ source: 'live', ...testData });
@@ -306,228 +214,134 @@ app.get('/api/test/:id', async (req, res) => {
 app.get('/api/topic/:id', async (req, res) => {
   const { id } = req.params;
 
-  // Check local practice_full_summary.json first
-  try {
-    const fullSummaryPath = path.join(DATA_DIR, 'practice_full_summary.json');
-    if (fs.existsSync(fullSummaryPath)) {
-      const full = JSON.parse(fs.readFileSync(fullSummaryPath, 'utf-8'));
-      // Search in grammar
-      const gItem = (full.grammar?.topics || []).find(t => t.id === id);
-      if (gItem && gItem.description) {
-        return res.json(gItem);
-      }
-      // Search in parts lessons
-      for (const p of (full.parts || [])) {
-        const lItem = (p.lessons || []).find(l => l.id === id);
-        if (lItem && lItem.description) {
-          return res.json(lItem);
-        }
-      }
-    }
-  } catch (localErr) {
-    console.warn('Error reading local topic summary:', localErr.message);
-  }
+  const topic = catalog.topics.get(id);
+  if (topic && (topic.descriptionVi || topic.descriptionEn || topic.description)) return res.json(topic);
 
   // Fallback to upstream API
-  try {
-    const resp = await fetch('https://v2.estudyme.com/api/get-topic-by-id', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'Mozilla/5.0'
-      },
-      body: JSON.stringify({ topicId: id })
-    });
-    const data = await resp.json();
-    res.json(data);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  const resp = await fetch('https://v2.estudyme.com/api/get-topic-by-id', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'Mozilla/5.0'
+    },
+    body: JSON.stringify({ topicId: id })
+  });
+  const data = await resp.json();
+  res.json(data);
 });
 
 // API: Submit test results and compute standard TOEIC score
-app.post('/api/submit', (req, res) => {
-  const { testId, testTitle, userAnswers, totalQuestions, timeSpentSeconds, testType } = req.body;
-  const filePath = path.join(DATA_DIR, `${testId}.json`);
-
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ error: 'Test data not found' });
+app.post('/api/submit', async (req, res) => {
+  const { testId, testTitle, userAnswers, timeSpentSeconds, attemptId } = req.body;
+  const mixed=typeof testId==='string' && testId.startsWith('mix-');
+  const session = await getSessionFromReq(req);
+  if (mixed && !session) return res.sendStatus(401);
+  if (!mixed && (!/^[a-f0-9]{24}$/i.test(testId) || catalog.vocabulary.has(testId))) {
+    return res.status(404).json({ error: 'Không tìm thấy đề.' });
   }
-
-  const testData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-  let correctCount = 0;
-  let wrongCount = 0;
-  let skippedCount = 0;
-  let listeningCorrect = 0;
-  let readingCorrect = 0;
-
-  const detailedResults = [];
-
-  const sanitizeUrl = (u) => {
-    if (!u) return '';
-    let clean = String(u).trim();
-    if (clean.startsWith('//')) clean = 'https:' + clean;
-    if (clean.startsWith('estudyme/')) clean = 'https://storage.googleapis.com/' + clean;
-    clean = clean.replace(/storage\.googleapis\.com\/+/g, 'storage.googleapis.com/');
-    if (!clean.startsWith('http://') && !clean.startsWith('https://') && !clean.startsWith('data:')) {
-      if (clean.startsWith('/')) clean = clean.substring(1);
-      clean = 'https://storage.googleapis.com/' + clean;
-    }
-    return clean;
-  };
-
-  const checkAnswer = (q, group) => {
-    const rawUserAns = (userAnswers[q.questionNumber] || '').trim().toUpperCase();
-    const userMatch = rawUserAns.match(/[A-Da-d]/);
-    const userAns = userMatch ? userMatch[0].toUpperCase() : '';
-
-    let correctLetter = 'A';
-    if (q.correctAnswer) {
-      const match = String(q.correctAnswer).match(/[A-Da-d]/);
-      if (match) correctLetter = match[0].toUpperCase();
-    }
-    const isCorrect = userAns && userAns === correctLetter;
-    
-    if (!userAns) {
-      skippedCount++;
-    } else if (isCorrect) {
-      correctCount++;
-      if (q.questionNumber <= 100) listeningCorrect++;
-      else readingCorrect++;
-    } else {
-      wrongCount++;
-    }
-
-    detailedResults.push({
-      questionNumber: q.questionNumber,
-      userAnswer: userAns,
-      correctAnswer: correctLetter,
-      isCorrect: !!isCorrect,
-      explanationHtml: q.explanationHtml || (group && group.transcriptHtml) || '',
-      explanationViHtml: q.explanationViHtml || (group && group.transcriptViHtml) || '',
-      transcriptHtml: q.transcriptHtml || (group && group.transcriptHtml) || '',
-      transcriptViHtml: q.transcriptViHtml || (group && group.transcriptViHtml) || '',
-      audioUrl: sanitizeUrl(q.audioUrl || (group && group.audioUrl) || ''),
-      imageUrl: sanitizeUrl(q.imageUrl || (group && group.imageUrl) || ''),
-      passageHtml: (group && group.passageHtml) || '',
-      questionText: q.questionText || '',
-      choices: q.choices
-    });
-  };
-
-  for (const item of testData.data) {
-    if (item.type === 'single') {
-      checkAnswer(item.question, null);
-    } else if (item.type === 'group') {
-      for (const sub of item.questions) {
-        checkAnswer(sub, item);
-      }
-    }
+  let testData;
+  try {
+    testData = mixed ? await studio.resolve(db,session.userId,testId,loadTopic) : await loadTopic(testId);
+    if (!testData) return res.sendStatus(404);
+  } catch (err) {
+    if (err.code === 'ENOENT') return res.status(404).json({ error: 'Không tìm thấy đề.' });
+    throw err;
   }
-
-  // Calculate official scaled score
-  let scoreData;
-  if (testData.totalQuestions >= 180) {
-    // 200 câu chuẩn
-    scoreData = calculateToeicScore(listeningCorrect, readingCorrect);
-  } else if (testData.totalQuestions >= 90) {
-    // Mini Test 100 câu: x2 scale
-    scoreData = calculateToeicScore(listeningCorrect * 2, readingCorrect * 2);
-  } else {
-    // Luyện tập theo Part
-    const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
-    scoreData = {
-      listeningScore: listeningCorrect * 5,
-      readingScore: readingCorrect * 5,
-      totalScore: `${accuracy}% (${correctCount}/${totalQuestions})`
-    };
-  }
-
-  let testTitleResolved = testTitle || testData.title;
-  if (!testTitleResolved) {
-    try {
-      const summary = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'tests_summary.json'), 'utf-8'));
-      const found = [...(summary.full_tests || []), ...(summary.mini_tests || [])].find(t => t.id === testId);
-      if (found) testTitleResolved = found.name;
-    } catch (e) {}
-  }
-  if (!testTitleResolved) testTitleResolved = `TOEIC Test ${testId.substring(0, 6)}`;
-
+  if (!testData.totalQuestions) return res.status(400).json({ error: 'Đề chưa có câu hỏi.' });
   const resultRecord = {
-    id: Date.now().toString(),
+    id: crypto.randomUUID(),
     testId,
-    testTitle: testTitleResolved,
+    testTitle: testTitle || catalog.exams.get(testId)?.name || testData.title,
     date: new Date().toISOString(),
     totalQuestions: testData.totalQuestions,
-    correctCount,
-    wrongCount,
-    skippedCount,
-    listeningCorrect,
-    readingCorrect,
-    timeSpentSeconds: timeSpentSeconds || 0,
-    score: scoreData,
-    detailedResults
+    timeSpentSeconds: Math.max(0, Math.floor(Number(timeSpentSeconds) || 0)),
+    ...gradeExam(testData, userAnswers || {})
   };
 
-  // Save to per-user history
-  const session = getSessionFromReq(req);
-  if (session) {
-    const history = readUserHistory(session);
-    history.unshift({
-      id: resultRecord.id,
-      type: 'test',
-      testId: resultRecord.testId,
-      testTitle: resultRecord.testTitle,
-      title: resultRecord.testTitle,
-      subtitle: `Hoàn thành ${resultRecord.correctCount}/${resultRecord.totalQuestions} câu`,
-      badge: 'Bài thi',
-      date: resultRecord.date,
-      score: resultRecord.score.totalScore,
-      accuracy: Math.round((correctCount / testData.totalQuestions) * 100),
-      timeSpentSeconds: resultRecord.timeSpentSeconds
+  if (Array.isArray(req.body.timings)) {
+    let remaining=resultRecord.timeSpentSeconds*1000;
+    resultRecord.timings=resultRecord.detailedResults.map((q,i)=>{
+      const ms=req.body.timings[i];
+      const spent=Number.isSafeInteger(ms) && ms>0 ? Math.min(ms,remaining) : 0;
+      remaining-=spent;
+      return [q.part,spent];
     });
-    writeUserHistory(session, history);
+  }
+  if (!session && (attemptId || req.headers.authorization)) return res.status(401).json({error:'Cần đăng nhập lại để nộp bài.'});
+  if (session) {
+    await changeList(session, 'history', async (history, tx, progress) => {
+      const key = typeof attemptId === 'string' && attemptId.length <= 80 ? attemptId : null;
+      const previous = key && history.find(item => item.attemptId === key && item.testId === testId);
+      // A lost response can be followed by a retry with edits while time remains.
+      if (previous) {
+        resultRecord.id = previous.id;
+        resultRecord.date = previous.date;
+      }
+      const entry = {
+        id: resultRecord.id,
+        attemptId: key,
+        type: 'test',
+        simulation: req.body.simulation===true,
+        testId: resultRecord.testId,
+        testTitle: resultRecord.testTitle,
+        title: resultRecord.testTitle,
+        subtitle: `Hoàn thành ${resultRecord.correctCount}/${resultRecord.totalQuestions} câu`,
+        badge: req.body.practice===true ? 'Luyện tập' : req.body.simulation===true ? 'Thi mô phỏng' : 'Bài thi',
+        date: resultRecord.date,
+        score: resultRecord.score.totalScore,
+        accuracy: resultRecord.accuracy,
+        answered: resultRecord.correctCount + resultRecord.wrongCount,
+        correct: resultRecord.correctCount,
+        totalQuestions: resultRecord.totalQuestions,
+        timings: resultRecord.timings,
+        ...learning.summarize(resultRecord, req.body.practice),
+        timeSpentSeconds: resultRecord.timeSpentSeconds
+      };
+      achievements.record(progress, history, previous, entry);
+      if (previous) Object.assign(previous, entry);
+      else history.unshift(entry);
+      await notebook.record(tx, session.userId, resultRecord);
+      await drafts.finish(tx, session.userId, key);
+    });
   }
 
   res.json(resultRecord);
 });
 
 function getSessionFromReq(req) {
-  const token = getAuthTokenFromReq(req);
-  const sessions = readJsonSafe(SESSIONS_FILE, {});
-  return (token && sessions[token]) || null;
+  return db.session(getAuthTokenFromReq(req));
 }
 
-function readUserHistory(session) {
-  if (!session) return [];
-  const pPath = getUserProgressPath(session.userId);
-  const progress = readJsonSafe(pPath, {});
-  return Array.isArray(progress.history) ? progress.history : [];
-}
+operations.routes(app,()=>db,getSessionFromReq,loadTopic);
+const studio = require('./lib/studio');
+studio.routes(app, () => db, getSessionFromReq, loadTopic);
+const drafts = require('./lib/drafts');
+drafts.routes(app, () => db, getSessionFromReq);
+require('./lib/recovery').routes(app, () => db, hashPassword, getSessionFromReq, verifyPassword);
+const achievements = require('./lib/achievements');
+require('./lib/tutor').routes(app, getSessionFromReq, loadTopic, () => db);
+const learning = require('./lib/learning');
+learning.routes(app, () => db, getSessionFromReq);
+const notebook = require('./lib/notebook');
+notebook.routes(app, () => db, getSessionFromReq, loadTopic);
 
-function writeUserHistory(session, history) {
-  if (!session) return;
-  const trimmed = Array.isArray(history) ? history.slice(0, 300) : [];
-  const pPath = getUserProgressPath(session.userId);
-  const progress = readJsonSafe(pPath, {
-    streak: null,
-    studyTime: null,
-    wrongVocab: [],
-    flashcardProgress: {},
-    history: []
+async function changeList(session, field, update) {
+  const items = await db.change(session.userId, async (progress, tx) => {
+    const list = progress[field] || [];
+    await update(list, tx, progress);
+    if (field === 'history') list.splice(300);
+    progress[field] = list;
+    return list;
   });
-  progress.history = trimmed;
-  writeJsonSafe(pPath, progress);
-
   if (session.username === 'hieumihi04') {
-    const historyPath = path.join(DATA_DIR, 'history.json');
-    writeJsonSafe(historyPath, trimmed);
+    writeJson(path.join(stateDir, field === 'history' ? 'history.json' : 'wrong_vocab.json'), items);
   }
+  return items;
 }
 
 // API: Save custom study activity (vocabulary, grammar, lessons)
-app.post('/api/history/activity', (req, res) => {
-  const session = getSessionFromReq(req);
+app.post('/api/history/activity', async (req, res) => {
+  const session = await getSessionFromReq(req);
   if (!session) {
     return res.status(401).json({ error: 'Chưa đăng nhập.' });
   }
@@ -549,158 +363,92 @@ app.post('/api/history/activity', (req, res) => {
     details: details || {}
   };
 
-  const history = readUserHistory(session);
+  await changeList(session, 'history', history => {
 
-  // Prevent duplicate logs if identical activity logged within last 3 minutes
-  const recentDuplicate = history.find(h => 
-    h.title === activityRecord.title && 
-    h.type === activityRecord.type &&
-    (Date.now() - new Date(h.date).getTime()) < 180000
-  );
+    // Prevent duplicate logs if identical activity logged within last 3 minutes
+    const recentDuplicate = history.find(h =>
+      h.title === activityRecord.title &&
+      h.type === activityRecord.type &&
+      (Date.now() - new Date(h.date).getTime()) < 180000
+    );
 
-  if (!recentDuplicate) {
-    history.unshift(activityRecord);
-    writeUserHistory(session, history);
-  }
+    if (!recentDuplicate) history.unshift(activityRecord);
+    else if (type==='vocabulary' && activityRecord.accuracy!==null) {
+      Object.assign(recentDuplicate,activityRecord,{id:recentDuplicate.id});
+    }
+  });
 
   res.json({ success: true, record: activityRecord });
 });
 
 // API: Get study history
-app.get('/api/history', (req, res) => {
-  const session = getSessionFromReq(req);
+app.get('/api/history', async (req, res) => {
+  const session = await getSessionFromReq(req);
   if (!session) {
     return res.json([]);
   }
-  res.json(readUserHistory(session));
+  res.set('Cache-Control', 'no-store');
+  const history = (await db.progress(session.userId)).history || [];
+  if (req.query.mistakes !== '1') return res.json(history);
+  const attempts = history.filter(h => h.testId && h.id).map(h => String(h.id));
+  if (!attempts.length) return res.json(history);
+  const { rows } = await db.query(
+    `SELECT attempt, count(*)::int AS mistakes FROM mihi_errors
+     WHERE user_id=$1 AND attempt=ANY($2::text[]) GROUP BY attempt`,
+    [session.userId, attempts]);
+  const counts = new Map(rows.map(r => [r.attempt, r.mistakes]));
+  res.json(history.map(h => ({ ...h, mistakes: counts.get(String(h.id)) || 0 })));
 });
 
-// API: Sync study time from client
-app.post('/api/study-time/sync', (req, res) => {
-  try {
-    const { date, seconds, categories } = req.body;
-    if (!date) return res.status(400).json({ error: 'Date is required' });
-    const studyTimePath = path.join(DATA_DIR, 'study_time.json');
-    let studyData = {};
-    if (fs.existsSync(studyTimePath)) {
-      try {
-        studyData = JSON.parse(fs.readFileSync(studyTimePath, 'utf-8'));
-      } catch (e) {}
-    }
-    const currentForDate = studyData[date] || {};
-    studyData[date] = {
-      totalSeconds: Math.max(seconds || 0, currentForDate.totalSeconds || 0),
-      categories: categories || currentForDate.categories || {},
-      lastUpdated: new Date().toISOString()
-    };
-    fs.writeFileSync(studyTimePath, JSON.stringify(studyData, null, 2), 'utf-8');
-    res.json({ success: true, date, totalSeconds: studyData[date].totalSeconds });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+app.get('/api/history/:attempt/errors', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const session = await getSessionFromReq(req);
+  if (!session) return res.sendStatus(401);
+  const history = (await db.progress(session.userId)).history || [];
+  const entry = history.find(h => String(h.id) === req.params.attempt && h.testId);
+  if (!entry) return res.sendStatus(404);
+  const exam = catalog.exams.has(entry.testId) ? await loadTopic(entry.testId) :
+    await studio.resolve(db,session.userId,entry.testId,loadTopic);
+  if (!exam) return res.sendStatus(404);
+  const {rows}=await db.query('SELECT test_id,num,answer FROM mihi_errors WHERE user_id=$1 AND attempt=$2',
+    [session.userId,req.params.attempt]);
+  const saved = new Map(rows.map(r=>[r.test_id+':'+r.num,r.answer]));
+  const answers={};
+  for(const group of exam.data) for(const q of group.questions || [group.question])
+    answers[q.questionNumber]=saved.get((q.source || entry.testId)+':'+(q.sourceNum || q.questionNumber));
+  res.json(gradeExam(exam, answers).detailedResults.filter(q => q.userAnswer && !q.isCorrect));
 });
 
-// API: Get streak data
-app.get('/api/streak', (req, res) => {
-  const streakPath = path.join(DATA_DIR, 'streak.json');
-  if (fs.existsSync(streakPath)) {
-    try {
-      const data = JSON.parse(fs.readFileSync(streakPath, 'utf-8'));
-      return res.json(data);
-    } catch (e) {}
-  }
-  res.json({ currentStreak: 2, bestStreak: 2, lastActiveDate: '2026-11-23', history: ['2026-11-23'] });
+// The legacy owner mirrors are never a source of progress for another account.
+app.get('/api/streak', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const p = await db.progress(session.userId);
+  res.json(sanitizeUserStreak(p.streak, p.studyTime, session.accountCreatedAt));
 });
 
-// API: Sync streak from client
-app.post('/api/streak/sync', (req, res) => {
-  try {
-    const { currentStreak, bestStreak, totalDays, lastActiveDate, startDate, history } = req.body || {};
-    const streakPath = path.join(DATA_DIR, 'streak.json');
-    let data = {
-      currentStreak: typeof currentStreak === 'number' ? currentStreak : 2,
-      bestStreak: typeof bestStreak === 'number' ? bestStreak : 2,
-      totalDays: typeof totalDays === 'number' ? totalDays : 2,
-      startDate: startDate || '2026-11-22',
-      lastActiveDate: lastActiveDate || new Date().toISOString().split('T')[0],
-      history: Array.isArray(history) ? history : ['2026-11-23'],
-      lastUpdated: new Date().toISOString()
-    };
-    fs.writeFileSync(streakPath, JSON.stringify(data, null, 2), 'utf-8');
-    res.json({ success: true, streak: data });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ================= WRONG VOCABULARY SPACED REPETITION (3 DAYS) =================
 function getVnDateOffsetStr(daysOffset = 0) {
-  const now = new Date();
-  const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-  const vn = new Date(utc + (3600000 * 7) + (daysOffset * 86400000));
-  const y = vn.getFullYear();
-  const m = String(vn.getMonth() + 1).padStart(2, '0');
-  const d = String(vn.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return Study.vnDate(Date.now() + daysOffset * 86400000);
 }
 
-function readWrongVocabList() {
-  const filePath = path.join(DATA_DIR, 'wrong_vocab.json');
-  if (fs.existsSync(filePath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-      if (Array.isArray(parsed)) return parsed;
-    } catch (e) {}
-  }
-  return [];
-}
-
-function writeWrongVocabList(list) {
-  const filePath = path.join(DATA_DIR, 'wrong_vocab.json');
-  fs.writeFileSync(filePath, JSON.stringify(list, null, 2), 'utf-8');
-}
-
-// Per-user wrong vocab (global wrong_vocab.json is kept only for owner account used by Telegram bot)
-function readUserWrongVocab(session) {
-  if (!session) return [];
-  const p = readJsonSafe(getUserProgressPath(session.userId), {});
-  return Array.isArray(p.wrongVocab) ? p.wrongVocab : [];
-}
-
-function writeUserWrongVocab(session, list) {
-  if (!session) return;
-  const pPath = getUserProgressPath(session.userId);
-  const p = readJsonSafe(pPath, {
-    streak: null,
-    studyTime: null,
-    wrongVocab: [],
-    flashcardProgress: {},
-    history: []
-  });
-  p.wrongVocab = list;
-  writeJsonSafe(pPath, p);
-  if (session.username === 'hieumihi04') writeWrongVocabList(list);
-}
-
-app.get('/api/wrong-vocab', (req, res) => {
-  const session = getSessionFromReq(req);
+app.get('/api/wrong-vocab', async (req, res) => {
+  const session = await getSessionFromReq(req);
   if (!session) return res.json({ items: [], today: getVnDateOffsetStr(0) });
-  const list = readUserWrongVocab(session);
+  const list = (await db.progress(session.userId)).wrongVocab || [];
   list.sort((a, b) => (a.reviewDueDate || '').localeCompare(b.reviewDueDate || ''));
   res.json({ items: list, today: getVnDateOffsetStr(0) });
 });
 
-app.post('/api/wrong-vocab/add', (req, res) => {
-  try {
-    const session = getSessionFromReq(req);
-    if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-    const body = req.body || {};
-    const incoming = Array.isArray(body.cards) ? body.cards : (body.card ? [body.card] : []);
-    if (incoming.length === 0) return res.status(400).json({ error: 'No card provided' });
+app.post('/api/wrong-vocab/add', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const body = req.body || {};
+  const incoming = Array.isArray(body.cards) ? body.cards : (body.card ? [body.card] : []);
+  if (incoming.length === 0) return res.status(400).json({ error: 'No card provided' });
 
-    const today = getVnDateOffsetStr(0);
-    const dueDate = getVnDateOffsetStr(3);
-    const list = readUserWrongVocab(session);
+  const today = getVnDateOffsetStr(0);
+  const dueDate = getVnDateOffsetStr(1);
+  const list = await changeList(session, 'wrongVocab', list => {
 
     incoming.forEach(c => {
       if (!c || !c.word) return;
@@ -717,6 +465,7 @@ app.post('/api/wrong-vocab/add', (req, res) => {
         exampleVi: c.exampleVi || '',
         topicId: c.topicId || '',
         topicName: c.topicName || '',
+        stage: 0,
         wrongDate: today,
         reviewDueDate: dueDate,
         notified: false,
@@ -729,49 +478,37 @@ app.post('/api/wrong-vocab/add', (req, res) => {
       }
     });
 
-    writeUserWrongVocab(session, list);
-    res.json({ success: true, items: list, today });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  });
+  res.json({ success: true, items: list, today });
 });
 
-app.post('/api/wrong-vocab/mastered', (req, res) => {
-  try {
-    const session = getSessionFromReq(req);
-    if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-    const { id, word } = req.body || {};
-    const wordKey = word ? String(word).trim().toLowerCase() : '';
-    let list = readUserWrongVocab(session);
-    list = list.filter(x => {
+app.post('/api/wrong-vocab/review', async (req,res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({error:'Chưa đăng nhập.'});
+  const today = Study.vnDate();
+  const list = await changeList(session,'wrongVocab', items => {
+    learning.advanceWord(items,req.body?.id,today);
+  });
+  res.json({items:list,today});
+});
+
+app.post('/api/wrong-vocab/mastered', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const { id, word } = req.body || {};
+  const wordKey = word ? String(word).trim().toLowerCase() : '';
+  const list = await changeList(session, 'wrongVocab', items => {
+    const keep = items.filter(x => {
       if (id && x.id === id) return false;
       if (wordKey && x.word && x.word.toLowerCase() === wordKey) return false;
       return true;
     });
-    writeUserWrongVocab(session, list);
-    res.json({ success: true, items: list });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+    items.splice(0, items.length, ...keep);
+  });
+  res.json({ success: true, items: list });
 });
 
 // ================= USER AUTHENTICATION (LOGIN / REGISTER) =================
-const USERS_FILE = path.join(DATA_DIR, 'users.json');
-const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
-
-function readJsonSafe(filePath, fallback) {
-  if (fs.existsSync(filePath)) {
-    try {
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    } catch (e) {}
-  }
-  return fallback;
-}
-
-function writeJsonSafe(filePath, data) {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-}
-
 function hashPassword(password, salt = null) {
   const s = salt || crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(String(password), s, 64).toString('hex');
@@ -791,21 +528,17 @@ function sanitizeUser(u) {
   return {
     id: u.id,
     username: u.username,
+    admin:operations.isAdmin(u.id),
     fullName: u.fullName,
     email: u.email,
-    avatar: u.avatar || '/mihi.jpg',
+    avatar: !u.avatar || u.avatar === '/mihi.jpg' ? '/avatar.jpg' : u.avatar,
     createdAt: u.createdAt
   };
 }
 
-function createAuthSession(user) {
+async function createAuthSession(user) {
   const token = crypto.randomBytes(32).toString('hex');
-  const sessions = readJsonSafe(SESSIONS_FILE, {});
-  sessions[token] = {
-    userId: user.id,
-    createdAt: new Date().toISOString()
-  };
-  writeJsonSafe(SESSIONS_FILE, sessions);
+  await db.addSession(token, user.id);
   return token;
 }
 
@@ -815,210 +548,164 @@ function getAuthTokenFromReq(req) {
   return null;
 }
 
-app.post('/api/auth/register', (req, res) => {
-  try {
-    const { fullName, username, email, password } = req.body || {};
-    const cleanName = String(fullName || '').trim();
-    const cleanUser = String(username || '').trim();
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    const rawPass = String(password || '');
+app.post('/api/auth/register', async (req, res) => {
+  const { fullName, username, email, password } = req.body || {};
+  const cleanName = String(fullName || '').trim();
+  const cleanUser = String(username || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const rawPass = String(password || '');
 
-    if (!cleanName || !cleanUser || !rawPass) {
-      return res.status(400).json({ error: 'Vui lòng nhập đầy đủ Họ tên, Tên đăng nhập và Mật khẩu.' });
-    }
-    if (cleanUser.length < 3 || /\s/.test(cleanUser)) {
-      return res.status(400).json({ error: 'Tên đăng nhập phải từ 3 ký tự trở lên và không chứa khoảng trắng.' });
-    }
-    if (rawPass.length < 6) {
-      return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
-    }
+  if (!cleanName || !cleanUser || !rawPass) {
+    return res.status(400).json({ error: 'Vui lòng nhập đầy đủ Họ tên, Tên đăng nhập và Mật khẩu.' });
+  }
+  if (cleanUser.length < 3 || /\s/.test(cleanUser)) {
+    return res.status(400).json({ error: 'Tên đăng nhập phải từ 3 ký tự trở lên và không chứa khoảng trắng.' });
+  }
+  if (rawPass.length < 6) {
+    return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
+  }
 
-    const users = readJsonSafe(USERS_FILE, []);
-    if (users.some(u => u.username.toLowerCase() === cleanUser.toLowerCase())) {
-      return res.status(409).json({ error: 'Tên đăng nhập này đã tồn tại.' });
-    }
-    if (cleanEmail && users.some(u => u.email && u.email.toLowerCase() === cleanEmail)) {
-      return res.status(409).json({ error: 'Email này đã được sử dụng.' });
-    }
+  const existing = await db.find(cleanUser, cleanEmail);
+  if (existing) return res.status(409).json({ error: existing.username.toLowerCase() === cleanUser.toLowerCase()
+    ? 'Tên đăng nhập này đã tồn tại.' : 'Email này đã được sử dụng.' });
 
-    const { salt, hash } = hashPassword(rawPass);
-    const newUser = {
-      id: crypto.randomUUID(),
-      username: cleanUser,
-      fullName: cleanName,
-      email: cleanEmail,
-      passwordHash: hash,
-      salt,
-      avatar: '/mihi.jpg',
-      createdAt: new Date().toISOString()
-    };
+  const { salt, hash } = hashPassword(rawPass);
+  const newUser = {
+    id: crypto.randomUUID(),
+    username: cleanUser,
+    fullName: cleanName,
+    email: cleanEmail,
+    passwordHash: hash,
+    salt,
+    avatar: '/avatar.jpg',
+    createdAt: new Date().toISOString()
+  };
 
-    users.push(newUser);
-    writeJsonSafe(USERS_FILE, users);
-
-    const today = getVnDateOffsetStr(0);
-    writeJsonSafe(getUserProgressPath(newUser.id), {
-      streak: {
-        currentStreak: 0,
-        bestStreak: 0,
-        totalDays: 0,
-        startDate: today,
-        lastActiveDate: null,
-        history: []
-      },
-      studyTime: null,
-      wrongVocab: [],
-      flashcardProgress: {},
+  const today = getVnDateOffsetStr(0);
+  await db.addUser(newUser, {
+    streak: {
+      currentStreak: 0,
+      bestStreak: 0,
+      totalDays: 0,
+      startDate: today,
+      lastActiveDate: null,
       history: []
-    });
+    },
+    studyTime: null,
+    wrongVocab: [],
+    flashcardProgress: {},
+    history: []
+  });
 
-    const token = createAuthSession(newUser);
-    res.json({ success: true, token, user: sanitizeUser(newUser), isNewUser: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  const token = await createAuthSession(newUser);
+  res.json({ success: true, token, user: sanitizeUser(newUser), isNewUser: true });
 });
 
-app.post('/api/auth/login', (req, res) => {
-  try {
-    const { identifier, password } = req.body || {};
-    const idKey = String(identifier || '').trim().toLowerCase();
-    const rawPass = String(password || '');
+app.post('/api/auth/login', async (req, res) => {
+  const { identifier, password } = req.body || {};
+  const idKey = String(identifier || '').trim().toLowerCase();
+  const rawPass = String(password || '');
 
-    if (!idKey || !rawPass) {
-      return res.status(400).json({ error: 'Vui lòng nhập Tên đăng nhập/Email và Mật khẩu.' });
-    }
-
-    const users = readJsonSafe(USERS_FILE, []);
-    const user = users.find(u =>
-      u.username.toLowerCase() === idKey ||
-      (u.email && u.email.toLowerCase() === idKey)
-    );
-
-    if (!user) {
-      return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
-    }
-    if (!user.passwordHash || !user.salt) {
-      return res.status(401).json({ error: 'Tài khoản này đăng ký bằng Google. Vui lòng bấm "Tiếp tục với Google" để đăng nhập.' });
-    }
-    if (!verifyPassword(rawPass, user.salt, user.passwordHash)) {
-      return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
-    }
-
-    const token = createAuthSession(user);
-    res.json({ success: true, token, user: sanitizeUser(user) });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  if (!idKey || !rawPass) {
+    return res.status(400).json({ error: 'Vui lòng nhập Tên đăng nhập/Email và Mật khẩu.' });
   }
+
+  const user = await db.find(idKey, idKey);
+  if (!user) {
+    return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
+  }
+  if (!user.passwordHash || !user.salt) {
+    return res.status(401).json({ error: 'Tài khoản này đăng ký bằng Google. Vui lòng bấm "Tiếp tục với Google" để đăng nhập.' });
+  }
+  if (!verifyPassword(rawPass, user.salt, user.passwordHash)) {
+    return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
+  }
+
+  if(user.suspended) return res.status(403).json({error:'Tài khoản đang tạm khóa.'});
+  const token = await createAuthSession(user);
+  res.json({ success: true, token, user: sanitizeUser(user) });
 });
 
-app.get('/api/auth/me', (req, res) => {
+app.get('/api/auth/me', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  const user = session && await db.user(session.userId);
+  res.json({ authenticated: !!user, user: sanitizeUser(user) });
+});
+
+app.post('/api/auth/logout', async (req, res) => {
   const token = getAuthTokenFromReq(req);
-  if (!token) return res.json({ authenticated: false, user: null });
-
-  const sessions = readJsonSafe(SESSIONS_FILE, {});
-  const session = sessions[token];
-  if (!session) return res.json({ authenticated: false, user: null });
-
-  const users = readJsonSafe(USERS_FILE, []);
-  const user = users.find(u => u.id === session.userId);
-  if (!user) return res.json({ authenticated: false, user: null });
-
-  res.json({ authenticated: true, user: sanitizeUser(user) });
-});
-
-app.post('/api/auth/logout', (req, res) => {
-  const token = getAuthTokenFromReq(req);
-  if (token) {
-    const sessions = readJsonSafe(SESSIONS_FILE, {});
-    if (sessions[token]) {
-      delete sessions[token];
-      writeJsonSafe(SESSIONS_FILE, sessions);
-    }
-  }
+  if (token) await db.logout(token);
   res.json({ success: true });
 });
 
-app.post('/api/auth/update-profile', (req, res) => {
-  try {
-    const token = getAuthTokenFromReq(req);
-    const sessions = readJsonSafe(SESSIONS_FILE, {});
-    const session = token && sessions[token];
-    if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
+app.post('/api/auth/update-profile', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
+  const { fullName } = req.body || {};
+  const cleanName = String(fullName || '').trim();
+  if (!cleanName) return res.status(400).json({ error: 'Họ tên không được để trống.' });
 
-    const { fullName } = req.body || {};
-    const cleanName = String(fullName || '').trim();
-    if (!cleanName) return res.status(400).json({ error: 'Họ tên không được để trống.' });
+  const user = await db.user(session.userId);
+  if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
 
-    const users = readJsonSafe(USERS_FILE, []);
-    const user = users.find(u => u.id === session.userId);
-    if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
-
-    user.fullName = cleanName;
-    writeJsonSafe(USERS_FILE, users);
-    res.json({ success: true, user: sanitizeUser(user) });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  user.fullName = cleanName;
+  await db.update(user.id, { fullName: user.fullName });
+  res.json({ success: true, user: sanitizeUser(user) });
 });
 
-app.post('/api/auth/update-avatar', (req, res) => {
-  try {
-    const session = getSessionFromReq(req);
-    if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
+app.post('/api/auth/update-avatar', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
 
-    const { avatar } = req.body || {};
-    const users = readJsonSafe(USERS_FILE, []);
-    const user = users.find(u => u.id === session.userId);
-    if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+  const { avatar } = req.body || {};
+  const user = await db.user(session.userId);
+  if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
 
-    if (avatar === '' || avatar === null || avatar === undefined) {
-      user.avatar = '/mihi.jpg';
-    } else {
-      const str = String(avatar);
-      if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str)) {
-        return res.status(400).json({ error: 'Ảnh không hợp lệ.' });
-      }
-      if (str.length > 400000) {
-        return res.status(400).json({ error: 'Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn.' });
-      }
-      user.avatar = str;
+  if (avatar === '' || avatar === null || avatar === undefined) {
+    user.avatar = '/avatar.jpg';
+  } else {
+    const str = String(avatar);
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str)) {
+      return res.status(400).json({ error: 'Ảnh không hợp lệ.' });
     }
-    writeJsonSafe(USERS_FILE, users);
-    res.json({ success: true, user: sanitizeUser(user) });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (str.length > 400000) {
+      return res.status(400).json({ error: 'Ảnh quá lớn, vui lòng chọn ảnh nhỏ hơn.' });
+    }
+    user.avatar = str;
   }
+  await db.update(user.id, { avatar: user.avatar });
+  res.json({ success: true, user: sanitizeUser(user) });
 });
 
-app.post('/api/auth/change-password', (req, res) => {
-  try {
-    const session = getSessionFromReq(req);
-    if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
+app.post('/api/auth/change-password', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Bạn chưa đăng nhập.' });
 
-    const { currentPassword, newPassword } = req.body || {};
-    const newPass = String(newPassword || '');
-    if (newPass.length < 6) {
-      return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
-    }
-
-    const users = readJsonSafe(USERS_FILE, []);
-    const user = users.find(u => u.id === session.userId);
-    if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
-
-    const hasPassword = Boolean(user.passwordHash && user.salt);
-    if (hasPassword && !verifyPassword(String(currentPassword || ''), user.salt, user.passwordHash)) {
-      return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
-    }
-
-    const { salt, hash } = hashPassword(newPass);
-    user.salt = salt;
-    user.passwordHash = hash;
-    writeJsonSafe(USERS_FILE, users);
-    res.json({ success: true, hadPassword: hasPassword });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const { currentPassword, newPassword } = req.body || {};
+  const newPass = String(newPassword || '');
+  if (newPass.length < 6) {
+    return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
   }
+
+  const user = await db.user(session.userId);
+  if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+
+  const hasPassword = Boolean(user.passwordHash && user.salt);
+  if (hasPassword && !verifyPassword(String(currentPassword || ''), user.salt, user.passwordHash)) {
+    return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
+  }
+
+  const { salt, hash } = hashPassword(newPass);
+  user.salt = salt;
+  user.passwordHash = hash;
+  await db.transaction(async tx => {
+    await tx.query('SELECT id FROM mihi_users WHERE id=$1 FOR UPDATE',[user.id]);
+    await tx.query('DELETE FROM mihi_backup_codes WHERE user_id=$1',[user.id]);
+    await tx.query('DELETE FROM mihi_resets WHERE user_id=$1',[user.id]);
+    await tx.query('UPDATE mihi_users SET profile=profile || $2::jsonb WHERE id=$1',
+      [user.id,JSON.stringify({salt,passwordHash:hash})]);
+  });
+  res.json({ success: true, hadPassword: hasPassword });
 });
 
 // ================= GOOGLE SIGN-IN / SIGN-UP (GOOGLE IDENTITY SERVICES) =================
@@ -1032,7 +719,7 @@ function getGoogleClientId() {
   return (cfg && typeof cfg.clientId === 'string') ? cfg.clientId.trim() : '';
 }
 
-app.get('/api/auth/google-config', (req, res) => {
+app.get('/api/auth/google-config', async (req, res) => {
   const clientId = getGoogleClientId();
   res.json({ enabled: Boolean(clientId), clientId: clientId || '' });
 });
@@ -1061,14 +748,11 @@ app.post('/api/auth/google', async (req, res) => {
     }
 
     const email = String(payload.email).trim().toLowerCase();
-    const users = readJsonSafe(USERS_FILE, []);
-    let user = users.find(u =>
-      (u.googleId && u.googleId === payload.sub) ||
-      (u.email && u.email.toLowerCase() === email)
-    );
-
+    let user = await db.find(null, email, payload.sub);
     let isNewUser = false;
     if (user) {
+      if(user.suspended) return res.status(403).json({error:'Tài khoản đang tạm khóa.'});
+      if(user.googleId && user.googleId!==payload.sub) return res.status(403).json({error:'Tài khoản Google không khớp.'});
       let changed = false;
       if (!user.googleId) {
         user.googleId = payload.sub;
@@ -1078,13 +762,13 @@ app.post('/api/auth/google', async (req, res) => {
         user.avatar = payload.picture;
         changed = true;
       }
-      if (changed) writeJsonSafe(USERS_FILE, users);
+      if (changed) await db.update(user.id, { googleId: user.googleId, avatar: user.avatar });
     } else {
       isNewUser = true;
       const emailPrefix = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') || 'user';
       let uniqueUsername = emailPrefix;
       let suffix = 1;
-      while (users.some(u => u.username.toLowerCase() === uniqueUsername.toLowerCase())) {
+      while (await db.find(uniqueUsername, null)) {
         uniqueUsername = `${emailPrefix}${suffix++}`;
       }
 
@@ -1096,15 +780,12 @@ app.post('/api/auth/google', async (req, res) => {
         googleId: payload.sub,
         passwordHash: '',
         salt: '',
-        avatar: payload.picture || '/mihi.jpg',
+        avatar: payload.picture || '/avatar.jpg',
         authProvider: 'google',
         createdAt: new Date().toISOString()
       };
-      users.push(user);
-      writeJsonSafe(USERS_FILE, users);
-
       const today = getVnDateOffsetStr(0);
-      writeJsonSafe(getUserProgressPath(user.id), {
+      await db.addUser(user, {
         streak: {
           currentStreak: 0,
           bestStreak: 0,
@@ -1120,7 +801,7 @@ app.post('/api/auth/google', async (req, res) => {
       });
     }
 
-    const token = createAuthSession(user);
+    const token = await createAuthSession(user);
     res.json({ success: true, token, user: sanitizeUser(user), isNewUser });
   } catch (err) {
     console.error('[Google Auth Error]:', err.message);
@@ -1129,10 +810,6 @@ app.post('/api/auth/google', async (req, res) => {
 });
 
 // Per-user Learning Progress Sync (Streak, Study Time, Wrong Vocab, Flashcard Status)
-function getUserProgressPath(userId) {
-  return path.join(DATA_DIR, `user_progress_${userId}.json`);
-}
-
 function mergeStudyTimeObjects(a, b) {
   const res = {
     totalSeconds: Math.max((a && a.totalSeconds) || 0, (b && b.totalSeconds) || 0),
@@ -1155,192 +832,106 @@ function mergeStudyTimeObjects(a, b) {
       res.daily[day] = mergedDay;
     });
   }
+  // A daily-only sync must also contribute to the lifetime total.
+  const sum = field => Object.values(res.daily).reduce((n,d)=>n+(Number(d?.[field])||0),0);
+  res.totalSeconds=Math.max(res.totalSeconds,sum('total'));
+  for (const field of ['reading','listening','vocabulary','exam','grammar','general'])
+    res.categories[field]=Math.max(res.categories[field]||0,sum(field));
   return res;
 }
 
-function mergeStreakObjects(a, b) {
-  if (!a) return b || null;
-  if (!b) return a || null;
-  const historySet = new Set([...(Array.isArray(a.history) ? a.history : []), ...(Array.isArray(b.history) ? b.history : [])]);
-  const history = [...historySet].sort();
-  const lastActiveA = a.lastActiveDate || '';
-  const lastActiveB = b.lastActiveDate || '';
-  const lastActiveDate = lastActiveA >= lastActiveB ? lastActiveA : lastActiveB;
-  const startDate = (a.startDate && b.startDate) ? (a.startDate <= b.startDate ? a.startDate : b.startDate) : (a.startDate || b.startDate || getVnDateOffsetStr(0));
-
-  return {
-    currentStreak: Math.max(a.currentStreak || 0, b.currentStreak || 0),
-    bestStreak: Math.max(a.bestStreak || 0, b.bestStreak || 0),
-    totalDays: Math.max(a.totalDays || 0, b.totalDays || 0, history.length),
-    startDate,
-    lastActiveDate: lastActiveDate || null,
-    history
-  };
-}
-
-function getRequiredStreakSecondsServer(startDateStr, todayStr) {
-  const start = new Date((startDateStr || todayStr) + 'T00:00:00');
-  const cur = new Date(todayStr + 'T00:00:00');
-  const diffDays = Math.max(0, Math.floor((cur - start) / 86400000));
-  if (diffDays < 14) return 15 * 60;
-  if (diffDays < 28) return 30 * 60;
-  return 60 * 60;
+function mergeCards(existing={},incoming={}) {
+  const merged={...existing};
+  function updated(value) {
+    try { return Number(JSON.parse(value)?.updated)||0; } catch { return 0; }
+  }
+  for (const [key,value] of Object.entries(incoming||{})) {
+    if (!/^mihi_(fc|flashcard)_/.test(key) || typeof value!=='string') continue;
+    if (key.startsWith('mihi_fc_v2_') && updated(merged[key])>updated(value)) continue;
+    merged[key]=value;
+  }
+  return merged;
 }
 
 function sanitizeUserStreak(streak, studyTime, userCreatedAt) {
-  const today = getVnDateOffsetStr(0);
-  const yesterday = getVnDateOffsetStr(-1);
-  if (!streak || typeof streak !== 'object') {
-    return {
-      currentStreak: 0,
-      bestStreak: 0,
-      totalDays: 0,
-      startDate: today,
-      lastActiveDate: null,
-      history: []
-    };
-  }
-
-  let history = [...new Set(Array.isArray(streak.history) ? streak.history.filter(Boolean) : [])].sort();
-  const userCreatedDate = userCreatedAt
-    ? new Date(new Date(userCreatedAt).getTime() + 7 * 3600000).toISOString().slice(0, 10)
-    : today;
-
-  let startDate = streak.startDate || (history[0] || userCreatedDate || today);
-  if (history.length === 0 || history[0] >= userCreatedDate) {
-    if (startDate < userCreatedDate) startDate = userCreatedDate;
-  }
-
-  const todaySeconds = (studyTime && studyTime.daily && studyTime.daily[today] && studyTime.daily[today].total) || 0;
-  const reqSec = getRequiredStreakSecondsServer(startDate, today);
-
-  if (todaySeconds < reqSec && (streak.lastActiveDate === today || history.includes(today))) {
-    history = history.filter(d => d !== today);
-    const lastActiveDate = history.length > 0 ? history[history.length - 1] : null;
-    const totalDays = history.length;
-
-    let currentStreak = 0;
-    if (lastActiveDate === yesterday) {
-      let checkDate = yesterday;
-      const historySet = new Set(history);
-      while (historySet.has(checkDate)) {
-        currentStreak++;
-        const dt = new Date(checkDate + 'T00:00:00Z');
-        dt.setUTCDate(dt.getUTCDate() - 1);
-        checkDate = dt.toISOString().slice(0, 10);
-      }
-    }
-
-    const bestStreak = totalDays === 0
-      ? 0
-      : Math.max(currentStreak, Math.min(streak.bestStreak || 0, totalDays));
-
-    return {
-      currentStreak,
-      bestStreak,
-      totalDays,
-      startDate,
-      lastActiveDate,
-      history
-    };
-  }
-
-  return {
-    ...streak,
-    startDate,
-    history
-  };
+  const today = Study.vnDate();
+  const created = userCreatedAt ? Study.vnDate(Date.parse(userCreatedAt)) : null;
+  const history = Array.isArray(streak?.history) ? streak.history : [];
+  let startDate = streak?.startDate || created || today;
+  if (created && startDate < created && !history.some(d => d < created)) startDate = created;
+  return Study.streakForDay({ ...streak, history, startDate }, today, studyTime?.daily?.[today]?.total || 0);
 }
 
-app.get('/api/auth/progress', (req, res) => {
-  const token = getAuthTokenFromReq(req);
-  const sessions = readJsonSafe(SESSIONS_FILE, {});
-  const session = token && sessions[token];
-  if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-
-  const today = getVnDateOffsetStr(0);
-  const pPath = getUserProgressPath(session.userId);
-  const progress = readJsonSafe(pPath, {
-    streak: {
-      currentStreak: 0,
-      bestStreak: 0,
-      totalDays: 0,
-      startDate: today,
-      lastActiveDate: null,
-      history: []
-    },
-    studyTime: null,
-    wrongVocab: [],
-    flashcardProgress: {},
-    history: []
-  });
-
-  const users = readJsonSafe(USERS_FILE, []);
-  const user = users.find(u => u.id === session.userId);
-  const prevJson = JSON.stringify(progress.streak || null);
-  progress.streak = sanitizeUserStreak(progress.streak, progress.studyTime, user && user.createdAt);
-  if (JSON.stringify(progress.streak) !== prevJson) {
-    writeJsonSafe(pPath, progress);
+function syncOwnerMirrors(merged) {
+  writeJson(path.join(stateDir, 'streak.json'), merged.streak);
+  const today = Study.vnDate();
+  const entry = merged.studyTime.daily[today];
+  if (entry) {
+    const file = path.join(stateDir, 'study_time.json');
+    const days = readJsonSafe(file, {});
+    days[today] = { totalSeconds: entry.total, categories: entry, lastUpdated: new Date().toISOString() };
+    writeJson(file, days);
   }
+}
 
+app.get('/api/auth/progress', async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  const progress = await db.progress(session.userId);
+  progress.streak = sanitizeUserStreak(progress.streak, progress.studyTime, session.accountCreatedAt);
   res.json({ success: true, progress });
 });
 
-app.post('/api/auth/progress', (req, res) => {
-  try {
-    const token = getAuthTokenFromReq(req);
-    const sessions = readJsonSafe(SESSIONS_FILE, {});
-    const session = token && sessions[token];
-    if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
-
-    const incoming = req.body || {};
-    const pPath = getUserProgressPath(session.userId);
-    const existing = readJsonSafe(pPath, {
-      streak: null,
-      studyTime: null,
-      wrongVocab: [],
-      flashcardProgress: {},
-      history: []
-    });
-
-    const users = readJsonSafe(USERS_FILE, []);
-    const user = users.find(u => u.id === session.userId);
+app.post(['/api/auth/progress', '/api/study-time/sync', '/api/streak/sync'], async (req, res) => {
+  const session = await getSessionFromReq(req);
+  if (!session) return res.status(401).json({ error: 'Chưa đăng nhập.' });
+  let incoming = req.body || {};
+  if (req.path === '/api/study-time/sync') {
+    const { date, seconds, categories } = incoming;
+    if (!date) return res.status(400).json({ error: 'Thiếu ngày học.' });
+    incoming = { studyTime: { daily: { [date]: { ...categories, total: seconds } } } };
+  } else if (req.path === '/api/streak/sync') {
+    incoming = { streak: incoming };
+  }
+  const merged = await db.change(session.userId, existing => {
     const mergedStudyTime = mergeStudyTimeObjects(existing.studyTime, incoming.studyTime);
-    const mergedStreak = sanitizeUserStreak(
-      mergeStreakObjects(existing.streak, incoming.streak),
-      mergedStudyTime,
-      user && user.createdAt
-    );
+    const incomingStreak = incoming.streak || {};
+    const mergedStreak = sanitizeUserStreak({
+      startDate: existing.streak?.startDate || incomingStreak.startDate,
+      bestStreak: Math.max(existing.streak?.bestStreak || 0, incomingStreak.bestStreak || 0),
+      history: [...(existing.streak?.history || []), ...(incomingStreak.history || [])]
+    }, mergedStudyTime, session.accountCreatedAt);
 
+    // History and wrong words have their own endpoints. A stale device must not
+    // replace new events or resurrect words that another device has mastered.
     const merged = {
       streak: mergedStreak,
       studyTime: mergedStudyTime,
-      wrongVocab: (Array.isArray(incoming.wrongVocab) && incoming.wrongVocab.length > 0)
-        ? incoming.wrongVocab
-        : (existing.wrongVocab || []),
-      flashcardProgress: { ...(existing.flashcardProgress || {}), ...(incoming.flashcardProgress || {}) },
-      history: (Array.isArray(existing.history) && existing.history.length >= (Array.isArray(incoming.history) ? incoming.history.length : 0))
-        ? existing.history
-        : (incoming.history || []),
+      wrongVocab: existing.wrongVocab || [],
+      flashcardProgress: mergeCards(existing.flashcardProgress,incoming.flashcardProgress),
+      history: existing.history || [],
       lastSyncedAt: new Date().toISOString()
     };
 
-    writeJsonSafe(pPath, merged);
+    return Object.assign(existing, merged);
+  });
 
-    // Keep global bot files synced only for primary owner account
-    if (session.username === 'hieumihi04') {
-      if (merged.streak) writeJsonSafe(path.join(DATA_DIR, 'streak.json'), merged.streak);
-      if (merged.wrongVocab && merged.wrongVocab.length > 0) writeWrongVocabList(merged.wrongVocab);
-    }
-
-    res.json({ success: true, progress: merged });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const { streak: mergedStreak, studyTime: mergedStudyTime } = merged;
+  if (session.username === 'hieumihi04') syncOwnerMirrors(merged);
+  if (req.path === '/api/study-time/sync') {
+    return res.json({ success: true, date: req.body.date, totalSeconds: mergedStudyTime.daily[req.body.date].total });
   }
+  if (req.path === '/api/streak/sync') return res.json({ success: true, streak: mergedStreak });
+  const progress = req.query.brief === '1' ? { streak: mergedStreak, studyTime: mergedStudyTime } : merged;
+  res.json({ success: true, progress });
 });
 
 // ================= TELEGRAM BOT NOTIFICATION APIS =================
 const telegram = require('./telegram');
+const community=require('./lib/community');
+community.routes(app,()=>db,getSessionFromReq,telegram);
+app.locals.weeklyReports=(now,send)=>community.dispatch(db,telegram,now,send);
+telegram.setOwnerLookup(()=>db.find('hieumihi04',null));
 
 // Health check endpoint for external ping / keep-alive
 app.get('/api/health', (req, res) => {
@@ -1352,106 +943,21 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Get Telegram configuration status
-app.get('/api/telegram/status', async (req, res) => {
-  try {
-    const config = telegram.getTelegramConfig();
-    let botInfo = null;
-    let botValid = false;
-
-    if (config.botToken) {
-      const v = await telegram.verifyBot(config.botToken);
-      botValid = v.ok;
-      botInfo = v.bot || null;
-    }
-
-    res.json({
-      configured: Boolean(config.botToken && config.chatId),
-      botValid,
-      botInfo,
-      enabled: config.enabled,
-      morningEnabled: config.morningEnabled,
-      morningTime: config.morningTime,
-      eveningEnabled: config.eveningEnabled,
-      eveningTime: config.eveningTime,
-      chatIdMasked: config.chatId ? `${config.chatId.substring(0, 3)}****${config.chatId.slice(-2)}` : '',
-      chatId: config.chatId,
-      botTokenMasked: config.botToken ? `${config.botToken.substring(0, 6)}...${config.botToken.slice(-4)}` : ''
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+// Shared Telegram settings belong to the reminder account.
+app.use(['/api/telegram/status','/api/telegram/config','/api/telegram/test'],async(req,res,next)=>{
+  const session=await getSessionFromReq(req);
+  if (!session) return res.sendStatus(401);
+  if (session.username!=='hieumihi04') return res.sendStatus(403);
+  res.set('Cache-Control','no-store');
+  next();
+});
+app.use(['/api/push/cron','/api/telegram/cron'],async(req,res,next)=>{
+  if ((req.query.force || req.query.type) && (await getSessionFromReq(req))?.username!=='hieumihi04')
+    return res.sendStatus(403);
+  next();
 });
 
-// Save Telegram configuration
-app.post('/api/telegram/config', async (req, res) => {
-  try {
-    const { botToken, chatId, enabled, morningEnabled, morningTime, eveningEnabled, eveningTime } = req.body;
-    
-    // If new token provided, verify it
-    if (botToken) {
-      const v = await telegram.verifyBot(botToken);
-      if (!v.ok) {
-        return res.status(400).json({ error: 'Bot Token không hợp lệ: ' + (v.error || '') });
-      }
-    }
-
-    const updated = telegram.saveTelegramConfig({
-      ...(botToken !== undefined && { botToken: botToken.trim() }),
-      ...(chatId !== undefined && { chatId: String(chatId).trim() }),
-      ...(enabled !== undefined && { enabled: Boolean(enabled) }),
-      ...(morningEnabled !== undefined && { morningEnabled: Boolean(morningEnabled) }),
-      ...(morningTime !== undefined && { morningTime }),
-      ...(eveningEnabled !== undefined && { eveningEnabled: Boolean(eveningEnabled) }),
-      ...(eveningTime !== undefined && { eveningTime })
-    });
-
-    res.json({ success: true, config: updated });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Test sending a Telegram message
-app.post('/api/telegram/test', async (req, res) => {
-  try {
-    const { botToken, chatId } = req.body || {};
-    if (botToken || chatId) {
-      telegram.saveTelegramConfig({
-        ...(botToken && { botToken: botToken.trim() }),
-        ...(chatId && { chatId: String(chatId).trim() })
-      });
-    }
-
-    const testText = `🤖 <b>KẾT NỐI MIHI TOEIC THÀNH CÔNG!</b>
-
-Xin chào Minh Hiếu! 👋
-Bot thông báo MiHi TOEIC đã được liên kết thành công với tài khoản Telegram của bạn.
-
-⏰ <b>Lịch nhắc nhở mỗi ngày:</b>
-• 🌅 <b>08:00 Sáng:</b> Nhắc học 1 chủ đề từ vựng Flashcard (20-30 phút).
-• 🔥 <b>20:00 Tối:</b> Cảnh báo khẩn cấp cứu chuỗi Streak (nếu hôm đó bạn chưa học).
-
-Chúc bạn ôn luyện chăm chỉ và sớm đạt mục tiêu TOEIC 600+ nhé! 🎉`;
-
-    let baseUrl = `${req.protocol}://${req.get('host')}`;
-    if (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) {
-      baseUrl = 'https://mihi-toeic.onrender.com';
-    }
-    const replyMarkup = {
-      inline_keyboard: [
-        [
-          { text: '📖 Mở Web MiHi TOEIC', url: baseUrl }
-        ]
-      ]
-    };
-
-    const sent = await telegram.sendTelegramMessage(testText, replyMarkup, chatId);
-    res.json({ success: true, message: 'Đã gửi tin nhắn thử nghiệm thành công!', result: sent });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+require('./lib/telegram-settings')(app,telegram);
 
 // Telegram Webhook receiver for interactive dictionary & bot commands
 app.post('/api/telegram/webhook', async (req, res) => {
@@ -1484,7 +990,8 @@ app.all('/api/telegram/cron', async (req, res) => {
 });
 
 // Internal Background Scheduler (runs every 60 seconds)
-setInterval(() => {
+if (require.main === module) setInterval(() => {
+  app.locals.weeklyReports().catch(()=>console.error('Không gửi được báo cáo tuần.'));
   telegram.checkTelegramScheduler().catch(err => {
     console.error('[Telegram Scheduler Error]:', err.message);
   });
@@ -1499,25 +1006,32 @@ app.get('/api/push/public-key', (req, res) => {
 });
 
 // Register / Save browser PushSubscription
-app.post('/api/push/subscribe', (req, res) => {
-  const subscription = req.body;
-  if (!subscription || !subscription.endpoint) {
-    return res.status(400).json({ error: 'Subscription data required' });
-  }
-  pushService.saveSubscription(subscription);
-  res.json({ success: true, count: pushService.getSubscriptions().length });
+app.use(['/api/push/subscribe','/api/push/test','/api/push/unsubscribe'],async(req,res,next)=>{
+  const session=await getSessionFromReq(req);
+  if (!session) return res.sendStatus(401);
+  req.learner=session.userId;
+  next();
+});
+app.post('/api/push/subscribe', (req,res)=>{
+  const {endpoint,keys,settings}=req.body||{};
+  if(typeof endpoint!=='string'||!/^https:\/\//.test(endpoint)||!keys?.auth||!keys.p256dh)
+    return res.status(400).json({error:'Thiếu thông tin thiết bị.'});
+  pushService.saveSubscription({endpoint,keys,userId:req.learner,settings:pushService.preferences(settings||{})});
+  res.json({success:true});
+});
+app.post('/api/push/unsubscribe',(req,res)=>{
+  const sub=pushService.getSubscriptions().find(s=>s.endpoint===req.body?.endpoint && s.userId===req.learner);
+  if(sub) pushService.removeSubscription(sub.endpoint);
+  res.json({success:true});
 });
 
-// Test Web Push notification to current browser
 app.post('/api/push/test', async (req, res) => {
   try {
-    const { subscription } = req.body || {};
-    if (subscription && subscription.endpoint) {
-      pushService.saveSubscription(subscription);
-    }
+    const sub=pushService.getSubscriptions().find(s=>s.userId===req.learner && s.endpoint===req.body?.subscription?.endpoint);
+    if(!sub) return res.status(400).json({error:'Thiết bị này chưa đăng ký thông báo.'});
 
     const testPayload = {
-      title: '🔥 MiHi TOEIC: Thông báo trang web hoạt động!',
+      title: '🔥 Chào '+Study.learnerName(await db.user(req.learner))+'! MiHi TOEIC đã bật thông báo.',
       body: 'Tuyệt vời! Trang web MiHi TOEIC đã được cấp quyền gửi thông báo trực tiếp đến điện thoại/máy tính của bạn ngay cả khi đóng web!',
       icon: 'https://estudyme.com/images/icon/estudyme/favicon.png',
       badge: 'https://estudyme.com/images/icon/estudyme/favicon.png',
@@ -1525,7 +1039,8 @@ app.post('/api/push/test', async (req, res) => {
       data: { url: '/' }
     };
 
-    const result = await pushService.sendPushToAll(testPayload);
+    const result = await pushService.deliver([sub],testPayload);
+    if(!result.successful) return res.status(502).json({error:'Không gửi được thông báo đến thiết bị.'});
     res.json({ success: true, message: 'Đã gửi thông báo Web Push thành công!', result });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1536,7 +1051,7 @@ app.post('/api/push/test', async (req, res) => {
 app.all('/api/push/cron', async (req, res) => {
   try {
     const forceType = req.query.force || req.query.type || null;
-    const result = await pushService.triggerPushScheduler(forceType);
+    const result = await pushService.triggerPushScheduler(forceType,db);
     res.json({ success: true, pushResult: result });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1544,8 +1059,8 @@ app.all('/api/push/cron', async (req, res) => {
 });
 
 // Internal Background Scheduler for Web Push (runs every 60s if server is awake)
-setInterval(() => {
-  pushService.triggerPushScheduler().catch(err => {
+if (require.main === module) setInterval(() => {
+  pushService.triggerPushScheduler(null,db).catch(err => {
     console.error('[WebPush Scheduler Error]:', err.message);
   });
 }, 60000);
@@ -1561,14 +1076,33 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
 });
 
+app.use('/api', (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  console.error('API error', err.code || err.name);
+  res.status(err.status || 500).json({ error: 'Không xử lý được yêu cầu. Hãy thử lại.' });
+});
+
 // Fallback to index.html for SPA routing
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`=======================================================`);
-  console.log(`🚀 TOEIC Test Pro Platform is running at: http://localhost:${PORT}`);
-  console.log(`📁 Data directory: ${DATA_DIR}`);
-  console.log(`=======================================================`);
+module.exports = app;
+
+if (require.main === module) ready.then(() => {
+  const server = app.listen(PORT, () => {
+    console.log(`MiHi TOEIC http://localhost:${PORT}`);
+    console.log(process.env.DATABASE_URL ? 'PostgreSQL connected' : 'PGlite local database ready');
+  });
+  function shutdown() {
+    server.close(async () => {
+      await db.close();
+      process.exit(0);
+    });
+  }
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+}).catch(error => {
+  console.error('Database startup failed', error.code || error.name);
+  process.exit(1);
 });

@@ -2,56 +2,14 @@ import json
 import os
 import time
 import urllib.request
-import re
+from choice_parser import parse_choices
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
-
-def clean_choice_content(raw_content):
-    if not raw_content:
-        return {'letter': '', 'text': ''}
-    s = str(raw_content).strip()
-    m = re.match(r'^\(?([A-Da-d])\)?[\.\:\s\-]*(.*)$', s)
-    if m:
-        return {
-            'letter': m.group(1).upper(),
-            'text': m.group(2).strip()
-        }
-    return {'letter': '', 'text': s}
 
 def parse_card(card, question_num):
     q_data = card.get('question') or {}
     ans_data = card.get('answer') or {}
-    raw_choices = card.get('choices') or []
-
-    parsed_choices = []
-    correct_letter = 'A'
-
-    if isinstance(raw_choices, list) and len(raw_choices) > 0:
-        for i, rc in enumerate(raw_choices):
-            default_letter = chr(65 + i)
-            content = rc.get('content') or ''
-            res = clean_choice_content(content)
-            final_letter = res['letter'] or default_letter
-            is_correct = bool(rc.get('isCorrect'))
-            if is_correct:
-                correct_letter = final_letter
-            parsed_choices.append({
-                'letter': final_letter,
-                'text': res['text'],
-                'raw': content,
-                'isCorrect': is_correct
-            })
-    else:
-        correct_answers = ans_data.get('texts') or []
-        other_choices = ans_data.get('choices') or []
-        all_c = correct_answers + other_choices
-        for i, c_text in enumerate(all_c):
-            parsed_choices.append({
-                'letter': chr(65 + i),
-                'text': c_text,
-                'raw': c_text,
-                'isCorrect': (i == 0)
-            })
+    parsed_choices, correct_letter = parse_choices(card)
 
     sound_url = q_data.get('sound') or ''
     if sound_url and not sound_url.startswith('http'):

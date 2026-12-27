@@ -575,13 +575,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "m going to cut",
+            "text": "am going to cut",
             "raw": " am going to cut",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "m cut",
+            "letter": "B",
+            "text": "am cut",
             "raw": "am cut",
             "isCorrect": false
           },
@@ -592,8 +592,8 @@
             "isCorrect": true
           },
           {
-            "letter": "C",
-            "text": "ut",
+            "letter": "D",
+            "text": "cut",
             "raw": "cut",
             "isCorrect": false
           }

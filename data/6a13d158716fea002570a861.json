@@ -15,25 +15,25 @@
         "choices": [
           {
             "letter": "A",
-            "text": "fter",
+            "text": "after",
             "raw": "after ",
             "isCorrect": true
           },
           {
             "letter": "B",
-            "text": "efore",
+            "text": "before",
             "raw": "before ",
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "eside",
+            "letter": "C",
+            "text": "beside",
             "raw": "beside ",
             "isCorrect": false
           },
           {
             "letter": "D",
-            "text": "uring",
+            "text": "during",
             "raw": "during ",
             "isCorrect": false
           }
@@ -174,20 +174,20 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "B",
-            "text": "alance",
+            "letter": "A",
+            "text": "balance",
             "raw": "balance",
             "isCorrect": false
           },
           {
             "letter": "B",
-            "text": "reak",
+            "text": "break",
             "raw": "break",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "over",
+            "text": "cover",
             "raw": "cover ",
             "isCorrect": false
           },
@@ -214,31 +214,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "areful",
+            "letter": "A",
+            "text": "careful",
             "raw": "careful ",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "arefully",
+            "letter": "B",
+            "text": "carefully",
             "raw": "carefully",
             "isCorrect": true
           },
           {
             "letter": "C",
-            "text": "arefulness",
+            "text": "carefulness",
             "raw": "carefulness ",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "aring",
+            "letter": "D",
+            "text": "caring",
             "raw": "caring ",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "B",
         "explanationHtml": "<p data-end=\"235\" data-start=\"0\">(A) careful (Adjective): cautious and attentive.<br data-end=\"51\" data-start=\"48\" />\n(B) carefully (Adverb): in a cautious and attentive manner.<br data-end=\"113\" data-start=\"110\" />\n(C) carefulness (Noun): the quality of being careful.<br data-end=\"169\" data-start=\"166\" />\n(D) caring (Adjective): showing kindness and concern for others.</p>\n\n<p data-end=\"439\" data-start=\"237\">The blank comes before the verb &ldquo;reviewed,&rdquo; so we need an adverb to describe how the hiring manager reviewed the r&eacute;sum&eacute;s and qualifications.<br data-end=\"380\" data-start=\"377\" />\nOnly &ldquo;carefully&rdquo; functions as an adverb in this sentence.</p>\n\n<p data-end=\"564\" data-start=\"531\"><strong>&rarr; Correct answer: (B) carefully</strong></p>\n\n<p data-end=\"643\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"566\">Useful Structures:<br data-end=\"587\" data-start=\"584\" />\nAdverb + verb = an adverb modifies the action of a verb.</p>\n",
         "explanationViHtml": "<p data-end=\"210\" data-start=\"0\">(A) careful (T&iacute;nh từ): cẩn thận v&agrave; ch&uacute; &yacute;.<br data-end=\"44\" data-start=\"41\" />\n(B) carefully (Trạng từ): một c&aacute;ch cẩn thận v&agrave; ch&uacute; &yacute;.<br data-end=\"100\" data-start=\"97\" />\n(C) carefulness (Danh từ): sự cẩn thận.<br data-end=\"142\" data-start=\"139\" />\n(D) caring (T&iacute;nh từ): thể hiện sự quan t&acirc;m v&agrave; chăm s&oacute;c người kh&aacute;c.</p>\n\n<p data-end=\"353\" data-start=\"212\">Chỗ trống đứng trước động từ &ldquo;reviewed,&rdquo; v&igrave; vậy ch&uacute;ng ta cần một trạng từ để m&ocirc; tả c&aacute;ch người quản l&yacute; tuyển dụng xem x&eacute;t hồ sơ v&agrave; bằng cấp.</p>\n\n<p data-end=\"417\" data-start=\"355\">Chỉ c&oacute; &ldquo;carefully&rdquo; hoạt động như một trạng từ trong c&acirc;u n&agrave;y.</p>\n\n<p data-end=\"449\" data-start=\"419\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (B) carefully</strong></p>\n\n<p data-end=\"531\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"451\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"471\" data-start=\"468\" />\nAdverb + verb = trạng từ bổ nghĩa cho h&agrave;nh động của động từ.</p>\n\n<p data-end=\"531\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"451\"><strong>Tạm dịch:</strong>&nbsp;Người quản l&yacute; tuyển dụng đ&atilde; cẩn thận xem x&eacute;t sơ yếu l&yacute; lịch v&agrave; tr&igrave;nh độ của từng ứng vi&ecirc;n.</p>\n",
         "transcriptHtml": "<p data-end=\"235\" data-start=\"0\">(A) careful (Adjective): cautious and attentive.<br data-end=\"51\" data-start=\"48\" />\n(B) carefully (Adverb): in a cautious and attentive manner.<br data-end=\"113\" data-start=\"110\" />\n(C) carefulness (Noun): the quality of being careful.<br data-end=\"169\" data-start=\"166\" />\n(D) caring (Adjective): showing kindness and concern for others.</p>\n\n<p data-end=\"439\" data-start=\"237\">The blank comes before the verb &ldquo;reviewed,&rdquo; so we need an adverb to describe how the hiring manager reviewed the r&eacute;sum&eacute;s and qualifications.<br data-end=\"380\" data-start=\"377\" />\nOnly &ldquo;carefully&rdquo; functions as an adverb in this sentence.</p>\n\n<p data-end=\"564\" data-start=\"531\"><strong>&rarr; Correct answer: (B) carefully</strong></p>\n\n<p data-end=\"643\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"566\">Useful Structures:<br data-end=\"587\" data-start=\"584\" />\nAdverb + verb = an adverb modifies the action of a verb.</p>\n"
@@ -255,19 +255,19 @@
         "choices": [
           {
             "letter": "A",
-            "text": "nd",
+            "text": "and",
             "raw": "and",
             "isCorrect": true
           },
           {
             "letter": "B",
-            "text": "ecause",
+            "text": "because",
             "raw": "because",
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "efore",
+            "letter": "C",
+            "text": "before",
             "raw": "before",
             "isCorrect": false
           },
@@ -374,31 +374,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "alculate",
+            "letter": "A",
+            "text": "calculate",
             "raw": "calculate ",
             "isCorrect": true
           },
           {
-            "letter": "C",
-            "text": "alculating",
+            "letter": "B",
+            "text": "calculating",
             "raw": "calculating",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "alculation",
+            "text": "calculation",
             "raw": "calculation ",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "alculator",
+            "letter": "D",
+            "text": "calculator",
             "raw": "calculator ",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "A",
         "explanationHtml": "<p data-end=\"263\" data-start=\"0\">(A) calculate (Verb): to determine by mathematical or logical process.<br data-end=\"73\" data-start=\"70\" />\n(B) calculating (Verb - present participle): in the process of computing.<br data-end=\"149\" data-start=\"146\" />\n(C) calculation (Noun): the act or result of computing.<br data-end=\"207\" data-start=\"204\" />\n(D) calculator (Noun): a device used for calculations.</p>\n\n<p data-end=\"432\" data-start=\"265\">The subject is &ldquo;The cash registers,&rdquo; which is plural, and the sentence needs a main verb after &ldquo;automatically.&rdquo;<br data-end=\"379\" data-start=\"376\" />\nSo we need a verb that shows what the registers do.</p>\n\n<p data-end=\"516\" data-start=\"434\">&ldquo;calculate&rdquo; correctly functions as the main verb meaning &ldquo;determine the number.&rdquo;</p>\n\n<p data-end=\"668\" data-start=\"635\"><strong>&rarr; Correct answer: (A) calculate</strong></p>\n\n<p data-end=\"777\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"670\">Useful Structures:<br data-end=\"691\" data-start=\"688\" />\nS + automatically + V = describes an automatic action performed by a system or device.</p>\n",
         "explanationViHtml": "<p data-end=\"280\" data-start=\"0\">(A) calculate (Động từ): t&iacute;nh to&aacute;n bằng phương ph&aacute;p to&aacute;n học hoặc logic.<br data-end=\"75\" data-start=\"72\" />\n(B) calculating (Động từ - hiện tại ph&acirc;n từ): đang trong qu&aacute; tr&igrave;nh t&iacute;nh to&aacute;n.<br data-end=\"155\" data-start=\"152\" />\n(C) calculation (Danh từ): sự t&iacute;nh to&aacute;n hoặc kết quả của ph&eacute;p t&iacute;nh.<br data-end=\"225\" data-start=\"222\" />\n(D) calculator (Danh từ): thiết bị d&ugrave;ng để t&iacute;nh to&aacute;n.</p>\n\n<p data-end=\"384\" data-start=\"282\">Chủ ngữ l&agrave; &ldquo;The cash registers,&rdquo; l&agrave; số nhiều, v&agrave; c&acirc;u cần một động từ ch&iacute;nh đứng sau &ldquo;automatically.&rdquo;</p>\n\n<p data-end=\"467\" data-start=\"386\">V&igrave; vậy, ch&uacute;ng ta cần một động từ thể hiện h&agrave;nh động m&agrave; m&aacute;y t&iacute;nh tiền thực hiện.</p>\n\n<p data-end=\"548\" data-start=\"469\">&ldquo;calculate&rdquo; đ&uacute;ng chức năng l&agrave; động từ ch&iacute;nh, mang nghĩa &ldquo;t&iacute;nh to&aacute;n số lượng.&rdquo;</p>\n\n<p data-end=\"580\" data-start=\"550\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (A) calculate</strong></p>\n\n<p data-end=\"694\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"582\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"602\" data-start=\"599\" />\nS + automatically + V = diễn tả h&agrave;nh động tự động được thực hiện bởi hệ thống hoặc thiết bị.</p>\n\n<p data-end=\"694\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"582\"><strong>Tạm dịch:</strong>&nbsp;C&aacute;c m&aacute;y t&iacute;nh tiền tại Pirkle Books tự động t&iacute;nh to&aacute;n số lượng s&aacute;ch c&ograve;n lại trong kho.</p>\n",
         "transcriptHtml": "<p data-end=\"263\" data-start=\"0\">(A) calculate (Verb): to determine by mathematical or logical process.<br data-end=\"73\" data-start=\"70\" />\n(B) calculating (Verb - present participle): in the process of computing.<br data-end=\"149\" data-start=\"146\" />\n(C) calculation (Noun): the act or result of computing.<br data-end=\"207\" data-start=\"204\" />\n(D) calculator (Noun): a device used for calculations.</p>\n\n<p data-end=\"432\" data-start=\"265\">The subject is &ldquo;The cash registers,&rdquo; which is plural, and the sentence needs a main verb after &ldquo;automatically.&rdquo;<br data-end=\"379\" data-start=\"376\" />\nSo we need a verb that shows what the registers do.</p>\n\n<p data-end=\"516\" data-start=\"434\">&ldquo;calculate&rdquo; correctly functions as the main verb meaning &ldquo;determine the number.&rdquo;</p>\n\n<p data-end=\"668\" data-start=\"635\"><strong>&rarr; Correct answer: (A) calculate</strong></p>\n\n<p data-end=\"777\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"670\">Useful Structures:<br data-end=\"691\" data-start=\"688\" />\nS + automatically + V = describes an automatic action performed by a system or device.</p>\n"
@@ -495,13 +495,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "chievement",
+            "text": "achievement",
             "raw": "achievement ",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ertainty",
+            "letter": "B",
+            "text": "certainty",
             "raw": "certainty ",
             "isCorrect": true
           },
@@ -518,7 +518,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "B",
         "explanationHtml": "<p data-end=\"266\" data-start=\"0\">(A) achievement (Noun): something successfully completed or accomplished.<br data-end=\"76\" data-start=\"73\" />\n(B) certainty (Noun): the state of being sure or definite.<br data-end=\"137\" data-start=\"134\" />\n(C) fairness (Noun): the quality of being just or impartial.<br data-end=\"200\" data-start=\"197\" />\n(D) refusal (Noun): the act of saying no or rejecting something.</p>\n\n<p data-end=\"488\" data-start=\"268\">The phrase &ldquo;cannot predict with any ____&rdquo; requires a noun that expresses doubt or lack of assurance.<br data-end=\"371\" data-start=\"368\" />\n&ldquo;certainty&rdquo; fits the meaning of being sure or definite, so &ldquo;with any certainty&rdquo; means &ldquo;with no definite assurance.&rdquo;</p>\n\n<p data-end=\"628\" data-start=\"595\"><strong>&rarr; Correct answer: (B) certainty</strong></p>\n\n<p data-end=\"703\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"630\">Useful Structures:<br data-end=\"651\" data-start=\"648\" />\nwith any certainty = without being sure or definite.</p>\n",
         "explanationViHtml": "<p data-end=\"265\" data-start=\"0\">(A) achievement (Danh từ): th&agrave;nh tựu, điều đạt được th&agrave;nh c&ocirc;ng.<br data-end=\"66\" data-start=\"63\" />\n(B) certainty (Danh từ): sự chắc chắn, trạng th&aacute;i r&otilde; r&agrave;ng v&agrave; kh&ocirc;ng nghi ngờ.<br data-end=\"145\" data-start=\"142\" />\n(C) fairness (Danh từ): sự c&ocirc;ng bằng, t&iacute;nh kh&ocirc;ng thi&ecirc;n vị.<br data-end=\"206\" data-start=\"203\" />\n(D) refusal (Danh từ): sự từ chối, h&agrave;nh động n&oacute;i &ldquo;kh&ocirc;ng&rdquo;.</p>\n\n<p data-end=\"369\" data-start=\"267\">Cụm &ldquo;cannot predict with any ____&rdquo; cần một danh từ diễn tả sự thiếu chắc chắn hoặc kh&ocirc;ng c&oacute; đảm bảo.</p>\n\n<p data-end=\"491\" data-start=\"371\">&ldquo;certainty&rdquo; ph&ugrave; hợp nhất v&igrave; mang nghĩa sự chắc chắn; &ldquo;with any certainty&rdquo; nghĩa l&agrave; &ldquo;kh&ocirc;ng c&oacute; bất kỳ sự chắc chắn n&agrave;o&rdquo;.</p>\n\n<p data-end=\"523\" data-start=\"493\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (B) certainty</strong></p>\n\n<p data-end=\"610\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"525\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"545\" data-start=\"542\" />\nwith any certainty = kh&ocirc;ng c&oacute; sự chắc chắn / kh&ocirc;ng thể chắc chắn.</p>\n\n<p data-end=\"610\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"525\"><strong>Tạm dịch:&nbsp;</strong>C&aacute;c nh&agrave; ph&acirc;n t&iacute;ch chưa thể dự đo&aacute;n một c&aacute;ch chắc chắn nhu cầu xe tải điện tại từng khu vực sẽ ra sao.</p>\n",
         "transcriptHtml": "<p data-end=\"266\" data-start=\"0\">(A) achievement (Noun): something successfully completed or accomplished.<br data-end=\"76\" data-start=\"73\" />\n(B) certainty (Noun): the state of being sure or definite.<br data-end=\"137\" data-start=\"134\" />\n(C) fairness (Noun): the quality of being just or impartial.<br data-end=\"200\" data-start=\"197\" />\n(D) refusal (Noun): the act of saying no or rejecting something.</p>\n\n<p data-end=\"488\" data-start=\"268\">The phrase &ldquo;cannot predict with any ____&rdquo; requires a noun that expresses doubt or lack of assurance.<br data-end=\"371\" data-start=\"368\" />\n&ldquo;certainty&rdquo; fits the meaning of being sure or definite, so &ldquo;with any certainty&rdquo; means &ldquo;with no definite assurance.&rdquo;</p>\n\n<p data-end=\"628\" data-start=\"595\"><strong>&rarr; Correct answer: (B) certainty</strong></p>\n\n<p data-end=\"703\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"630\">Useful Structures:<br data-end=\"651\" data-start=\"648\" />\nwith any certainty = without being sure or definite.</p>\n"
@@ -535,13 +535,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "ctively",
+            "text": "actively",
             "raw": "actively ",
             "isCorrect": true
           },
           {
             "letter": "B",
-            "text": "rightly",
+            "text": "brightly",
             "raw": "brightly ",
             "isCorrect": false
           },
@@ -575,7 +575,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "bsorb",
+            "text": "absorb",
             "raw": "absorb ",
             "isCorrect": true
           },
@@ -654,8 +654,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "B",
-            "text": "esides",
+            "letter": "A",
+            "text": "besides",
             "raw": "besides ",
             "isCorrect": false
           },
@@ -694,8 +694,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "arefully",
+            "letter": "A",
+            "text": "carefully",
             "raw": "carefully ",
             "isCorrect": false
           },
@@ -735,19 +735,19 @@
         "choices": [
           {
             "letter": "A",
-            "text": "nswer",
+            "text": "answer",
             "raw": "answer",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ollect",
+            "letter": "B",
+            "text": "collect",
             "raw": "collect",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "ompensate",
+            "text": "compensate",
             "raw": "compensate",
             "isCorrect": true
           },
@@ -814,20 +814,20 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "B",
-            "text": "ecause of",
+            "letter": "A",
+            "text": "because of",
             "raw": "because of",
             "isCorrect": false
           },
           {
             "letter": "B",
-            "text": "efore",
+            "text": "before",
             "raw": "before ",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "espite",
+            "letter": "C",
+            "text": "despite",
             "raw": "despite ",
             "isCorrect": true
           },
@@ -838,7 +838,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "C",
         "explanationHtml": "<p data-end=\"229\" data-start=\"0\">(A) because of (Preposition): for the reason of; due to.<br data-end=\"59\" data-start=\"56\" />\n(B) before (Preposition): earlier than a time or event.<br data-end=\"117\" data-start=\"114\" />\n(C) despite (Preposition): in spite of; regardless of.<br data-end=\"174\" data-start=\"171\" />\n(D) nevertheless (Adverb): however; in spite of that.</p>\n\n<p data-end=\"423\" data-start=\"231\">The sentence shows a contrast: the company still bought new equipment even though it was expensive.<br data-end=\"333\" data-start=\"330\" />\nWe need a preposition that expresses contrast before a noun phrase (&ldquo;the high expense&rdquo;).</p>\n\n<p data-end=\"488\" data-start=\"425\">&ldquo;despite&rdquo; correctly introduces a contrast with a noun phrase.</p>\n\n<p data-end=\"614\" data-start=\"583\"><strong>&rarr; Correct answer: (C) despite</strong></p>\n\n<p data-end=\"714\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"616\">Useful Structures:<br data-end=\"637\" data-start=\"634\" />\ndespite + N/V-ing = used to show contrast (similar meaning to &ldquo;in spite of&rdquo;).</p>\n",
         "explanationViHtml": "<p data-end=\"202\" data-start=\"0\">(A) because of (Giới từ): v&igrave;; do nguy&ecirc;n nh&acirc;n của.<br data-end=\"52\" data-start=\"49\" />\n(B) before (Giới từ): trước một thời điểm hoặc sự kiện.<br data-end=\"110\" data-start=\"107\" />\n(C) despite (Giới từ): mặc d&ugrave;; bất chấp.<br data-end=\"153\" data-start=\"150\" />\n(D) nevertheless (Trạng từ): tuy nhi&ecirc;n; d&ugrave; vậy.</p>\n\n<p data-end=\"274\" data-start=\"204\">C&acirc;u n&agrave;y thể hiện sự đối lập: c&ocirc;ng ty vẫn mua thiết bị mới d&ugrave; n&oacute; đắt.</p>\n\n<p data-end=\"369\" data-start=\"276\">Ch&uacute;ng ta cần một giới từ diễn tả sự tương phản đứng trước cụm danh từ (&ldquo;the high expense&rdquo;).</p>\n\n<p data-end=\"457\" data-start=\"371\">&ldquo;despite&rdquo; ph&ugrave; hợp v&igrave; d&ugrave;ng để diễn tả sự tương phản với một danh từ hoặc cụm danh từ.</p>\n\n<p data-end=\"487\" data-start=\"459\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (C) despite</strong></p>\n\n<p data-end=\"588\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"489\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"509\" data-start=\"506\" />\ndespite + N/V-ing = d&ugrave;ng để thể hiện sự tương phản (tương đương &ldquo;in spite of&rdquo;).</p>\n\n<p data-end=\"588\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"489\"><strong>Tạm dịch:&nbsp;</strong>Ennis Photography đ&atilde; mua to&agrave;n bộ thiết bị chiếu s&aacute;ng mới mặc d&ugrave; chi ph&iacute; rất cao.</p>\n",
         "transcriptHtml": "<p data-end=\"229\" data-start=\"0\">(A) because of (Preposition): for the reason of; due to.<br data-end=\"59\" data-start=\"56\" />\n(B) before (Preposition): earlier than a time or event.<br data-end=\"117\" data-start=\"114\" />\n(C) despite (Preposition): in spite of; regardless of.<br data-end=\"174\" data-start=\"171\" />\n(D) nevertheless (Adverb): however; in spite of that.</p>\n\n<p data-end=\"423\" data-start=\"231\">The sentence shows a contrast: the company still bought new equipment even though it was expensive.<br data-end=\"333\" data-start=\"330\" />\nWe need a preposition that expresses contrast before a noun phrase (&ldquo;the high expense&rdquo;).</p>\n\n<p data-end=\"488\" data-start=\"425\">&ldquo;despite&rdquo; correctly introduces a contrast with a noun phrase.</p>\n\n<p data-end=\"614\" data-start=\"583\"><strong>&rarr; Correct answer: (C) despite</strong></p>\n\n<p data-end=\"714\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"616\">Useful Structures:<br data-end=\"637\" data-start=\"634\" />\ndespite + N/V-ing = used to show contrast (similar meaning to &ldquo;in spite of&rdquo;).</p>\n"
@@ -894,14 +894,14 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "ompetitive",
+            "letter": "A",
+            "text": "competitive",
             "raw": "competitive",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ooperative",
+            "letter": "B",
+            "text": "cooperative",
             "raw": "cooperative",
             "isCorrect": true
           },
@@ -918,7 +918,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "B",
         "explanationHtml": "<p data-end=\"262\" data-start=\"0\">(A) competitive (Adjective): involving rivalry or competition.<br data-end=\"65\" data-start=\"62\" />\n(B) cooperative (Adjective): involving working together toward a common goal.<br data-end=\"145\" data-start=\"142\" />\n(C) thankful (Adjective): feeling or expressing gratitude.<br data-end=\"206\" data-start=\"203\" />\n(D) worried (Adjective): feeling anxious or concerned.</p>\n\n<p data-end=\"442\" data-start=\"264\">The sentence describes an agreement between Maswa Bistro and local farmers to work together to supply produce regularly.<br data-end=\"387\" data-start=\"384\" />\nSo we need an adjective that describes collaboration.</p>\n\n<p data-end=\"524\" data-start=\"444\">&ldquo;cooperative&rdquo; correctly describes an agreement where both sides work together.</p>\n\n<p data-end=\"684\" data-start=\"649\"><strong>&rarr; Correct answer: (B) cooperative</strong></p>\n\n<p data-end=\"793\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"686\">Useful Structures:<br data-end=\"707\" data-start=\"704\" />\ncooperative agreement = an arrangement where parties work together for mutual benefit.</p>\n",
         "explanationViHtml": "<p data-end=\"236\" data-start=\"0\">(A) competitive (T&iacute;nh từ): mang t&iacute;nh cạnh tranh.<br data-end=\"51\" data-start=\"48\" />\n(B) cooperative (T&iacute;nh từ): hợp t&aacute;c, c&ugrave;ng l&agrave;m việc với nhau để đạt mục ti&ecirc;u chung.<br data-end=\"135\" data-start=\"132\" />\n(C) thankful (T&iacute;nh từ): biết ơn, thể hiện sự cảm k&iacute;ch.<br data-end=\"192\" data-start=\"189\" />\n(D) worried (T&iacute;nh từ): lo lắng, băn khoăn.</p>\n\n<p data-end=\"362\" data-start=\"238\">C&acirc;u n&agrave;y m&ocirc; tả một thỏa thuận giữa Maswa Bistro v&agrave; n&ocirc;ng d&acirc;n địa phương nhằm c&ugrave;ng hợp t&aacute;c để cung cấp n&ocirc;ng sản thường xuy&ecirc;n.</p>\n\n<p data-end=\"418\" data-start=\"364\">V&igrave; vậy, ch&uacute;ng ta cần một t&iacute;nh từ diễn tả sự hợp t&aacute;c.</p>\n\n<p data-end=\"511\" data-start=\"420\">&ldquo;cooperative&rdquo; ph&ugrave; hợp v&igrave; m&ocirc; tả một thỏa thuận trong đ&oacute; cả hai b&ecirc;n c&ugrave;ng l&agrave;m việc với nhau.</p>\n\n<p data-end=\"545\" data-start=\"513\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (B) cooperative</strong></p>\n\n<p data-end=\"659\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"547\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"567\" data-start=\"564\" />\ncooperative agreement = thỏa thuận hợp t&aacute;c, trong đ&oacute; c&aacute;c b&ecirc;n c&ugrave;ng phối hợp v&igrave; lợi &iacute;ch chung.</p>\n\n<p data-end=\"659\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"547\"><strong>Tạm dịch:&nbsp;</strong>Maswa Bistro đ&atilde; k&yacute; kết một thỏa thuận hợp t&aacute;c với c&aacute;c n&ocirc;ng d&acirc;n địa phương để mua một lượng n&ocirc;ng sản cố định mỗi tuần.</p>\n",
         "transcriptHtml": "<p data-end=\"262\" data-start=\"0\">(A) competitive (Adjective): involving rivalry or competition.<br data-end=\"65\" data-start=\"62\" />\n(B) cooperative (Adjective): involving working together toward a common goal.<br data-end=\"145\" data-start=\"142\" />\n(C) thankful (Adjective): feeling or expressing gratitude.<br data-end=\"206\" data-start=\"203\" />\n(D) worried (Adjective): feeling anxious or concerned.</p>\n\n<p data-end=\"442\" data-start=\"264\">The sentence describes an agreement between Maswa Bistro and local farmers to work together to supply produce regularly.<br data-end=\"387\" data-start=\"384\" />\nSo we need an adjective that describes collaboration.</p>\n\n<p data-end=\"524\" data-start=\"444\">&ldquo;cooperative&rdquo; correctly describes an agreement where both sides work together.</p>\n\n<p data-end=\"684\" data-start=\"649\"><strong>&rarr; Correct answer: (B) cooperative</strong></p>\n\n<p data-end=\"793\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"686\">Useful Structures:<br data-end=\"707\" data-start=\"704\" />\ncooperative agreement = an arrangement where parties work together for mutual benefit.</p>\n"
@@ -974,8 +974,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "arefully",
+            "letter": "A",
+            "text": "carefully",
             "raw": "carefully",
             "isCorrect": false
           },
@@ -1015,25 +1015,25 @@
         "choices": [
           {
             "letter": "A",
-            "text": "ssurance",
+            "text": "assurance",
             "raw": "assurance",
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "ssure",
+            "letter": "B",
+            "text": "assure",
             "raw": "assure ",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ssured",
+            "letter": "C",
+            "text": "assured",
             "raw": "assured ",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ssuring",
+            "letter": "D",
+            "text": "assuring",
             "raw": "assuring ",
             "isCorrect": false
           }
@@ -1055,19 +1055,19 @@
         "choices": [
           {
             "letter": "A",
-            "text": "nnouncement",
+            "text": "announcement",
             "raw": "announcement ",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "onclusion",
+            "letter": "B",
+            "text": "conclusion",
             "raw": "conclusion ",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "edication",
+            "letter": "C",
+            "text": "dedication",
             "raw": "dedication",
             "isCorrect": true
           },
@@ -1078,7 +1078,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "C",
         "explanationHtml": "<p data-end=\"249\" data-start=\"0\">(A) announcement (Noun): a public statement or declaration.<br data-end=\"62\" data-start=\"59\" />\n(B) conclusion (Noun): an ending or final decision.<br data-end=\"116\" data-start=\"113\" />\n(C) dedication (Noun): strong commitment to a task or purpose.<br data-end=\"181\" data-start=\"178\" />\n(D) repetition (Noun): the act of doing or saying something again.</p>\n\n<p data-end=\"437\" data-start=\"251\">The phrase &ldquo;with great ______ for over twenty years&rdquo; requires a noun describing long-term commitment to work.<br data-end=\"363\" data-start=\"360\" />\n&ldquo;dedication&rdquo; fits best because it means loyal and persistent commitment.</p>\n\n<p data-end=\"589\" data-start=\"555\"><strong>&rarr; Correct answer: (C) dedication</strong></p>\n\n<p data-end=\"681\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"591\">Useful Structures:<br data-end=\"612\" data-start=\"609\" />\nwith great dedication = with strong commitment and loyalty over time.</p>\n",
         "explanationViHtml": "<p data-end=\"288\" data-start=\"0\">(A) announcement (Danh từ): một th&ocirc;ng b&aacute;o hoặc tuy&ecirc;n bố c&ocirc;ng khai.<br data-end=\"69\" data-start=\"66\" />\n(B) conclusion (Danh từ): sự kết th&uacute;c hoặc kết luận cuối c&ugrave;ng.<br data-end=\"134\" data-start=\"131\" />\n(C) dedication (Danh từ): sự tận t&acirc;m, cam kết mạnh mẽ với một nhiệm vụ hoặc mục đ&iacute;ch.<br data-end=\"222\" data-start=\"219\" />\n(D) repetition (Danh từ): sự lặp lại một h&agrave;nh động hoặc lời n&oacute;i.</p>\n\n<p data-end=\"393\" data-start=\"290\">Cụm &ldquo;with great ______ for over twenty years&rdquo; cần một danh từ m&ocirc; tả sự cam kết l&acirc;u d&agrave;i với c&ocirc;ng việc.</p>\n\n<p data-end=\"460\" data-start=\"395\">&ldquo;dedication&rdquo; ph&ugrave; hợp nhất v&igrave; mang nghĩa sự tận tụy v&agrave; ki&ecirc;n tr&igrave;.</p>\n\n<p data-end=\"493\" data-start=\"462\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (C) dedication</strong></p>\n\n<p data-end=\"593\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"495\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"515\" data-start=\"512\" />\nwith great dedication = với sự tận t&acirc;m v&agrave; cam kết mạnh mẽ trong thời gian d&agrave;i.</p>\n\n<p data-end=\"593\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"495\"><strong>Tạm dịch:</strong>&nbsp;Với vai tr&ograve; Gi&aacute;m đốc ph&acirc;n t&iacute;ch dữ liệu, &ocirc;ng Ko đ&atilde; cống hiến hết m&igrave;nh cho Lochston Ltd. trong hơn hai mươi năm qua.</p>\n",
         "transcriptHtml": "<p data-end=\"249\" data-start=\"0\">(A) announcement (Noun): a public statement or declaration.<br data-end=\"62\" data-start=\"59\" />\n(B) conclusion (Noun): an ending or final decision.<br data-end=\"116\" data-start=\"113\" />\n(C) dedication (Noun): strong commitment to a task or purpose.<br data-end=\"181\" data-start=\"178\" />\n(D) repetition (Noun): the act of doing or saying something again.</p>\n\n<p data-end=\"437\" data-start=\"251\">The phrase &ldquo;with great ______ for over twenty years&rdquo; requires a noun describing long-term commitment to work.<br data-end=\"363\" data-start=\"360\" />\n&ldquo;dedication&rdquo; fits best because it means loyal and persistent commitment.</p>\n\n<p data-end=\"589\" data-start=\"555\"><strong>&rarr; Correct answer: (C) dedication</strong></p>\n\n<p data-end=\"681\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"591\">Useful Structures:<br data-end=\"612\" data-start=\"609\" />\nwith great dedication = with strong commitment and loyalty over time.</p>\n"
@@ -1095,13 +1095,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s if",
+            "text": "as if",
             "raw": "as if",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "lose to",
+            "letter": "B",
+            "text": "close to",
             "raw": "close to",
             "isCorrect": false
           },
@@ -1135,13 +1135,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "dvertising",
+            "text": "advertising",
             "raw": "advertising ",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ommercial",
+            "letter": "B",
+            "text": "commercial",
             "raw": "commercial ",
             "isCorrect": true
           },
@@ -1158,7 +1158,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "B",
         "explanationHtml": "<p data-end=\"266\" data-start=\"0\">(A) advertising (Adjective): related to promotion or marketing.<br data-end=\"66\" data-start=\"63\" />\n(B) commercial (Adjective): related to business or trade.<br data-end=\"126\" data-start=\"123\" />\n(C) economic (Adjective): related to the economy or financial systems.<br data-end=\"199\" data-start=\"196\" />\n(D) industrial (Adjective): related to industry or manufacturing.</p>\n\n<p data-end=\"519\" data-start=\"268\">The sentence describes the source of lumber for a store&rsquo;s inventory. We need an adjective that correctly describes a business-related supplier.<br data-end=\"414\" data-start=\"411\" />\n&ldquo;commercial supplier&rdquo; is a common expression meaning a supplier operating in trade/business activities.</p>\n\n<p data-end=\"645\" data-start=\"611\"><strong>&rarr; Correct answer: (B) commercial</strong></p>\n\n<p data-end=\"740\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"647\">Useful Structures:<br data-end=\"668\" data-start=\"665\" />\ncommercial supplier = a business that supplies goods for trade purposes.</p>\n",
         "explanationViHtml": "<p data-end=\"263\" data-start=\"0\">(A) advertising (T&iacute;nh từ): thuộc về quảng c&aacute;o hoặc tiếp thị.<br data-end=\"63\" data-start=\"60\" />\n(B) commercial (T&iacute;nh từ): thuộc về thương mại hoặc kinh doanh.<br data-end=\"128\" data-start=\"125\" />\n(C) economic (T&iacute;nh từ): thuộc về nền kinh tế hoặc hệ thống t&agrave;i ch&iacute;nh.<br data-end=\"200\" data-start=\"197\" />\n(D) industrial (T&iacute;nh từ): thuộc về c&ocirc;ng nghiệp hoặc sản xuất.</p>\n\n<p data-end=\"415\" data-start=\"265\">C&acirc;u n&agrave;y m&ocirc; tả nguồn cung cấp gỗ cho h&agrave;ng tồn kho của một cửa h&agrave;ng. Ch&uacute;ng ta cần một t&iacute;nh từ ph&ugrave; hợp để m&ocirc; tả nh&agrave; cung cấp trong bối cảnh kinh doanh.</p>\n\n<p data-end=\"520\" data-start=\"417\">&ldquo;commercial supplier&rdquo; l&agrave; một cụm phổ biến, nghĩa l&agrave; nh&agrave; cung cấp hoạt động trong lĩnh vực thương mại.</p>\n\n<p data-end=\"553\" data-start=\"522\"><strong>&rarr; Đ&aacute;p &aacute;n đ&uacute;ng: (B) commercial</strong></p>\n\n<p data-end=\"658\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"555\">Cấu tr&uacute;c hữu &iacute;ch:<br data-end=\"575\" data-start=\"572\" />\ncommercial supplier = nh&agrave; cung cấp hoạt động trong lĩnh vực thương mại, kinh doanh.</p>\n\n<p data-end=\"658\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"555\"><strong>Tạm dịch:</strong>&nbsp;To&agrave;n bộ lượng gỗ trong kho của cửa h&agrave;ng được cung cấp bởi một nh&agrave; cung cấp thương mại gần đ&oacute;.</p>\n",
         "transcriptHtml": "<p data-end=\"266\" data-start=\"0\">(A) advertising (Adjective): related to promotion or marketing.<br data-end=\"66\" data-start=\"63\" />\n(B) commercial (Adjective): related to business or trade.<br data-end=\"126\" data-start=\"123\" />\n(C) economic (Adjective): related to the economy or financial systems.<br data-end=\"199\" data-start=\"196\" />\n(D) industrial (Adjective): related to industry or manufacturing.</p>\n\n<p data-end=\"519\" data-start=\"268\">The sentence describes the source of lumber for a store&rsquo;s inventory. We need an adjective that correctly describes a business-related supplier.<br data-end=\"414\" data-start=\"411\" />\n&ldquo;commercial supplier&rdquo; is a common expression meaning a supplier operating in trade/business activities.</p>\n\n<p data-end=\"645\" data-start=\"611\"><strong>&rarr; Correct answer: (B) commercial</strong></p>\n\n<p data-end=\"740\" data-is-last-node=\"\" data-is-only-node=\"\" data-start=\"647\">Useful Structures:<br data-end=\"668\" data-start=\"665\" />\ncommercial supplier = a business that supplies goods for trade purposes.</p>\n"
@@ -1174,26 +1174,26 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "iagnosable",
+            "letter": "A",
+            "text": "diagnosable",
             "raw": "diagnosable ",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "iagnose",
+            "letter": "B",
+            "text": "diagnose",
             "raw": "diagnose ",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "iagnosing",
+            "letter": "C",
+            "text": "diagnosing",
             "raw": "diagnosing ",
             "isCorrect": false
           },
           {
             "letter": "D",
-            "text": "iagnostic",
+            "text": "diagnostic",
             "raw": "diagnostic",
             "isCorrect": true
           }

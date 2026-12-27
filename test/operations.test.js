@@ -1,0 +1,104 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const os=require('node:os');
+const express=require('express');
+
+
+test('Admin, publication, reports, restored backups and AI caps',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'mihi-backup-'));
+  process.env.MIHI_STATE_DIR=dir;
+  const {openDatabase}=require('../lib/database');
+  const ops=require('../lib/operations');
+  const db=await openDatabase(dir,null,true);
+  const app=express();
+  app.use(express.json());
+  const server=app.listen(0,'127.0.0.1');
+  await require('node:events').once(server,'listening');
+  t.after(async()=>{
+    server.close();
+    await db.close();
+    for(const name of await fs.readdir(path.join(dir,'backups')).catch(()=>[]))
+      await fs.unlink(path.join(dir,'backups',name));
+    await fs.rmdir(path.join(dir,'backups')).catch(()=>{});
+    await fs.rmdir(dir);
+  });
+  for(const id of ['owner','student']){
+    await db.addUser({id,username:id,fullName:id});
+    await db.addSession(id,id);
+  }
+  process.env.MIHI_ADMIN_ID='owner';
+  await ops.init(db);
+  const load=async(id,raw)=>{
+    const data=await ops.content(db,id);
+    return raw?data:ops.apply(db,id,data);
+  };
+  ops.routes(app,()=>db,req=>db.session(req.headers.authorization),load);
+  async function request(url,body,user='owner',status=200){
+    const response=await fetch('http://127.0.0.1:'+server.address().port+'/api/'+url,{
+      headers:{Authorization:user,'Content-Type':'application/json'},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined
+    });
+    assert.equal(response.status,status,url);
+    return response.json();
+  }
+  await request('admin/summary',null,'student',403);
+  const item={questionText:'She ___ here.',options:['work','works','worked','working'],answer:1};
+  const form={title:'Set 1',duration:5,items:[item]};
+  const {id}=await request('admin/exams',form);
+  assert.equal((await request('published'))[0].id,id);
+  const report={exam:id,num:1,message:'Check',category:'answer'};
+  assert.equal((await request('reports',report,'student')).duplicate,false);
+  assert.equal((await request('reports',report,'student')).duplicate,true);
+  const reports=await request('admin/reports');
+  assert.equal(reports.length,1);
+  assert.equal(reports[0].total,1);
+  assert.deepEqual(await request('admin/reports?offset=1'),[]);
+  assert.equal((await request('admin/reports?offset=-1')).length,1);
+  await request('admin/reports',{id:reports[0].id});
+  assert.equal((await request('admin/reports')).length,0);
+  await request('admin/question',{id,num:1,...item,answer:2,version:0});
+  const q=await request('admin/question/'+id+'/1');
+  assert.equal(q.q.correctAnswer,'C');
+  await request('admin/question',{id,num:1,...item,version:0},'owner',409);
+  await request('admin/question',{id,num:1,reset:true,version:1});
+  assert.equal((await load(id)).data[0].question.correctAnswer,'B');
+  const community=require('../lib/community');
+  const bot={getTelegramConfig:()=>({enabled:true,chatId:'demo',botToken:'demo'})};
+  community.routes(app,()=>db,req=>db.session(req.headers.authorization),bot);
+  await db.update('student',{username:'hieumihi04'});
+  const subscription={action:'channel',channel:'telegram'};
+  await request('community',subscription,'student');
+  await db.query("UPDATE mihi_social SET subscribed='2025-01-01' WHERE user_id='student'");
+  await request('community',subscription,'student');
+  assert.equal((await db.query("SELECT subscribed FROM mihi_social WHERE user_id='student'")).rows[0].subscribed,'2025-01-01');
+  await request('admin/users',{id:'student',suspended:true,quota:1});
+  let sent=0;
+  await community.dispatch(db,bot,Date.parse('2026-12-23T09:00:00Z'),async()=>{sent++;});
+  assert.equal(sent,0);
+  assert.equal(await db.session('student'),undefined);
+  await request('admin/users',{id:'owner',suspended:true,quota:1},'owner',400);
+  assert.equal(await ops.charge(db,'student'),true);
+  assert.equal(await ops.charge(db,'student'),false);
+  assert.equal((await request('admin/summary')).usage,1);
+  await request('admin/exams',{id,published:true,title:'Set 1',duration:25});
+  assert.equal((await request('published'))[0].duration,25);
+  await request('admin/exams',{id,published:false});
+  assert.equal((await request('published')).length,0);
+  assert.equal((await request('admin/backup',{})).count,1);
+  const folder=path.join(dir,'backups');
+  const verified=await fs.readdir(folder);
+  const manager=require('../lib/backups').manager(dir);
+  const badDb={transaction:async()=>({mihi_users:[]})};
+  await assert.rejects(manager.run(badDb,true),/Missing table/);
+  assert.deepEqual(await fs.readdir(folder),verified);
+  const bytes=await fs.readFile(path.join(folder,(await fs.readdir(folder))[0]));
+  const {PGlite}=require('@electric-sql/pglite');
+  const target=new PGlite('memory://');
+  try {
+    await require('../lib/backups').restore(bytes,target);
+    assert.equal((await target.query('SELECT id FROM mihi_users')).rows.length,2);
+    assert.equal((await target.query('SELECT * FROM mihi_sessions')).rows.length,0);
+    assert.equal((await target.query('SELECT * FROM mihi_content')).rows[0].title,'Set 1');
+  } finally {await target.close();}
+});

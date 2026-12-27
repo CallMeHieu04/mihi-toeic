@@ -89,7 +89,7 @@
       "question": {
         "id": "6204c2cbd1bfab7a5b001464",
         "questionNumber": 3,
-        "questionText": "Swart Thompson is the only Asian artist __________ works are on display at the Opera",
+        "questionText": "Swart Thompson is the only Asian artist __________ works are on display at the Opera Gallery.",
         "imageUrl": "",
         "audioUrl": "",
         "choices": [
@@ -115,12 +115,6 @@
             "letter": "D",
             "text": "whom",
             "raw": "D. whom",
-            "isCorrect": false
-          },
-          {
-            "letter": "E",
-            "text": "Gallery.",
-            "raw": "Gallery.",
             "isCorrect": false
           }
         ],
@@ -466,7 +460,7 @@
             "isCorrect": true
           },
           {
-            "letter": "C",
+            "letter": "B",
             "text": "when",
             "raw": "C. when",
             "isCorrect": false

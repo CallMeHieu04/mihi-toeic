@@ -9,6 +9,7 @@ Công cụ cào và chuẩn hóa toàn bộ dữ liệu từ EstudyMe / TOEIC Te
 
 import os
 import json
+from choice_parser import parse_choices
 import argparse
 import urllib.request
 import urllib.error
@@ -89,17 +90,7 @@ def parse_card(card: dict, question_num: int) -> dict:
     if image_url and not image_url.startswith("http"):
         image_url = f"https://storage.googleapis.com/{image_url.lstrip('/')}"
 
-    # Đáp án đúng và các phương án gây nhiễu
-    correct_answers = ans_data.get("texts", [])
-    other_choices = ans_data.get("choices", [])
-    
-    # Ghép danh sách đáp án
-    all_choices = []
-    # Thường choices dạng: correct in texts, rest in choices
-    if other_choices or correct_answers:
-        raw_choices = correct_answers + other_choices
-        # Sắp xếp hoặc giữ nguyên format A, B, C, D
-        all_choices = sorted(raw_choices, key=lambda x: str(x))
+    all_choices, correct_letter = parse_choices(card)
 
     return {
         "id": card.get("_id"),
@@ -108,7 +99,7 @@ def parse_card(card: dict, question_num: int) -> dict:
         "imageUrl": image_url,
         "audioUrl": sound_url,
         "choices": all_choices,
-        "correctAnswer": correct_answers[0] if correct_answers else "",
+        "correctAnswer": correct_letter,
         "explanationHtml": ans_data.get("hint", ""),
         "explanationViHtml": ans_data.get("mapLangHint", {}).get("vi", ""),
         "transcriptHtml": ans_data.get("hint", "")

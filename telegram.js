@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const dictionary = require('./dictionary');
 
-const DATA_DIR = path.join(__dirname, 'data');
+const { stateDir: DATA_DIR, writeJson } = require('./lib/storage');
 const CONFIG_FILE = path.join(DATA_DIR, 'telegram_config.json');
 
 function getVietnamDate() {
@@ -11,12 +11,17 @@ function getVietnamDate() {
   return new Date(utc + (3600000 * 7));
 }
 
-function getVietnamDateStr() {
-  const d = getVietnamDate();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+const { vnDate: getVietnamDateStr } = require('./public/study');
+const { dailyProgress, getTodayStudyTimeSeconds } = require('./lib/reminders');
+
+const Study = require('./public/study');
+let lookupOwner = async () => null;
+function setOwnerLookup(fn) { lookupOwner = fn; }
+function telegramName(user) {
+  return Study.learnerName(user).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+async function ownerName() {
+  return telegramName(await lookupOwner());
 }
 
 function getTelegramConfig() {
@@ -30,8 +35,8 @@ function getTelegramConfig() {
   }
 
   return {
-    botToken: process.env.TELEGRAM_BOT_TOKEN || fileConfig.botToken || '9123628902:AAHnEqVmYO2uwfS2n3gVJeAyxQwM6WqDiKo',
-    chatId: process.env.TELEGRAM_CHAT_ID || fileConfig.chatId || '6170605138',
+    botToken: process.env.TELEGRAM_BOT_TOKEN || fileConfig.botToken || '',
+    chatId: process.env.TELEGRAM_CHAT_ID || fileConfig.chatId || '',
     enabled: typeof fileConfig.enabled === 'boolean' ? fileConfig.enabled : true,
     morningEnabled: typeof fileConfig.morningEnabled === 'boolean' ? fileConfig.morningEnabled : true,
     morningTime: fileConfig.morningTime || '08:00',
@@ -51,21 +56,28 @@ function saveTelegramConfig(updated) {
   }
   const current = getTelegramConfig();
   const merged = { ...current, ...updated };
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(merged, null, 2), 'utf-8');
+  // Never persist tokens supplied through the environment.
+  const record = {...merged};
+  if(process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_CHAT_ID){
+    const stored=fs.existsSync(CONFIG_FILE)?JSON.parse(fs.readFileSync(CONFIG_FILE,'utf8')):{};
+    if(process.env.TELEGRAM_BOT_TOKEN) record.botToken=stored.botToken||'';
+    if(process.env.TELEGRAM_CHAT_ID) record.chatId=stored.chatId||'';
+  }
+  writeJson(CONFIG_FILE, record);
   return merged;
 }
 
 async function verifyBot(token) {
   if (!token) return { ok: false, error: 'Token is missing' };
   try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+    const res = await fetch(`https://api.telegram.org/bot${token}/getMe`,{signal:AbortSignal.timeout(8000)});
     const data = await res.json();
     if (data.ok) {
       return { ok: true, bot: data.result };
     }
-    return { ok: false, error: data.description || 'Invalid token' };
+    return {ok:false,error:'Telegram từ chối khóa bot. Hãy kiểm tra lại token.'};
   } catch (err) {
-    return { ok: false, error: err.message };
+    return {ok:false,error:'Không kết nối được Telegram. Kiểm tra mạng của máy chủ và thử lại.'};
   }
 }
 
@@ -117,99 +129,14 @@ async function sendTelegramMessage(text, replyMarkup = null, targetChatId = null
   return data.result;
 }
 
-const DEFAULT_STREAK_START_DATE = '2026-11-22';
-
-function getStreakData() {
-  const streakPath = path.join(DATA_DIR, 'streak.json');
-  if (fs.existsSync(streakPath)) {
-    try {
-      return JSON.parse(fs.readFileSync(streakPath, 'utf-8'));
-    } catch (e) {}
-  }
-  return null;
-}
-
-function getStreakGoalInfo(startDateStr = DEFAULT_STREAK_START_DATE, todayStr = null) {
-  const today = todayStr || getVietnamDateStr();
-  const start = new Date((startDateStr || DEFAULT_STREAK_START_DATE) + 'T00:00:00');
-  const cur = new Date(today + 'T00:00:00');
-  const diffDays = Math.max(0, Math.floor((cur - start) / 86400000));
-
-  if (diffDays < 14) {
-    return {
-      requiredMinutes: 15,
-      requiredSeconds: 15 * 60,
-      stage: 1,
-      stageName: 'Giai đoạn 1 (2 tuần đầu): 15 phút/ngày',
-      daysElapsed: diffDays + 1
-    };
-  } else if (diffDays < 28) {
-    return {
-      requiredMinutes: 30,
-      requiredSeconds: 30 * 60,
-      stage: 2,
-      stageName: 'Giai đoạn 2 (Tuần 3 - 4): 30 phút/ngày',
-      daysElapsed: diffDays + 1
-    };
-  } else {
-    return {
-      requiredMinutes: 60,
-      requiredSeconds: 60 * 60,
-      stage: 3,
-      stageName: 'Giai đoạn 3 (Duy trì): 60 phút/ngày',
-      daysElapsed: diffDays + 1
-    };
-  }
-}
-
-function isStudiedToday() {
-  const todayStr = getVietnamDateStr();
-  const streakData = getStreakData();
-  const startDate = (streakData && streakData.startDate) || DEFAULT_STREAK_START_DATE;
-  const goalInfo = getStreakGoalInfo(startDate, todayStr);
-
-  // Must study at least requiredMinutes (15p -> 30p -> 60p) to light today's streak!
-  const studySec = getTodayStudyTimeSeconds();
-  if (studySec >= goalInfo.requiredSeconds) {
-    return true;
-  }
-
-  return false;
-}
-
-function getTodayStudyTimeSeconds() {
-  const todayStr = getVietnamDateStr();
-  let maxSec = 0;
-
-  // 1. Check study_time.json
-  const studyTimePath = path.join(DATA_DIR, 'study_time.json');
-  if (fs.existsSync(studyTimePath)) {
-    try {
-      const studyData = JSON.parse(fs.readFileSync(studyTimePath, 'utf-8'));
-      if (studyData[todayStr] && typeof studyData[todayStr].totalSeconds === 'number') {
-        maxSec = Math.max(maxSec, studyData[todayStr].totalSeconds);
-      }
-    } catch (e) {}
-  }
-
-  // 2. Also sum history.json for today
-  const historyPath = path.join(DATA_DIR, 'history.json');
-  if (fs.existsSync(historyPath)) {
-    try {
-      const history = JSON.parse(fs.readFileSync(historyPath, 'utf-8'));
-      if (Array.isArray(history)) {
-        let histSec = 0;
-        history.forEach(item => {
-          if (item.date && item.date.startsWith(todayStr)) {
-            histSec += (item.timeSpentSeconds || 0);
-          }
-        });
-        maxSec = Math.max(maxSec, histSec);
-      }
-    } catch (e) {}
-  }
-
-  return maxSec;
+function getReminderGoal() {
+  const goal = dailyProgress();
+  const stageNames = {
+    15: 'Giai đoạn 1 (2 tuần đầu): 15 phút/ngày',
+    30: 'Giai đoạn 2 (Tuần 3 - 4): 30 phút/ngày',
+    60: 'Giai đoạn 3 (Duy trì): 60 phút/ngày'
+  };
+  return { ...goal, stageName: stageNames[goal.requiredMinutes] };
 }
 
 async function sendNightTargetReminder(baseUrl = 'https://mihi-toeic.onrender.com') {
@@ -227,7 +154,7 @@ async function sendNightTargetReminder(baseUrl = 'https://mihi-toeic.onrender.co
   const studiedMins = Math.floor(totalSec / 60);
   const missingMins = Math.max(1, 60 - studiedMins);
 
-  const text = `⏰ <b>MINH HIẾU ƠI! MỤC TIÊU 1 TIẾNG HỌC MỖI NGÀY!</b>
+  const text = `⏰ <b>${await ownerName()} ơi! MỤC TIÊU 1 TIẾNG HỌC MỖI NGÀY!</b>
 
 Bây giờ đã là <b>21:00 tối</b> rồi! 🌙
 Hôm nay bạn học trên web chưa đủ 1 tiếng:
@@ -251,7 +178,7 @@ Hôm nay bạn học trên web chưa đủ 1 tiếng:
 
 async function sendMorningReminder(baseUrl = 'https://mihi-toeic.onrender.com') {
   if (!baseUrl || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) baseUrl = 'https://mihi-toeic.onrender.com';
-  const text = `🌅 <b>CHÀO BUỔI SÁNG MINH HIẾU!</b>
+  const text = `🌅 <b>Chào buổi sáng, ${await ownerName()}!</b>
 
 Hôm nay bạn đã sẵn sàng tiếp tục hành trình bứt phá mục tiêu TOEIC 600+ chưa?
 
@@ -274,12 +201,9 @@ Hôm nay bạn đã sẵn sàng tiếp tục hành trình bứt phá mục tiêu
 
 async function sendEveningStreakReminder(baseUrl = 'https://mihi-toeic.onrender.com') {
   if (!baseUrl || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) baseUrl = 'https://mihi-toeic.onrender.com';
-  const studied = isStudiedToday();
-  const vnDate = getVietnamDate();
-  const dayOfWeek = vnDate.getDay(); // 0 = Sunday, 1 = Mon...
-  const streakData = getStreakData();
-  const goalInfo = getStreakGoalInfo((streakData && streakData.startDate) || DEFAULT_STREAK_START_DATE);
-  const studiedMins = Math.floor(getTodayStudyTimeSeconds() / 60);
+  const dayOfWeek = getVietnamDate().getDay();
+  const goalInfo = getReminderGoal();
+  const { studied, studiedMinutes: studiedMins } = goalInfo;
   const missingMins = Math.max(1, goalInfo.requiredMinutes - studiedMins);
 
   if (studied) {
@@ -294,7 +218,7 @@ async function sendEveningStreakReminder(baseUrl = 'https://mihi-toeic.onrender.
     scheduleFocus = '• <b>Thứ 2, 4, 6 (Listening):</b> Luyện 2-3 bài Part 1/2 hoặc Part 3/4 + Nghe lại transcript.';
   }
 
-  const text = `🔥 <b>MINH HIẾU ƠI! CẢNH BÁO NGUY CƠ MẤT CHUỖI STREAK!</b>
+  const text = `🔥 <b>${await ownerName()} ơi! CẢNH BÁO NGUY CƠ MẤT CHUỖI STREAK!</b>
 
 Hôm nay bạn mới học <b>${studiedMins}/${goalInfo.requiredMinutes} phút</b> (${goalInfo.stageName})!
 ⏳ Bạn cần học thêm ít nhất <b>${missingMins} phút</b> nữa để thắp sáng chuỗi Streak hôm nay!
@@ -344,7 +268,7 @@ async function checkWrongVocabReminders(baseUrl = 'https://mihi-toeic.onrender.c
   }).join('\n');
   const moreText = dueItems.length > 12 ? `\n<i>...và ${dueItems.length - 12} từ khác</i>` : '';
 
-  const text = `🔁 <b>MINH HIẾU ƠI! ĐẾN HẠN ÔN TẬP TỪ VỰNG SAI SAU 3 NGÀY!</b>
+  const text = `🔁 <b>${await ownerName()} ơi! ĐẾN HẠN ÔN TẬP TỪ VỰNG!</b>
 
 Hôm nay có <b>${dueItems.length} từ vựng</b> bạn từng làm sai cần kiểm tra lại để ghi nhớ sâu hơn:
 
@@ -364,13 +288,20 @@ ${previewLines}${moreText}
 
   if (!force) {
     dueItems.forEach(d => { d.notified = true; });
-    fs.writeFileSync(wrongPath, JSON.stringify(list, null, 2), 'utf-8');
+    writeJson(wrongPath, list);
   }
 
   return { sent: true, count: dueItems.length };
 }
 
-async function checkTelegramScheduler(baseUrl = 'https://mihi-toeic.onrender.com', forceType = null) {
+let checking=false;
+async function checkTelegramScheduler(...args) {
+  if(checking) return {status:'busy'};
+  checking=true;
+  try {return await runScheduler(...args);}
+  finally {checking=false;}
+}
+async function runScheduler(baseUrl = 'https://mihi-toeic.onrender.com', forceType = null) {
   const config = getTelegramConfig();
   if (!config.enabled && !forceType) {
     return { status: 'disabled' };
@@ -442,7 +373,7 @@ async function checkTelegramScheduler(baseUrl = 'https://mihi-toeic.onrender.com
   }
 
   // Check 3-day Spaced Repetition Wrong Vocabulary Reminder (>= 08:00)
-  if (forceType === 'wrong_vocab' || currentTimeStr >= (config.morningTime || '08:00')) {
+  if (forceType === 'wrong_vocab' || (config.morningEnabled && currentTimeStr >= (config.morningTime || '08:00'))) {
     try {
       const wRes = await checkWrongVocabReminders(baseUrl, forceType === 'wrong_vocab');
       if (wRes && wRes.sent) {
@@ -463,6 +394,7 @@ async function checkTelegramScheduler(baseUrl = 'https://mihi-toeic.onrender.com
 }
 
 module.exports = {
+  setOwnerLookup, ownerName,
   getTelegramConfig,
   saveTelegramConfig,
   verifyBot,
@@ -507,9 +439,14 @@ async function handleIncomingTelegramMessage(msg) {
   const rawText = msg.text.trim();
   const lower = rawText.toLowerCase();
 
+  const isOwner = String(chatId) === String(getTelegramConfig().chatId);
+  if (!isOwner && (lower === '/time' || lower === '/streak')) {
+    return sendTelegramMessage('Hãy đăng nhập MiHi TOEIC để xem tiến độ cá nhân của bạn.', null, chatId);
+  }
+
   // 1. Welcome / Help
   if (lower === '/start' || lower === '/help') {
-    const text = `👋 <b>XIN CHÀO MINH HIẾU!</b>
+    const text = `👋 <b>Xin chào, ${isOwner ? await ownerName() : telegramName({fullName:msg.from?.first_name,username:msg.from?.username})}!</b>
 
 Chào mừng bạn đến với <b>MiHi TOEIC Bot</b> 🤖!
 
@@ -563,17 +500,9 @@ ${missing > 0 ? `• Còn thiếu: <b>${missing} phút</b> nữa để hoàn th�
 
   // 4. Streak check
   if (lower === '/streak') {
-    const studied = isStudiedToday();
-    const streakData = getStreakData();
-    const studySec = getTodayStudyTimeSeconds();
-    const studyMins = Math.floor(studySec / 60);
-    const goalInfo = getStreakGoalInfo((streakData && streakData.startDate) || DEFAULT_STREAK_START_DATE);
+    const goalInfo = getReminderGoal();
+    const { studied, studiedMinutes: studyMins, currentStreak: streakCount } = goalInfo;
     const missingMins = Math.max(0, goalInfo.requiredMinutes - studyMins);
-
-    let streakCount = 2; // Default to current streak
-    if (streakData && typeof streakData.currentStreak === 'number') {
-      streakCount = streakData.currentStreak;
-    }
 
     let text = '';
     if (studied) {

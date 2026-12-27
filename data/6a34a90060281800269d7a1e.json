@@ -138,8 +138,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "omplete",
+              "letter": "B",
+              "text": "complete",
               "raw": "complete",
               "isCorrect": false
             },
@@ -255,30 +255,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ttend an awards banquet",
+              "text": "Attend an awards banquet",
               "raw": "Attend an awards banquet",
               "isCorrect": false
             },
             {
               "letter": "B",
-              "text": "e interviewed for a newspaper article",
+              "text": "Be interviewed for a newspaper article",
               "raw": "Be interviewed for a newspaper article",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "rrive earlier than usual",
+              "letter": "C",
+              "text": "Arrive earlier than usual",
               "raw": "Arrive earlier than usual",
               "isCorrect": true
             },
             {
               "letter": "D",
-              "text": "iscuss locations for a photo shoot",
+              "text": "Discuss locations for a photo shoot",
               "raw": "Discuss locations for a photo shoot",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p style=\"text-align: justify;\">The notice states:&nbsp;\"Please plan to come in a bit sooner than scheduled on Saturday morning wearing your uniform.\" =&gt;&nbsp;This means employees must arrive earlier than their normal work time to participate in the group photo.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p style=\"text-align: justify;\">The notice states:&nbsp;\"Please plan to come in a bit sooner than scheduled on Saturday morning wearing your uniform.\" =&gt;&nbsp;This means employees must arrive earlier than their normal work time to participate in the group photo.</p>\n"

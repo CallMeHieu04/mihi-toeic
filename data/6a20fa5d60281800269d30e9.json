@@ -21,14 +21,14 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "B",
-              "text": "y word of mouth",
+              "letter": "A",
+              "text": "By word of mouth",
               "raw": "By word of mouth",
               "isCorrect": true
             },
             {
               "letter": "B",
-              "text": "y using billboards along highways",
+              "text": "By using billboards along highways",
               "raw": "By using billboards along highways",
               "isCorrect": false
             },
@@ -39,13 +39,13 @@
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "y displaying signs at food festivals",
+              "letter": "D",
+              "text": "By displaying signs at food festivals",
               "raw": "By displaying signs at food festivals",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "A",
           "explanationHtml": "<p data-pm-slice=\"0 0 []\">The article states that food trucks \"often rely on word-of-mouth recommendations or social media platforms to attract customers.\"</p>\n",
           "explanationViHtml": "<p>B&agrave;i viết cho biết rằng c&aacute;c xe b&aacute;n đồ ăn &quot;often rely on word-of-mouth recommendations or social media platforms to attract customers.&quot;</p>\n",
           "transcriptHtml": "<p data-pm-slice=\"0 0 []\">The article states that food trucks \"often rely on word-of-mouth recommendations or social media platforms to attract customers.\"</p>\n"
@@ -108,7 +108,7 @@
             },
             {
               "letter": "C",
-              "text": "atering services",
+              "text": "Catering services",
               "raw": "Catering services",
               "isCorrect": false
             },
@@ -170,13 +170,13 @@
           "choices": [
             {
               "letter": "A",
-              "text": "pril 15",
+              "text": "April 15",
               "raw": "April 15",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "pril 5",
+              "letter": "B",
+              "text": "April 5",
               "raw": "April 5",
               "isCorrect": true
             },
@@ -193,7 +193,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p data-pm-slice=\"0 0 []\">Ed writes, \"we will proceed with the prototype and officially launch the website on April 5.\"</p>\n",
           "explanationViHtml": "<p>Ed viết rằng: &quot;we will proceed with the prototype and officially launch the website on April 5.&quot;</p>\n",
           "transcriptHtml": "<p data-pm-slice=\"0 0 []\">Ed writes, \"we will proceed with the prototype and officially launch the website on April 5.\"</p>\n"
@@ -255,19 +255,19 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ct",
+              "text": "act",
               "raw": "act",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ccompany",
+              "letter": "B",
+              "text": "accompany",
               "raw": "accompany",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "arry out",
+              "text": "carry out",
               "raw": "carry out",
               "isCorrect": true
             },

@@ -2007,7 +2007,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s long as",
+            "text": "As long as",
             "raw": "As long as",
             "isCorrect": true
           },
@@ -2018,8 +2018,8 @@
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "espite",
+            "letter": "C",
+            "text": "Despite",
             "raw": "Despite",
             "isCorrect": false
           },
@@ -2052,8 +2052,8 @@
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "emand",
+            "letter": "B",
+            "text": "demand",
             "raw": "demand",
             "isCorrect": true
           },
@@ -2064,13 +2064,13 @@
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "enefit",
+            "letter": "D",
+            "text": "benefit",
             "raw": "benefit",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "B",
         "explanationHtml": "<p>efficiency:&nbsp;the quality of doing something well with no waste of time or money<br />\ndemand:&nbsp;a very strong request for something; something that somebody needs<br />\ninflux:&nbsp;the fact of a lot of people, money or things arriving somewhere<br />\nbenefit:&nbsp;an advantage that something gives you</p>\n\n<p>=&gt; Answer B has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<div><b>efficiency:</b> chất lượng của việc làm điều gì đó một cách tốt mà không lãng phí thời gian hoặc tiền bạc.<br /><b>demand:</b> một yêu cầu rất mạnh mẽ cho một điều gì đó; điều gì đó mà ai đó cần.<br /><b>influx:</b> việc có rất nhiều người, tiền hoặc vật đến một nơi nào đó.<br /><b>benefit:</b> một lợi ích mà điều gì đó mang lại cho bạn.<br /><br />=&gt; Đáp án B có ý nghĩa phù hợp nhất.<br /><b>=&gt; Chọn B</b></div>",
         "transcriptHtml": "<p>efficiency:&nbsp;the quality of doing something well with no waste of time or money<br />\ndemand:&nbsp;a very strong request for something; something that somebody needs<br />\ninflux:&nbsp;the fact of a lot of people, money or things arriving somewhere<br />\nbenefit:&nbsp;an advantage that something gives you</p>\n\n<p>=&gt; Answer B has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -2206,31 +2206,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "ongested",
+            "letter": "A",
+            "text": "congested",
             "raw": "congested",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ongestion",
+            "letter": "B",
+            "text": "congestion",
             "raw": "congestion",
             "isCorrect": true
           },
           {
             "letter": "C",
-            "text": "ongestive",
+            "text": "congestive",
             "raw": "congestive",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ongests",
+            "letter": "D",
+            "text": "congests",
             "raw": "congests",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "B",
         "explanationHtml": "<p>Structure: The + N + of + N</p>\n\n<p>=&gt;&nbsp;We need a noun after &quot;the&quot;</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #222;\">\n  <p><strong>Cấu trúc: The + Danh từ + of + Danh từ</strong></p>\n  <p>Trong cấu trúc này, sau \"the\" cần phải là một danh từ. Vì vậy, đáp án đúng là <strong>B</strong>.</p>\n  <p>Hãy chú ý sử dụng đúng loại từ sau \"the\" để đảm bảo ngữ pháp chính xác.</p>\n</div>",
         "transcriptHtml": "<p>Structure: The + N + of + N</p>\n\n<p>=&gt;&nbsp;We need a noun after &quot;the&quot;</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -2247,19 +2247,19 @@
         "choices": [
           {
             "letter": "A",
-            "text": "dvocated",
+            "text": "advocated",
             "raw": "advocated",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ssumed",
+            "letter": "B",
+            "text": "assumed",
             "raw": "assumed",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "dministered",
+            "letter": "C",
+            "text": "administered",
             "raw": "administered",
             "isCorrect": false
           },
@@ -2286,31 +2286,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "B",
-            "text": "rief",
+            "letter": "A",
+            "text": "brief",
             "raw": "brief",
             "isCorrect": false
           },
           {
             "letter": "B",
-            "text": "riefer",
+            "text": "briefer",
             "raw": "briefer",
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "riefly",
+            "letter": "C",
+            "text": "briefly",
             "raw": "briefly",
             "isCorrect": true
           },
           {
-            "letter": "B",
-            "text": "riefness",
+            "letter": "D",
+            "text": "briefness",
             "raw": "briefness",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "B",
+        "correctAnswer": "C",
         "explanationHtml": "<p>We need an adverb to modify the verb &quot;visited&quot;.</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n",
         "explanationViHtml": "<p>Chúng ta cần một trạng từ để bổ nghĩa cho động từ \"visited\" (đã đến thăm).</p><p>Trạng từ thường được dùng để miêu tả cách thức, thời gian, tần suất hoặc mức độ của hành động. Trong trường hợp này, hãy chọn đáp án C vì đó là trạng từ phù hợp để bổ nghĩa cho \"visited\".</p>",
         "transcriptHtml": "<p>We need an adverb to modify the verb &quot;visited&quot;.</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n"
@@ -2332,8 +2332,8 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ccepted",
+            "letter": "B",
+            "text": "accepted",
             "raw": "accepted",
             "isCorrect": false
           },
@@ -2367,19 +2367,19 @@
         "choices": [
           {
             "letter": "A",
-            "text": "ccustomed",
+            "text": "accustomed",
             "raw": "accustomed",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "onated",
+            "letter": "B",
+            "text": "donated",
             "raw": "donated",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "istributed",
+            "letter": "C",
+            "text": "distributed",
             "raw": "distributed",
             "isCorrect": false
           },
@@ -2447,7 +2447,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "re familiar to",
+            "text": "are familiar to",
             "raw": "are familiar to",
             "isCorrect": false
           },
@@ -2458,8 +2458,8 @@
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "een familiarized",
+            "letter": "C",
+            "text": "been familiarized",
             "raw": "been familiarized",
             "isCorrect": false
           },
@@ -2498,8 +2498,8 @@
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "eserted",
+            "letter": "C",
+            "text": "deserted",
             "raw": "deserted",
             "isCorrect": false
           },
@@ -2533,13 +2533,13 @@
           },
           {
             "letter": "B",
-            "text": "y the time",
+            "text": "By the time",
             "raw": "By the time",
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "s much as",
+            "letter": "C",
+            "text": "As much as",
             "raw": "As much as",
             "isCorrect": false
           },

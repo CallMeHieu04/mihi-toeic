@@ -550,30 +550,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "coffee maker",
+              "text": "A coffee maker",
               "raw": "A coffee maker",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "loyal customer",
+              "letter": "B",
+              "text": "A loyal customer",
               "raw": "A loyal customer",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "new business",
+              "letter": "C",
+              "text": "A new business",
               "raw": "A new business",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "lunch restaurant",
+              "letter": "D",
+              "text": "A lunch restaurant",
               "raw": "A lunch restaurant",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p data-end=\"306\" data-start=\"132\">The conversation is about <strong data-end=\"194\" data-start=\"177\">Many&#39;s Bakery</strong>, which is described as &ldquo;newly opened.&rdquo; They discuss visiting it, its pastries, and upcoming coffee offerings.</p>\n\n<ul data-end=\"394\" data-start=\"307\">\n\t<li data-end=\"394\" data-start=\"307\">\n\t<p data-end=\"394\" data-start=\"309\">It is not about a coffee maker, a loyal customer, or a lunch restaurant specifically.</p>\n\t</li>\n</ul>\n",
           "explanationViHtml": "<div><p>Cuộc hội thoại nói về <strong>Many's Bakery</strong>, một tiệm bánh mới khai trương. Họ thảo luận về việc ghé thăm tiệm, các loại bánh ngọt và dự định sẽ phục vụ cà phê trong thời gian tới.</p><ul><li>Nội dung không liên quan đến máy pha cà phê, khách hàng thân thiết hay nhà hàng phục vụ bữa trưa.</li></ul></div>",
           "transcriptHtml": "<p data-end=\"306\" data-start=\"132\">The conversation is about <strong data-end=\"194\" data-start=\"177\">Many&#39;s Bakery</strong>, which is described as &ldquo;newly opened.&rdquo; They discuss visiting it, its pastries, and upcoming coffee offerings.</p>\n\n<ul data-end=\"394\" data-start=\"307\">\n\t<li data-end=\"394\" data-start=\"307\">\n\t<p data-end=\"394\" data-start=\"309\">It is not about a coffee maker, a loyal customer, or a lunch restaurant specifically.</p>\n\t</li>\n</ul>\n"
@@ -794,25 +794,25 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t a bookstore",
+              "text": "At a bookstore",
               "raw": "At a bookstore",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "t a dental clinic",
+              "letter": "B",
+              "text": "At a dental clinic",
               "raw": "At a dental clinic",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a newspaper stand",
+              "letter": "C",
+              "text": "At a newspaper stand",
               "raw": "At a newspaper stand",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a health food store",
+              "letter": "D",
+              "text": "At a health food store",
               "raw": "At a health food store",
               "isCorrect": false
             }
@@ -837,7 +837,7 @@
             },
             {
               "letter": "B",
-              "text": "usiness",
+              "text": "Business",
               "raw": "Business",
               "isCorrect": false
             },
@@ -952,8 +952,8 @@
           "audioUrl": "https://storage.googleapis.com/estudyme/toeic/2025/02/11/93381705.mp3",
           "choices": [
             {
-              "letter": "C",
-              "text": "all in sick",
+              "letter": "A",
+              "text": "Call in sick",
               "raw": "Call in sick",
               "isCorrect": true
             },
@@ -976,7 +976,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "A",
           "explanationHtml": "<p data-end=\"648\" data-start=\"475\">He says:<br data-end=\"505\" data-start=\"502\" />\n<em data-end=\"574\" data-start=\"505\">&quot;I&#39;m going to take the day off on Tuesday so I&#39;ll be free all day.&quot;</em><br data-end=\"577\" data-start=\"574\" />\nTaking the day off because he is sick means he will <strong data-end=\"645\" data-start=\"629\">call in sick</strong>.</p>\n\n<ul data-end=\"762\" data-start=\"649\">\n\t<li data-end=\"680\" data-start=\"649\">\n\t<p data-end=\"680\" data-start=\"651\">He is not going on vacation</p>\n\t</li>\n\t<li data-end=\"712\" data-start=\"681\">\n\t<p data-end=\"712\" data-start=\"683\">Not finishing an assignment</p>\n\t</li>\n\t<li data-end=\"762\" data-start=\"713\">\n\t<p data-end=\"762\" data-start=\"715\">Not going to the dentist (he is seeing Dr. Kim)</p>\n\t</li>\n</ul>\n",
           "explanationViHtml": "<div><p>Anh ấy nói: <em>\"Tôi sẽ nghỉ làm vào thứ Ba nên tôi sẽ rảnh cả ngày.\"</em></p><p>Nghỉ làm vì bị ốm có nghĩa là anh ấy sẽ <strong>báo ốm</strong> với công ty.</p><ul><li>Anh ấy không đi nghỉ mát.</li><li>Anh ấy không phải nghỉ để hoàn thành bài tập.</li><li>Anh ấy cũng không đi nha sĩ (anh ấy sẽ gặp bác sĩ Kim).</li></ul></div>",
           "transcriptHtml": "<p data-end=\"648\" data-start=\"475\">He says:<br data-end=\"505\" data-start=\"502\" />\n<em data-end=\"574\" data-start=\"505\">&quot;I&#39;m going to take the day off on Tuesday so I&#39;ll be free all day.&quot;</em><br data-end=\"577\" data-start=\"574\" />\nTaking the day off because he is sick means he will <strong data-end=\"645\" data-start=\"629\">call in sick</strong>.</p>\n\n<ul data-end=\"762\" data-start=\"649\">\n\t<li data-end=\"680\" data-start=\"649\">\n\t<p data-end=\"680\" data-start=\"651\">He is not going on vacation</p>\n\t</li>\n\t<li data-end=\"712\" data-start=\"681\">\n\t<p data-end=\"712\" data-start=\"683\">Not finishing an assignment</p>\n\t</li>\n\t<li data-end=\"762\" data-start=\"713\">\n\t<p data-end=\"762\" data-start=\"715\">Not going to the dentist (he is seeing Dr. Kim)</p>\n\t</li>\n</ul>\n"
@@ -1002,7 +1002,7 @@
             },
             {
               "letter": "C",
-              "text": "onfirm a reservation",
+              "text": "Confirm a reservation",
               "raw": "Confirm a reservation",
               "isCorrect": false
             },
@@ -1086,8 +1086,8 @@
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "onate it",
+              "letter": "C",
+              "text": "Donate it",
               "raw": "Donate it",
               "isCorrect": false
             },
@@ -1197,13 +1197,13 @@
           "choices": [
             {
               "letter": "A",
-              "text": "year-end party will be held.",
+              "text": "A year-end party will be held.",
               "raw": "A year-end party will be held.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "holiday sale will start",
+              "letter": "B",
+              "text": "A holiday sale will start",
               "raw": "A holiday sale will start",
               "isCorrect": false
             },
@@ -1239,8 +1239,8 @@
               "isCorrect": true
             },
             {
-              "letter": "C",
-              "text": "onsult with her supervisor",
+              "letter": "B",
+              "text": "Consult with her supervisor",
               "raw": "Consult with her supervisor",
               "isCorrect": false
             },
@@ -1251,8 +1251,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "all a colleague",
+              "letter": "D",
+              "text": "Call a colleague",
               "raw": "Call a colleague",
               "isCorrect": false
             }
@@ -1282,30 +1282,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "warehouse",
+              "text": "A warehouse",
               "raw": "A warehouse",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "bank",
+              "letter": "B",
+              "text": "A bank",
               "raw": "A bank",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "furniture store",
+              "letter": "C",
+              "text": "A furniture store",
               "raw": "A furniture store",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "delivery company",
+              "letter": "D",
+              "text": "A delivery company",
               "raw": "A delivery company",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p>She introduces herself:<br data-end=\"163\" data-start=\"160\" />\n<strong data-end=\"213\" data-start=\"163\">&ldquo;Hello, this is Karen Wallace from Neon Bank.&rdquo;</strong><br data-end=\"216\" data-start=\"213\" />\nSo she works at a <strong data-end=\"242\" data-start=\"234\">bank</strong>, not a delivery company, furniture store, or warehouse.</p>\n",
           "explanationViHtml": "<p>Cô ấy tự giới thiệu bản thân:<br><strong>&ldquo;Xin chào, tôi là Karen Wallace từ Ngân hàng Neon.&rdquo;</strong><br>Vì vậy, cô ấy làm việc tại một <strong>ngân hàng</strong>, không phải là công ty giao hàng, cửa hàng nội thất hay kho hàng.</p>",
           "transcriptHtml": "<p>She introduces herself:<br data-end=\"163\" data-start=\"160\" />\n<strong data-end=\"213\" data-start=\"163\">&ldquo;Hello, this is Karen Wallace from Neon Bank.&rdquo;</strong><br data-end=\"216\" data-start=\"213\" />\nSo she works at a <strong data-end=\"242\" data-start=\"234\">bank</strong>, not a delivery company, furniture store, or warehouse.</p>\n"
@@ -1404,25 +1404,25 @@
           "choices": [
             {
               "letter": "A",
-              "text": "museum member",
+              "text": "A museum member",
               "raw": "A museum member",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "scientist",
+              "letter": "B",
+              "text": "A scientist",
               "raw": "A scientist",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "guest speaker",
+              "letter": "C",
+              "text": "A guest speaker",
               "raw": "A guest speaker",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n exhibitor",
+              "letter": "D",
+              "text": "An exhibitor",
               "raw": "An exhibitor",
               "isCorrect": false
             }
@@ -1478,7 +1478,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ssign a priority seat",
+              "text": "Assign a priority seat",
               "raw": "Assign a priority seat",
               "isCorrect": false
             },
@@ -1526,25 +1526,25 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t an automobile manufacturer",
+              "text": "At an automobile manufacturer",
               "raw": "At an automobile manufacturer",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "t an electronics company",
+              "letter": "B",
+              "text": "At an electronics company",
               "raw": "At an electronics company",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a software company",
+              "letter": "C",
+              "text": "At a software company",
               "raw": "At a software company",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a department store",
+              "letter": "D",
+              "text": "At a department store",
               "raw": "At a department store",
               "isCorrect": false
             }
@@ -1563,30 +1563,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n interview schedule",
+              "text": "An interview schedule",
               "raw": "An interview schedule",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "qualification test",
+              "letter": "B",
+              "text": "A qualification test",
               "raw": "A qualification test",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n online application",
+              "letter": "C",
+              "text": "An online application",
               "raw": "An online application",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "list of duties",
+              "letter": "D",
+              "text": "A list of duties",
               "raw": "A list of duties",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "<p data-end=\"569\" data-start=\"413\">The caller says: &ldquo;As you probably read the <strong data-end=\"494\" data-start=\"475\">job description</strong> on our website&hellip;&rdquo;<br data-end=\"514\" data-start=\"511\" />\nA job description contains duties and responsibilities.</p>\n",
           "explanationViHtml": "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #222;\">Người gọi nói: “Như bạn có thể đã đọc <strong>bản mô tả công việc</strong> trên trang web của chúng tôi…”<br>Bản mô tả công việc là tài liệu liệt kê các nhiệm vụ và trách nhiệm của một vị trí cụ thể. Nó giúp ứng viên hiểu rõ những gì sẽ được mong đợi khi đảm nhận công việc đó.</div>",
           "transcriptHtml": "<p data-end=\"569\" data-start=\"413\">The caller says: &ldquo;As you probably read the <strong data-end=\"494\" data-start=\"475\">job description</strong> on our website&hellip;&rdquo;<br data-end=\"514\" data-start=\"511\" />\nA job description contains duties and responsibilities.</p>\n"
@@ -1600,7 +1600,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ttend a reception",
+              "text": "Attend a reception",
               "raw": "Attend a reception",
               "isCorrect": false
             },
@@ -1617,8 +1617,8 @@
               "isCorrect": true
             },
             {
-              "letter": "C",
-              "text": "omplete a survey form",
+              "letter": "D",
+              "text": "Complete a survey form",
               "raw": "Complete a survey form",
               "isCorrect": false
             }
@@ -1648,25 +1648,25 @@
           "choices": [
             {
               "letter": "A",
-              "text": "talk show host",
+              "text": "A talk show host",
               "raw": "A talk show host",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "diplomat",
+              "letter": "B",
+              "text": "A diplomat",
               "raw": "A diplomat",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "novelist",
+              "letter": "C",
+              "text": "A novelist",
               "raw": "A novelist",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "researcher",
+              "letter": "D",
+              "text": "A researcher",
               "raw": "A researcher",
               "isCorrect": false
             }
@@ -1721,8 +1721,8 @@
           "audioUrl": "https://storage.googleapis.com/estudyme/toeic/2025/02/11/62508243.mp3",
           "choices": [
             {
-              "letter": "C",
-              "text": "all the studio with questions",
+              "letter": "A",
+              "text": "Call the studio with questions",
               "raw": "Call the studio with questions",
               "isCorrect": true
             },
@@ -1733,8 +1733,8 @@
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "uy Mr. Watson's new book",
+              "letter": "C",
+              "text": "Buy Mr. Watson's new book",
               "raw": "Buy Mr. Watson's new book",
               "isCorrect": false
             },
@@ -1745,7 +1745,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "A",
           "explanationHtml": "<p>The announcement says: <em data-end=\"811\" data-start=\"716\">&ldquo;If you have any (questions) during the show, call us at 400-5500 or send us a text message.&rdquo;</em><br data-end=\"814\" data-start=\"811\" />\n&rarr; Listeners are encouraged to <strong data-end=\"883\" data-start=\"844\">ask questions by calling or texting</strong>.</p>\n",
           "explanationViHtml": "<div><p>Thông báo cho biết: <em>&ldquo;Nếu bạn có bất kỳ câu hỏi nào trong suốt chương trình, hãy gọi cho chúng tôi theo số 400-5500 hoặc gửi tin nhắn.&rdquo;</em></p><p>&rarr; Người nghe được khuyến khích <strong>đặt câu hỏi bằng cách gọi điện hoặc nhắn tin</strong>.</p></div>",
           "transcriptHtml": "<p>The announcement says: <em data-end=\"811\" data-start=\"716\">&ldquo;If you have any (questions) during the show, call us at 400-5500 or send us a text message.&rdquo;</em><br data-end=\"814\" data-start=\"811\" />\n&rarr; Listeners are encouraged to <strong data-end=\"883\" data-start=\"844\">ask questions by calling or texting</strong>.</p>\n"
@@ -1843,31 +1843,31 @@
           "audioUrl": "https://storage.googleapis.com/estudyme/toeic/2025/02/11/39118534.mp3",
           "choices": [
             {
-              "letter": "B",
-              "text": "y phoning his cellular phone",
+              "letter": "A",
+              "text": "By phoning his cellular phone",
               "raw": "By phoning his cellular phone",
               "isCorrect": false
             },
             {
               "letter": "B",
-              "text": "y sending him an email",
+              "text": "By sending him an email",
               "raw": "By sending him an email",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "y visiting his office in person",
+              "letter": "C",
+              "text": "By visiting his office in person",
               "raw": "By visiting his office in person",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "y calling his extension",
+              "letter": "D",
+              "text": "By calling his extension",
               "raw": "By calling his extension",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "D",
           "explanationHtml": "<p>The speaker says: <em data-end=\"942\" data-start=\"878\">&ldquo;You can call John Kim at extension 330 for more information.&rdquo;</em><br data-end=\"945\" data-start=\"942\" />\n&rarr; So, employees should <strong data-end=\"990\" data-start=\"968\">call his extension</strong>.</p>\n",
           "explanationViHtml": "<p>Người nói cho biết: <em>&ldquo;Bạn có thể gọi cho John Kim tại số máy lẻ 330 để biết thêm thông tin.&rdquo;</em><br />&rarr; Vì vậy, nhân viên nên <strong>gọi vào số máy lẻ của anh ấy</strong>.</p>",
           "transcriptHtml": "<p>The speaker says: <em data-end=\"942\" data-start=\"878\">&ldquo;You can call John Kim at extension 330 for more information.&rdquo;</em><br data-end=\"945\" data-start=\"942\" />\n&rarr; So, employees should <strong data-end=\"990\" data-start=\"968\">call his extension</strong>.</p>\n"
@@ -1892,30 +1892,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "mayor",
+              "text": "A mayor",
               "raw": "A mayor",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "teller",
+              "letter": "B",
+              "text": "A teller",
               "raw": "A teller",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "founder",
+              "letter": "C",
+              "text": "A founder",
               "raw": "A founder",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "store manager",
+              "letter": "D",
+              "text": "A store manager",
               "raw": "A store manager",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p>The message states: <em data-end=\"244\" data-start=\"174\">&ldquo;Mike Travis, who established Bank One in 1975, will make a speech.&rdquo;</em><br data-end=\"247\" data-start=\"244\" />\nIf he established the bank, he is <strong data-end=\"296\" data-start=\"281\">the founder</strong>.</p>\n",
           "explanationViHtml": "<div><p>Thông điệp cho biết: <em>&ldquo;Mike Travis, người đã thành lập Bank One vào năm 1975, sẽ có một bài phát biểu.&rdquo;</em></p><p>Nếu ông ấy thành lập ngân hàng, thì ông ấy là <strong>người sáng lập</strong>.</p></div>",
           "transcriptHtml": "<p>The message states: <em data-end=\"244\" data-start=\"174\">&ldquo;Mike Travis, who established Bank One in 1975, will make a speech.&rdquo;</em><br data-end=\"247\" data-start=\"244\" />\nIf he established the bank, he is <strong data-end=\"296\" data-start=\"281\">the founder</strong>.</p>\n"
@@ -1934,8 +1934,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ribbon cutting ceremony will be held",
+              "letter": "B",
+              "text": "A ribbon cutting ceremony will be held",
               "raw": "A ribbon cutting ceremony will be held",
               "isCorrect": false
             },
@@ -1946,13 +1946,13 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "meal will be served.",
+              "letter": "D",
+              "text": "A meal will be served.",
               "raw": "A meal will be served.",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "<p>The speaker says: <em data-end=\"510\" data-start=\"454\">&ldquo;At 1 pm, lunch will be offered at the Phoenix Hotel.&rdquo;</em><br data-end=\"513\" data-start=\"510\" />\n&rarr; Therefore, <strong data-end=\"559\" data-start=\"526\">a meal (lunch) will be served</strong> at 1 pm.</p>\n",
           "explanationViHtml": "<p>Người nói cho biết: <em>&ldquo;Vào lúc 1 giờ chiều, bữa trưa sẽ được phục vụ tại khách sạn Phoenix.&rdquo;</em><br />&rarr; Do đó, <strong>bữa ăn (bữa trưa) sẽ được phục vụ</strong> vào lúc 1 giờ chiều.</p>",
           "transcriptHtml": "<p>The speaker says: <em data-end=\"510\" data-start=\"454\">&ldquo;At 1 pm, lunch will be offered at the Phoenix Hotel.&rdquo;</em><br data-end=\"513\" data-start=\"510\" />\n&rarr; Therefore, <strong data-end=\"559\" data-start=\"526\">a meal (lunch) will be served</strong> at 1 pm.</p>\n"
@@ -2006,26 +2006,26 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "ompetitively",
+            "letter": "A",
+            "text": "competitively",
             "raw": "competitively",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ompetition",
+            "letter": "B",
+            "text": "competition",
             "raw": "competition",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "ompetitive",
+            "text": "competitive",
             "raw": "competitive",
             "isCorrect": true
           },
           {
-            "letter": "C",
-            "text": "ompete",
+            "letter": "D",
+            "text": "compete",
             "raw": "compete",
             "isCorrect": false
           }
@@ -2046,31 +2046,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "irect",
+            "letter": "A",
+            "text": "direct",
             "raw": "direct",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "irected",
+            "letter": "B",
+            "text": "directed",
             "raw": "directed",
             "isCorrect": true
           },
           {
-            "letter": "D",
-            "text": "irectly",
+            "letter": "C",
+            "text": "directly",
             "raw": "directly",
             "isCorrect": false
           },
           {
             "letter": "D",
-            "text": "irector",
+            "text": "director",
             "raw": "director",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "B",
         "explanationHtml": "<p>Passive voice with modal verbs: S + modal verbs + be + V-ed/V3 (+ by + O)</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<p><strong>Câu bị động với động từ khuyết thiếu:</strong> <br> <em>Cấu trúc:</em> S + động từ khuyết thiếu + be + động từ ở dạng quá khứ phân từ (V-ed/V3) (+ by + O)<br> <em>Ví dụ:</em> The homework <u>must be finished</u> by 5 p.m.<br> <em>Giải thích:</em> Khi chuyển sang câu bị động, sau động từ khuyết thiếu (can, must, should, may,...) ta dùng <b>be</b> rồi đến động từ ở dạng quá khứ phân từ.</p><p><strong>=&gt; Chọn B</strong></p>",
         "transcriptHtml": "<p>Passive voice with modal verbs: S + modal verbs + be + V-ed/V3 (+ by + O)</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -2087,7 +2087,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "pprove",
+            "text": "approve",
             "raw": "approve",
             "isCorrect": false
           },
@@ -2144,13 +2144,13 @@
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "arefully",
+            "letter": "D",
+            "text": "carefully",
             "raw": "carefully",
             "isCorrect": true
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "D",
         "explanationHtml": "<p>scarcely:&nbsp;only just; almost not<br />\nlately:&nbsp;recently<br />\noccasionally:&nbsp;sometimes but not often<br />\ncarefully:&nbsp;with a lot of attention or thought, so that you avoid hurting yourself, damaging something or doing something wrong</p>\n\n<p><strong>=&gt; Choose D</strong></p>\n",
         "explanationViHtml": "<div><b>scarcely:</b> chỉ vừa mới; gần như không<br /> <b>lately:</b> gần đây<br /> <b>occasionally:</b> thỉnh thoảng nhưng không thường xuyên<br /> <b>carefully:</b> một cách cẩn thận, chú ý để tránh làm tổn thương bản thân, làm hỏng thứ gì đó hoặc làm sai điều gì đó</div><div><strong>=&gt; Chọn D</strong></div>",
         "transcriptHtml": "<p>scarcely:&nbsp;only just; almost not<br />\nlately:&nbsp;recently<br />\noccasionally:&nbsp;sometimes but not often<br />\ncarefully:&nbsp;with a lot of attention or thought, so that you avoid hurting yourself, damaging something or doing something wrong</p>\n\n<p><strong>=&gt; Choose D</strong></p>\n"
@@ -2167,7 +2167,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "ssumption",
+            "text": "assumption",
             "raw": "assumption",
             "isCorrect": true
           },
@@ -2178,14 +2178,14 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ssumes",
+            "letter": "C",
+            "text": "assumes",
             "raw": "assumes",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ssumed",
+            "letter": "D",
+            "text": "assumed",
             "raw": "assumed",
             "isCorrect": false
           }
@@ -2218,8 +2218,8 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "s a result of",
+            "letter": "C",
+            "text": "As a result of",
             "raw": "As a result of",
             "isCorrect": true
           },
@@ -2230,7 +2230,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "A",
+        "correctAnswer": "C",
         "explanationHtml": "<p>Only if + Clause:&nbsp;used to state the only situation in which something can happen<br />\nOtherwise + Clause:&nbsp;used to state what the result would be if something did not happen or if the situation were different<br />\nAs a result of + N/ Ving:&nbsp;because of something<br />\nIn order to + V:&nbsp;with the purpose or intention of doing or achieving something</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n",
         "explanationViHtml": "<div><b>Only if + Mệnh đề:</b> dùng để diễn tả tình huống duy nhất mà điều gì đó có thể xảy ra.<br /><b>Otherwise + Mệnh đề:</b> dùng để nói về kết quả sẽ xảy ra nếu điều gì đó không xảy ra hoặc nếu tình huống khác đi.<br /><b>As a result of + Danh từ/Động từ thêm -ing:</b> có nghĩa là 'bởi vì điều gì đó', chỉ nguyên nhân.<br /><b>In order to + Động từ nguyên mẫu:</b> dùng để chỉ mục đích hoặc ý định làm gì đó.<br /><br /><strong>=&gt; Chọn C</strong></div>",
         "transcriptHtml": "<p>Only if + Clause:&nbsp;used to state the only situation in which something can happen<br />\nOtherwise + Clause:&nbsp;used to state what the result would be if something did not happen or if the situation were different<br />\nAs a result of + N/ Ving:&nbsp;because of something<br />\nIn order to + V:&nbsp;with the purpose or intention of doing or achieving something</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n"
@@ -2246,14 +2246,14 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "iligent",
+            "letter": "A",
+            "text": "diligent",
             "raw": "diligent",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "iligently",
+            "letter": "B",
+            "text": "diligently",
             "raw": "diligently",
             "isCorrect": true
           },
@@ -2270,7 +2270,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "B",
         "explanationHtml": "<p>We need an adverb to modify the verb &quot;worked&quot;</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<p>Chúng ta cần một trạng từ để bổ nghĩa cho động từ \"worked\".</p><p><strong>=&gt; Chọn đáp án B</strong></p><p>Trong tiếng Anh, trạng từ (adverb) thường được dùng để mô tả cách thức, thời gian, tần suất hoặc mức độ của một hành động. Ở đây, \"worked\" là động từ nên cần một trạng từ đi kèm để làm rõ hơn ý nghĩa của câu.</p>",
         "transcriptHtml": "<p>We need an adverb to modify the verb &quot;worked&quot;</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -2286,20 +2286,20 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "eclining",
+            "letter": "A",
+            "text": "declining",
             "raw": "declining",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "eclined",
+            "letter": "B",
+            "text": "declined",
             "raw": "declined",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "ecline",
+            "letter": "C",
+            "text": "decline",
             "raw": "decline",
             "isCorrect": true
           },
@@ -2310,7 +2310,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "C",
         "explanationHtml": "<p>After the adjective &quot;great&quot; we need a noun: adj + N</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n",
         "explanationViHtml": "<p>Sau tính từ <strong>\"great\"</strong>, chúng ta cần một danh từ theo cấu trúc: <strong>tính từ + danh từ</strong> (adj + N).</p><p><strong>Vì vậy, chọn đáp án C.</strong></p>",
         "transcriptHtml": "<p>After the adjective &quot;great&quot; we need a noun: adj + N</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n"
@@ -2373,7 +2373,7 @@
           },
           {
             "letter": "B",
-            "text": "eside",
+            "text": "beside",
             "raw": "beside",
             "isCorrect": false
           },
@@ -2452,14 +2452,14 @@
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "oncerning",
+            "letter": "B",
+            "text": "concerning",
             "raw": "concerning ",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "onsidering",
+            "text": "considering",
             "raw": "considering",
             "isCorrect": true
           },
@@ -2504,8 +2504,8 @@
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "onsiderably",
+            "letter": "D",
+            "text": "considerably",
             "raw": "considerably",
             "isCorrect": false
           }
@@ -2532,20 +2532,20 @@
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "omplied",
+            "letter": "B",
+            "text": "complied",
             "raw": "complied",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "ompliant with",
+            "text": "compliant with",
             "raw": "compliant with",
             "isCorrect": true
           },
           {
-            "letter": "C",
-            "text": "omply",
+            "letter": "D",
+            "text": "comply",
             "raw": "comply",
             "isCorrect": false
           }
@@ -2579,7 +2579,7 @@
           },
           {
             "letter": "C",
-            "text": "onflict",
+            "text": "conflict",
             "raw": "conflict",
             "isCorrect": false
           },
@@ -2650,8 +2650,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "ompany",
+              "letter": "A",
+              "text": "company",
               "raw": "company",
               "isCorrect": false
             },
@@ -2687,8 +2687,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "D",
-              "text": "iscounted",
+              "letter": "A",
+              "text": "discounted",
               "raw": "discounted",
               "isCorrect": true
             },
@@ -2711,7 +2711,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "D",
+          "correctAnswer": "A",
           "explanationHtml": "<p data-end=\"832\" data-start=\"744\">The sentence:<br data-end=\"779\" data-start=\"776\" />\n<em data-end=\"830\" data-start=\"779\">&ldquo;A ______ fee will be offered to city residents.&rdquo;</em></p>\n\n<p data-end=\"907\" data-start=\"834\">A fee offered to certain people at a lower price is a <strong data-end=\"906\" data-start=\"888\">discounted fee</strong>.</p>\n",
           "explanationViHtml": "",
           "transcriptHtml": "<p data-end=\"832\" data-start=\"744\">The sentence:<br data-end=\"779\" data-start=\"776\" />\n<em data-end=\"830\" data-start=\"779\">&ldquo;A ______ fee will be offered to city residents.&rdquo;</em></p>\n\n<p data-end=\"907\" data-start=\"834\">A fee offered to certain people at a lower price is a <strong data-end=\"906\" data-start=\"888\">discounted fee</strong>.</p>\n"
@@ -2741,8 +2741,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "nd",
+              "letter": "B",
+              "text": "and",
               "raw": "and",
               "isCorrect": false
             },
@@ -2772,8 +2772,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "areers",
+              "letter": "A",
+              "text": "careers",
               "raw": "careers",
               "isCorrect": true
             },
@@ -2796,7 +2796,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "A",
           "explanationHtml": "<p data-end=\"499\" data-start=\"394\">The sentence:<br data-end=\"429\" data-start=\"426\" />\n<em data-end=\"499\" data-start=\"429\">&quot;&hellip;important information about different ______ currently available&hellip;&quot;</em></p>\n\n<p data-end=\"596\" data-start=\"501\">The organization helps people find jobs, so &ldquo;careers&rdquo; is the only choice that fits the meaning.</p>\n",
           "explanationViHtml": "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #222;\"> <p><strong>Câu tiếng Anh:</strong><br /> <em>&quot;…important information about different ______ currently available…&quot;</em></p> <p>Tổ chức này giúp mọi người tìm việc làm, vì vậy từ duy nhất phù hợp với nghĩa là <strong>“careers”</strong> (nghề nghiệp). Các từ khác sẽ không phù hợp với ngữ cảnh nói về thông tin quan trọng về các lựa chọn nghề nghiệp hiện có.</p> </div>",
           "transcriptHtml": "<p data-end=\"499\" data-start=\"394\">The sentence:<br data-end=\"429\" data-start=\"426\" />\n<em data-end=\"499\" data-start=\"429\">&quot;&hellip;important information about different ______ currently available&hellip;&quot;</em></p>\n\n<p data-end=\"596\" data-start=\"501\">The organization helps people find jobs, so &ldquo;careers&rdquo; is the only choice that fits the meaning.</p>\n"
@@ -2858,19 +2858,19 @@
           "choices": [
             {
               "letter": "A",
-              "text": "deadline notification for a summer assignment",
+              "text": "A deadline notification for a summer assignment",
               "raw": "A deadline notification for a summer assignment",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n apology for a late response",
+              "letter": "B",
+              "text": "An apology for a late response",
               "raw": "An apology for a late response",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "guide for how to use the school website",
+              "letter": "C",
+              "text": "A guide for how to use the school website",
               "raw": "A guide for how to use the school website",
               "isCorrect": false
             },
@@ -2992,7 +2992,7 @@
             },
             {
               "letter": "C",
-              "text": "onstruction of additional classrooms.",
+              "text": "Construction of additional classrooms.",
               "raw": "Construction of additional classrooms.",
               "isCorrect": true
             },
@@ -3028,30 +3028,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "history teacher",
+              "text": "A history teacher",
               "raw": "A history teacher",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "certified guide",
+              "letter": "B",
+              "text": "A certified guide",
               "raw": "A certified guide",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "superintendent of casa Nora",
+              "letter": "C",
+              "text": "A superintendent of casa Nora",
               "raw": "A superintendent of casa Nora",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "student of Casa Nora",
+              "letter": "D",
+              "text": "A student of Casa Nora",
               "raw": "A student of Casa Nora",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p data-pm-slice=\"0 0 []\">The schedule states:</p>\n\n<p>&ldquo;Lindsay Graham, Casa Nora&#39;s head superintendent, provides a detailed presentation&hellip;&rdquo;</p>\n\n<p>So the person giving the speech is:&nbsp;A superintendent of Casa Nora</p>\n",
           "explanationViHtml": "<div><p>Lịch trình ghi rõ:</p><p>&ldquo;Lindsay Graham, giám thị trưởng của Casa Nora, sẽ trình bày một bài thuyết trình chi tiết...&rdquo;</p><p>Vì vậy, người phát biểu là: <strong>Một giám thị của Casa Nora</strong></p></div>",
           "transcriptHtml": "<p data-pm-slice=\"0 0 []\">The schedule states:</p>\n\n<p>&ldquo;Lindsay Graham, Casa Nora&#39;s head superintendent, provides a detailed presentation&hellip;&rdquo;</p>\n\n<p>So the person giving the speech is:&nbsp;A superintendent of Casa Nora</p>\n"
@@ -3125,13 +3125,13 @@
             },
             {
               "letter": "C",
-              "text": "riticizing the unrealistic content of the book",
+              "text": "Criticizing the unrealistic content of the book",
               "raw": "Criticizing the unrealistic content of the book",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "dmiring the content of the book",
+              "letter": "D",
+              "text": "Admiring the content of the book",
               "raw": "Admiring the content of the book",
               "isCorrect": false
             }
@@ -3161,8 +3161,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "series of financial solutions case by case",
+              "letter": "C",
+              "text": "A series of financial solutions case by case",
               "raw": "A series of financial solutions case by case",
               "isCorrect": false
             },
@@ -3186,31 +3186,31 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "ompletely accept the solutions suggested by the author",
+              "letter": "A",
+              "text": "Completely accept the solutions suggested by the author",
               "raw": "Completely accept the solutions suggested by the author",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "dmire the author's financial strategy",
+              "letter": "B",
+              "text": "Admire the author's financial strategy",
               "raw": "Admire the author's financial strategy",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "e skeptical about the author's approach to financial problems",
+              "letter": "C",
+              "text": "Be skeptical about the author's approach to financial problems",
               "raw": "Be skeptical about the author's approach to financial problems",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "pply the authors financial solutions to their own",
+              "letter": "D",
+              "text": "Apply the authors financial solutions to their own",
               "raw": "Apply the authors financial solutions to their own",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "C",
           "explanationHtml": "<p>The reviewer warns readers to recognize that the author&rsquo;s success was based on <strong data-end=\"833\" data-start=\"825\">luck</strong>, not applicable strategies, and that they could be misled if they don&rsquo;t keep this in mind.</p>\n",
           "explanationViHtml": "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #222;\">Người đánh giá cảnh báo độc giả rằng thành công của tác giả dựa vào <strong>may mắn</strong> chứ không phải các chiến lược có thể áp dụng, và họ có thể bị hiểu lầm nếu không lưu ý điều này.</div>",
           "transcriptHtml": "<p>The reviewer warns readers to recognize that the author&rsquo;s success was based on <strong data-end=\"833\" data-start=\"825\">luck</strong>, not applicable strategies, and that they could be misled if they don&rsquo;t keep this in mind.</p>\n"
@@ -3436,25 +3436,25 @@
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "ate of stay",
+              "letter": "B",
+              "text": "Date of stay",
               "raw": "Date of stay ",
               "isCorrect": true
             },
             {
-              "letter": "D",
-              "text": "iscount rate",
+              "letter": "C",
+              "text": "Discount rate",
               "raw": "Discount rate",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ddress of the hotel",
+              "letter": "D",
+              "text": "Address of the hotel",
               "raw": "Address of the hotel",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "D",
+          "correctAnswer": "B",
           "explanationHtml": "<p data-pm-slice=\"1 1 []\">The customer states:</p>\n\n<p>“I told the person in charge that I will postpone my reservation exactly two weeks, but I guess he must have misheard what I said.”</p>\n\n<ul data-spread=\"false\">\n\t<li>\n\t<p>Original date: December 10th.</p>\n\t</li>\n\t<li>\n\t<p>The customer wants to postpone the reservation by exactly two weeks: December 24th.</p>\n\t</li>\n\t<li>\n\t<p>However, the hotel confirms the reservation for December 17th.</p>\n\t</li>\n</ul>\n\n<p>=&gt; This is a mistake caused by the staff member misunderstanding the customer's request. Therefore, <strong>the date of stay was definitely changed incorrectly.</strong></p>\n\n<p>You might think that <strong>“Room type”</strong> could also be a correct answer. However, consider the following statements:</p>\n\n<p>“I wasn't informed of the rate of the suite compared to a room with a queen-sized bed.”</p>\n\n<p>=&gt; This means that the customer was not informed of the price difference between a suite and a room with a queen-sized bed.</p>\n\n<p>“I'm afraid that I will have to switch back to the room with the queen-sized bed.”</p>\n\n<p>=&gt; The customer wants to switch back to his original room type because the suite may exceed his company's accommodation budget.</p>\n\n<p>=&gt; The important point is that the customer does not explicitly state that he never requested an upgrade. He only says that he was not informed of the price before the change was made. Therefore, we cannot definitively conclude that the hotel changed the room type without his request.</p>\n\n<p><strong>=&gt; Correct Answer: B. Date of stay.</strong></p>\n",
           "explanationViHtml": "<div>\n<p>Kh&aacute;ch h&agrave;ng viết:&nbsp;&ldquo;I told the person in charge that I will postpone my reservation exactly two weeks, but I guess he must have misheard what I said.&rdquo;</p>\n\n<ul>\n\t<li>\n\t<p>Ng&agrave;y ban đầu: December 10th.</p>\n\t</li>\n\t<li>\n\t<p>Kh&aacute;ch muốn ho&atilde;n đ&uacute;ng hai tuần: December 24th.</p>\n\t</li>\n\t<li>\n\t<p>Kh&aacute;ch sạn lại x&aacute;c nhận: December 17th.</p>\n\t</li>\n</ul>\n\n<p>=&gt; Đ&acirc;y l&agrave; lỗi do nh&acirc;n vi&ecirc;n nghe nhầm y&ecirc;u cầu của kh&aacute;ch h&agrave;ng. V&igrave; vậy, <strong>ng&agrave;y lưu tr&uacute; chắc chắn đ&atilde; được thay đổi sai.</strong></p>\n\n<p>Bạn c&oacute; thể nhầm lẫn rằng đ&aacute;p &aacute;n &quot;Room type&quot; cũng l&agrave; đ&aacute;p &aacute;n đ&uacute;ng tuy nhi&ecirc;n:&nbsp;</p>\n\n<p>&ldquo;I wasn&#39;t informed of the rate of the suite compared to a room with a queen-sized bed.&rdquo; =&gt;&nbsp;C&acirc;u n&agrave;y c&oacute; nghĩa l&agrave; kh&aacute;ch h&agrave;ng chưa được th&ocirc;ng b&aacute;o về sự ch&ecirc;nh lệch gi&aacute; giữa ph&ograve;ng Suite v&agrave; ph&ograve;ng c&oacute; giường cỡ Queen.</p>\n\n<p>&ldquo;I&#39;m afraid that I will have to switch back to the room with the queen-sized bed.&rdquo; =&gt;&nbsp;Kh&aacute;ch muốn quay lại loại ph&ograve;ng ban đầu v&igrave; ph&ograve;ng Suite c&oacute; thể vượt qu&aacute; ng&acirc;n s&aacute;ch c&ocirc;ng ty.</p>\n\n<p data-pm-slice=\"0 0 []\">=&gt; Điểm quan trọng l&agrave;: kh&aacute;ch h&agrave;ng kh&ocirc;ng n&oacute;i r&otilde; rằng m&igrave;nh chưa từng y&ecirc;u cầu n&acirc;ng cấp ph&ograve;ng. Kh&aacute;ch h&agrave;ng chỉ n&oacute;i chưa được th&ocirc;ng b&aacute;o về mức gi&aacute; trước khi thay đổi. Do đ&oacute;, kh&ocirc;ng thể khẳng định chắc chắn rằng kh&aacute;ch sạn tự &yacute; thay đổi loại ph&ograve;ng tr&aacute;i với y&ecirc;u cầu ban đầu.</p>\n\n<p data-pm-slice=\"0 0 []\"><strong>=&gt; Đ&aacute;p &aacute;n đ&uacute;ng: B. Date of stay&nbsp;</strong></p>\n</div>\n",
           "transcriptHtml": "<p data-pm-slice=\"1 1 []\">The customer states:</p>\n\n<p>“I told the person in charge that I will postpone my reservation exactly two weeks, but I guess he must have misheard what I said.”</p>\n\n<ul data-spread=\"false\">\n\t<li>\n\t<p>Original date: December 10th.</p>\n\t</li>\n\t<li>\n\t<p>The customer wants to postpone the reservation by exactly two weeks: December 24th.</p>\n\t</li>\n\t<li>\n\t<p>However, the hotel confirms the reservation for December 17th.</p>\n\t</li>\n</ul>\n\n<p>=&gt; This is a mistake caused by the staff member misunderstanding the customer's request. Therefore, <strong>the date of stay was definitely changed incorrectly.</strong></p>\n\n<p>You might think that <strong>“Room type”</strong> could also be a correct answer. However, consider the following statements:</p>\n\n<p>“I wasn't informed of the rate of the suite compared to a room with a queen-sized bed.”</p>\n\n<p>=&gt; This means that the customer was not informed of the price difference between a suite and a room with a queen-sized bed.</p>\n\n<p>“I'm afraid that I will have to switch back to the room with the queen-sized bed.”</p>\n\n<p>=&gt; The customer wants to switch back to his original room type because the suite may exceed his company's accommodation budget.</p>\n\n<p>=&gt; The important point is that the customer does not explicitly state that he never requested an upgrade. He only says that he was not informed of the price before the change was made. Therefore, we cannot definitively conclude that the hotel changed the room type without his request.</p>\n\n<p><strong>=&gt; Correct Answer: B. Date of stay.</strong></p>\n"
@@ -3504,26 +3504,26 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "D",
-              "text": "ecember 11th.",
+              "letter": "A",
+              "text": "December 11th.",
               "raw": "December 11th.",
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "ecember 14th",
+              "letter": "B",
+              "text": "December 14th",
               "raw": "December 14th",
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "ecember 20th",
+              "letter": "C",
+              "text": "December 20th",
               "raw": "December 20th",
               "isCorrect": false
             },
             {
               "letter": "D",
-              "text": "ecember 24th",
+              "text": "December 24th",
               "raw": "December 24th",
               "isCorrect": true
             }
@@ -3542,7 +3542,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "discount",
+              "text": "A discount",
               "raw": "A discount",
               "isCorrect": false
             },
@@ -3553,14 +3553,14 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "refund",
+              "letter": "C",
+              "text": "A refund",
               "raw": "A refund",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "list of restaurants around the hotel",
+              "letter": "D",
+              "text": "A list of restaurants around the hotel",
               "raw": "A list of restaurants around the hotel",
               "isCorrect": false
             }
@@ -3737,8 +3737,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "harge",
+              "letter": "A",
+              "text": "charge",
               "raw": "charge",
               "isCorrect": false
             },
@@ -3840,8 +3840,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "ccommodates",
+              "letter": "D",
+              "text": "accommodates",
               "raw": "accommodates ",
               "isCorrect": false
             }

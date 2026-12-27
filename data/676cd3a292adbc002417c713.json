@@ -1149,7 +1149,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "recession",
+              "text": "A recession",
               "raw": "A recession",
               "isCorrect": false
             },
@@ -1160,8 +1160,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "tight budget",
+              "letter": "C",
+              "text": "A tight budget",
               "raw": "A tight budget",
               "isCorrect": false
             },
@@ -1191,8 +1191,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "repairperson will visit the site.",
+              "letter": "B",
+              "text": "A repairperson will visit the site.",
               "raw": "A repairperson will visit the site.",
               "isCorrect": true
             },
@@ -1209,7 +1209,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\"> <b>M:</b> Xin chào, tôi là John Stevenson từ hiệu sách Super Reading. Tôi gọi để hỏi liệu bạn có thể cử ai đó đến xem trần nhà của chúng tôi không. Trần nhà đã bị dột kể từ trận mưa tối qua.<br><br> <b>W:</b> Chào ông Stevenson. Tôi e rằng tuần này chúng tôi đã kín lịch rồi. Ông có thể chờ đến tuần sau để chúng tôi ghé qua cửa hàng được không?<br><br> <b>M:</b> Tôi muốn sửa càng sớm càng tốt. Nếu không sửa, chúng tôi không thể mở lại một phần cửa hàng. Vậy thứ Hai các bạn có thể đến được không?<br><br> <b>W:</b> Tôi nghĩ chúng tôi có thể sắp xếp được. Thợ sửa chữa của chúng tôi sẽ gọi cho ông trước khi đến. </div>",
           "transcriptHtml": ""
@@ -1234,30 +1234,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "theater",
+              "text": "A theater",
               "raw": "A theater",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "new play",
+              "letter": "B",
+              "text": "A new play",
               "raw": "A new play",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "restaurant",
+              "letter": "C",
+              "text": "A restaurant",
               "raw": "A restaurant",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "movie",
+              "letter": "D",
+              "text": "A movie",
               "raw": "A movie",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; font-size: 15px;\"><b>Nam:</b> Sally, bạn c&oacute; muốn đi xem bộ phim mới do Peter Loyd đạo diễn với m&igrave;nh v&agrave;o thứ Bảy n&agrave;y kh&ocirc;ng?<br />\n<br />\n<b>Nữ:</b> &Yacute; bạn l&agrave; phim <i>The Adventure of Little Ralph</i> phải kh&ocirc;ng? Tại sao kh&ocirc;ng chứ! M&igrave;nh đ&atilde; đọc một b&agrave;i đ&aacute;nh gi&aacute; tr&ecirc;n một tờ b&aacute;o địa phương v&agrave; c&aacute;c nh&agrave; ph&ecirc; b&igrave;nh n&oacute;i rằng phim rất tuyệt vời. Hơn nữa, m&igrave;nh l&agrave; một fan lớn của Jerry Peterson, người đ&oacute;ng vai ch&iacute;nh trong phim.<br />\n<br />\n<b>Nam:</b> Ừ, m&igrave;nh cũng th&iacute;ch diễn xuất của anh ấy. Để m&igrave;nh đặt v&eacute; suất 7 giờ tối nh&eacute;. Bạn thấy sao?<br />\n<br />\n<b>Nữ:</b> Tuyệt vời. Sao ch&uacute;ng ta kh&ocirc;ng gặp nhau l&uacute;c 5 giờ để đi ăn g&igrave; đ&oacute; trước? M&igrave;nh biết một nh&agrave; h&agrave;ng Ph&aacute;p ngon gần rạp Hollywood Cinema.</div>\n",
           "transcriptHtml": ""
@@ -1271,30 +1271,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "director",
+              "text": "A director",
               "raw": "A director",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n actor",
+              "letter": "B",
+              "text": "An actor",
               "raw": "An actor",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "critic",
+              "letter": "C",
+              "text": "A critic",
               "raw": "A critic",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "local newspaper reporter",
+              "letter": "D",
+              "text": "A local newspaper reporter",
               "raw": "A local newspaper reporter",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; font-size: 15px;\"><b>Nam:</b> Sally, bạn c&oacute; muốn đi xem bộ phim mới do Peter Loyd đạo diễn với m&igrave;nh v&agrave;o thứ Bảy n&agrave;y kh&ocirc;ng?<br />\n<br />\n<b>Nữ:</b> &Yacute; bạn l&agrave; phim <i>The Adventure of Little Ralph</i> phải kh&ocirc;ng? Tại sao kh&ocirc;ng chứ! M&igrave;nh đ&atilde; đọc một b&agrave;i đ&aacute;nh gi&aacute; tr&ecirc;n một tờ b&aacute;o địa phương v&agrave; c&aacute;c nh&agrave; ph&ecirc; b&igrave;nh n&oacute;i rằng phim rất tuyệt vời. Hơn nữa, m&igrave;nh l&agrave; một fan lớn của Jerry Peterson, người đ&oacute;ng vai ch&iacute;nh trong phim.<br />\n<br />\n<b>Nam:</b> Ừ, m&igrave;nh cũng th&iacute;ch diễn xuất của anh ấy. Để m&igrave;nh đặt v&eacute; suất 7 giờ tối nh&eacute;. Bạn thấy sao?<br />\n<br />\n<b>Nữ:</b> Tuyệt vời. Sao ch&uacute;ng ta kh&ocirc;ng gặp nhau l&uacute;c 5 giờ để đi ăn g&igrave; đ&oacute; trước? M&igrave;nh biết một nh&agrave; h&agrave;ng Ph&aacute;p ngon gần rạp Hollywood Cinema.</div>\n",
           "transcriptHtml": ""
@@ -1356,25 +1356,25 @@
           "choices": [
             {
               "letter": "A",
-              "text": "construction project",
+              "text": "A construction project",
               "raw": "A construction project",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "newly elected mayor",
+              "letter": "B",
+              "text": "A newly elected mayor",
               "raw": "A newly elected mayor",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "long-term contract",
+              "letter": "C",
+              "text": "A long-term contract",
               "raw": "A long-term contract",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "city landmark",
+              "letter": "D",
+              "text": "A city landmark",
               "raw": "A city landmark",
               "isCorrect": false
             }
@@ -1532,13 +1532,13 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ssist her with buying some furniture",
+              "letter": "D",
+              "text": "Assist her with buying some furniture",
               "raw": "Assist her with buying some furniture",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\"> <b>Nam:</b> Tôi nghe nói văn phòng của bạn sắp chuyển đến một tòa nhà mới trên đường Robson. Có đúng không?<br><br> <b>Nữ:</b> Đúng vậy. Chúng tôi đã đóng gói mọi thứ xong rồi và ngày mai các nhân viên chuyển nhà sẽ mang toàn bộ vật dụng và thiết bị văn phòng đến tòa nhà mới.<br><br> <b>Nam:</b> Thật ra, một đồng nghiệp cũ của tôi đã kể cho tôi nghe về việc này khi chúng tôi đi ăn trưa cùng nhau hôm qua. Tôi nghĩ điều này rất tốt cho bạn. Bạn luôn muốn chuyển đến một tòa nhà văn phòng lớn hơn mà. Có điều gì tôi có thể giúp bạn không?<br><br> <b>Nữ:</b> Thật ra, chúng tôi đang tính mua ghế văn phòng mới và tôi nghĩ bạn có thể giúp chúng tôi tìm được một mức giá tốt. Bạn từng làm nhân viên bán hàng ở một cửa hàng nội thất lớn, đúng không?</div>",
           "transcriptHtml": ""
@@ -1642,8 +1642,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "onsult with an accountant",
+              "letter": "B",
+              "text": "Consult with an accountant",
               "raw": "Consult with an accountant",
               "isCorrect": false
             },
@@ -1679,8 +1679,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "heck the manual",
+              "letter": "B",
+              "text": "Check the manual",
               "raw": "Check the manual",
               "isCorrect": false
             },
@@ -1771,13 +1771,13 @@
             },
             {
               "letter": "C",
-              "text": "onstruction worker",
+              "text": "Construction worker",
               "raw": "Construction worker",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "usiness owner",
+              "letter": "D",
+              "text": "Business owner",
               "raw": "Business owner",
               "isCorrect": false
             }
@@ -1801,8 +1801,8 @@
               "isCorrect": true
             },
             {
-              "letter": "C",
-              "text": "heck the website",
+              "letter": "B",
+              "text": "Check the website",
               "raw": "Check the website",
               "isCorrect": false
             },
@@ -1966,30 +1966,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "car salesperson",
+              "text": "A car salesperson",
               "raw": "A car salesperson",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n interviewee",
+              "letter": "B",
+              "text": "An interviewee",
               "raw": "An interviewee",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "committee member",
+              "letter": "C",
+              "text": "A committee member",
               "raw": "A committee member",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "sales manager",
+              "letter": "D",
+              "text": "A sales manager",
               "raw": "A sales manager",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; font-size: 16px;\"><span style=\"font-size:14px;\"><b>W:</b> Ch&uacute;c mừng &ocirc;ng Baker đ&atilde; c&oacute; mặt tại đ&acirc;y h&ocirc;m nay. Ch&uacute;ng t&ocirc;i đ&atilde; r&uacute;t gọn danh s&aacute;ch ứng vi&ecirc;n cho vị tr&iacute; quản l&yacute; marketing từ 15 xuống c&ograve;n 3 người. Ủy ban tuyển dụng đ&atilde; xem x&eacute;t hồ sơ của &ocirc;ng v&agrave; rất ấn tượng với kinh nghiệm l&agrave;m việc li&ecirc;n quan của &ocirc;ng. &Ocirc;ng c&oacute; thể chia sẻ th&ecirc;m về kinh nghiệm trước đ&acirc;y của m&igrave;nh kh&ocirc;ng?<br />\n<b>M:</b> Như b&agrave; đ&atilde; biết, t&ocirc;i đ&atilde; l&agrave;m nh&acirc;n vi&ecirc;n b&aacute;n &ocirc; t&ocirc; được mười năm. T&ocirc;i cũng đ&atilde; được vinh danh l&agrave; Nh&acirc;n vi&ecirc;n xuất sắc của năm năm lần li&ecirc;n tiếp.<br />\n<b>W:</b> Nếu được nhận v&agrave;o l&agrave;m tại TM Motors, điều đầu ti&ecirc;n &ocirc;ng muốn l&agrave;m l&agrave; g&igrave;?<br />\n<b>M:</b> T&ocirc;i muốn đưa ra nhiều chiến lược v&agrave; &yacute; tưởng marketing kh&aacute;c nhau để thu h&uacute;t th&ecirc;m nhiều kh&aacute;ch h&agrave;ng trẻ tuổi, v&igrave; họ hiện l&agrave; nh&oacute;m kh&aacute;ch h&agrave;ng lớn nhất trong ng&agrave;nh n&agrave;y.</span></div>\n",
           "transcriptHtml": ""
@@ -2125,30 +2125,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "shipping company.",
+              "text": "A shipping company.",
               "raw": "A shipping company.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "print shop",
+              "letter": "B",
+              "text": "A print shop",
               "raw": "A print shop",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "design firm",
+              "letter": "C",
+              "text": "A design firm",
               "raw": "A design firm",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "real estate agency",
+              "letter": "D",
+              "text": "A real estate agency",
               "raw": "A real estate agency",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #222;\">\n<p data-end=\"189\" data-start=\"17\"><span style=\"font-size:14px;\">W: Xin ch&agrave;o. T&ocirc;i l&agrave; Jane McDonald từ JT Media. T&ocirc;i muốn đặt l&agrave;m danh thiếp mới cho c&aacute;c th&agrave;nh vi&ecirc;n trong bộ phận của m&igrave;nh v&igrave; gần đ&acirc;y ch&uacute;ng t&ocirc;i đ&atilde; tạo một logo c&ocirc;ng ty mới.</span></p>\n\n<p data-end=\"391\" data-start=\"191\"><span style=\"font-size:14px;\">M: Được rồi. Nếu c&ocirc; gửi cho t&ocirc;i qua email th&ocirc;ng tin m&agrave; c&ocirc; muốn in tr&ecirc;n danh thiếp, ch&uacute;ng t&ocirc;i c&oacute; thể bắt đầu đơn h&agrave;ng ngay lập tức. Ngo&agrave;i ra, ch&uacute;ng t&ocirc;i cũng cần biết c&ocirc; muốn đặt bao nhi&ecirc;u danh thiếp.</span></p>\n\n<p data-end=\"600\" data-start=\"393\"><span style=\"font-size:14px;\">W: T&ocirc;i sẽ nhờ trợ l&yacute; của m&igrave;nh li&ecirc;n hệ với anh v&agrave; cung cấp th&ecirc;m chi tiết trước cuối ng&agrave;y h&ocirc;m nay. Nh&acirc;n tiện, khi n&agrave;o th&igrave; ch&uacute;ng sẽ ho&agrave;n th&agrave;nh? Gi&aacute;m đốc của t&ocirc;i muốn việc n&agrave;y được thực hiện c&agrave;ng sớm c&agrave;ng tốt.</span></p>\n\n<p data-end=\"749\" data-start=\"602\"><span style=\"font-size:14px;\">M: Khi ch&uacute;ng t&ocirc;i nhận được th&ocirc;ng tin cần thiết từ c&ocirc;, sẽ kh&ocirc;ng mất nhiều thời gian đ&acirc;u. Ch&uacute;ng sẽ sẵn s&agrave;ng để giao chậm nhất l&agrave; v&agrave;o cuối tuần n&agrave;y.</span></p>\n</div>\n",
           "transcriptHtml": ""
@@ -2173,8 +2173,8 @@
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "eliver the cards",
+              "letter": "C",
+              "text": "Deliver the cards",
               "raw": "Deliver the cards",
               "isCorrect": false
             },
@@ -2215,14 +2215,14 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "lose a deal",
+              "letter": "B",
+              "text": "Close a deal",
               "raw": "Close a deal",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ttend an event",
+              "letter": "C",
+              "text": "Attend an event",
               "raw": "Attend an event",
               "isCorrect": true
             },
@@ -2233,7 +2233,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<p data-end=\"231\" data-start=\"17\">W: Xin ch&agrave;o, Tom. T&ocirc;i l&agrave; Jessica từ bộ phận an ninh. T&ocirc;i gọi để nhắc bạn về buổi đ&agrave;o tạo về c&aacute;c quy tr&igrave;nh an ninh mới của ch&uacute;ng ta. Buổi n&agrave;y được l&ecirc;n lịch v&agrave;o l&uacute;c 2 giờ chiều ng&agrave;y 15 th&aacute;ng 4. T&ocirc;i mong bạn c&oacute; mặt.</p>\n\n<p data-end=\"480\" data-start=\"233\">M: T&ocirc;i đ&atilde; nhận được email về việc đ&oacute; v&agrave;o tuần trước. Thực ra, t&ocirc;i định n&oacute;i với bạn rằng t&ocirc;i sẽ kh&ocirc;ng thể tham dự. T&ocirc;i cần bay đến London để chốt một thỏa thuận với đối t&aacute;c v&agrave;o ng&agrave;y 14 th&aacute;ng 4 v&agrave; t&ocirc;i sẽ kh&ocirc;ng quay lại đ&acirc;y cho đến ng&agrave;y 20 th&aacute;ng 4.</p>\n\n<p data-end=\"652\" data-start=\"482\">W: Kh&ocirc;ng sao. Ch&uacute;ng t&ocirc;i dự định sẽ tổ chức một buổi kh&aacute;c cho những ai kh&ocirc;ng thể tham dự buổi đầu ti&ecirc;n n&agrave;y. T&ocirc;i sẽ gửi email cho bạn ngay khi c&aacute;c chi tiết được x&aacute;c nhận.</p>\n",
           "transcriptHtml": ""
@@ -2332,30 +2332,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t a concert hall",
+              "text": "At a concert hall",
               "raw": "At a concert hall",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a box office",
+              "letter": "B",
+              "text": "At a box office",
               "raw": "At a box office",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "t a food court",
+              "letter": "C",
+              "text": "At a food court",
               "raw": "At a food court",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a snack bar",
+              "letter": "D",
+              "text": "At a snack bar",
               "raw": "At a snack bar",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<p data-end=\"108\" data-start=\"17\">W: Xin lỗi. T&ocirc;i muốn mua hai v&eacute; cho buổi biểu diễn ảo thuật l&uacute;c 6 giờ với Harry Peterson.</p>\n\n<p data-end=\"221\" data-start=\"110\">M: T&ocirc;i e rằng ch&uacute;ng t&ocirc;i đ&atilde; b&aacute;n hết v&eacute; rồi, nhưng nếu bạn muốn, bạn vẫn c&oacute; thể mua v&eacute; cho suất diễn l&uacute;c 8 giờ.</p>\n\n<p data-end=\"319\" data-start=\"223\">W: Chỉ khi đ&oacute; l&agrave; c&ugrave;ng một ảo thuật gia. Nh&acirc;n tiện, gần đ&acirc;y c&oacute; chỗ n&agrave;o t&ocirc;i c&oacute; thể ăn nhẹ kh&ocirc;ng?</p>\n\n<p data-end=\"445\" data-start=\"321\">M: C&oacute;. C&oacute; một khu ẩm thực ở tầng dưới v&agrave; họ phục vụ nhiều m&oacute;n ăn đa dạng, bao gồm m&oacute;n Trung Quốc v&agrave; Mexico. Ở đ&oacute; kh&aacute; ngon.</p>\n",
           "transcriptHtml": ""
@@ -2369,30 +2369,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t 2 pm",
+              "text": "At 2 pm",
               "raw": "At 2 pm",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t 4 pm",
+              "letter": "B",
+              "text": "At 4 pm",
               "raw": "At 4 pm",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t 6 pm",
+              "letter": "C",
+              "text": "At 6 pm",
               "raw": "At 6 pm",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t 8 pm",
+              "letter": "D",
+              "text": "At 8 pm",
               "raw": "At 8 pm",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "",
           "explanationViHtml": "<p data-end=\"108\" data-start=\"17\">W: Xin lỗi. T&ocirc;i muốn mua hai v&eacute; cho buổi biểu diễn ảo thuật l&uacute;c 6 giờ với Harry Peterson.</p>\n\n<p data-end=\"221\" data-start=\"110\">M: T&ocirc;i e rằng ch&uacute;ng t&ocirc;i đ&atilde; b&aacute;n hết v&eacute; rồi, nhưng nếu bạn muốn, bạn vẫn c&oacute; thể mua v&eacute; cho suất diễn l&uacute;c 8 giờ.</p>\n\n<p data-end=\"319\" data-start=\"223\">W: Chỉ khi đ&oacute; l&agrave; c&ugrave;ng một ảo thuật gia. Nh&acirc;n tiện, gần đ&acirc;y c&oacute; chỗ n&agrave;o t&ocirc;i c&oacute; thể ăn nhẹ kh&ocirc;ng?</p>\n\n<p data-end=\"445\" data-start=\"321\">M: C&oacute;. C&oacute; một khu ẩm thực ở tầng dưới v&agrave; họ phục vụ nhiều m&oacute;n ăn đa dạng, bao gồm m&oacute;n Trung Quốc v&agrave; Mexico. Ở đ&oacute; kh&aacute; ngon.</p>\n",
           "transcriptHtml": ""
@@ -2418,7 +2418,7 @@
             },
             {
               "letter": "C",
-              "text": "all Harry Peterson",
+              "text": "Call Harry Peterson",
               "raw": "Call Harry Peterson",
               "isCorrect": false
             },
@@ -2613,30 +2613,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t a college",
+              "text": "At a college",
               "raw": "At a college",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a high school",
+              "letter": "B",
+              "text": "At a high school",
               "raw": "At a high school",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "t a middle school",
+              "letter": "C",
+              "text": "At a middle school",
               "raw": "At a middle school",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t an elementary school",
+              "letter": "D",
+              "text": "At an elementary school",
               "raw": "At an elementary school",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\"> <b>M:</b> Jane, bạn đã nghe tin chưa? Phó hiệu trưởng nói với tôi rằng Mike đã quyết định không gia hạn hợp đồng.<br /> <b>W:</b> Thật sao? Có chuyện gì vậy? Tôi tưởng anh ấy rất thích dạy toán cho học sinh của chúng ta.<br /> <b>M:</b> Đúng vậy. Anh ấy nói với tôi rằng anh ấy thực sự thích làm việc ở đây. Như bạn biết, đây là một trường tư thục danh tiếng và ai cũng muốn được làm việc ở đây. Thêm vào đó, tỷ lệ học sinh đỗ đại học của trường rất cao. Nhưng anh ấy nói rằng anh ấy muốn dạy cho học sinh nhỏ tuổi hơn ở trường trung học cơ sở.<br /> <b>W:</b> Bây giờ tôi có thể hiểu tại sao anh ấy lại đưa ra quyết định đó. Nhưng tôi hy vọng anh ấy sẽ tiếp tục làm việc với chúng ta. Anh ấy là một người hướng dẫn tuyệt vời và đã giúp tôi hòa nhập khi tôi mới bắt đầu làm việc ở đây. </div>",
           "transcriptHtml": ""
@@ -2655,8 +2655,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ngry",
+              "letter": "B",
+              "text": "Angry",
               "raw": "Angry",
               "isCorrect": false
             },
@@ -2783,19 +2783,19 @@
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "ial another number",
+              "letter": "C",
+              "text": "Dial another number",
               "raw": "Dial another number",
               "isCorrect": true
             },
             {
-              "letter": "C",
-              "text": "ontact another clinic",
+              "letter": "D",
+              "text": "Contact another clinic",
               "raw": "Contact another clinic",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "D",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; font-size: 16px;\"><span style=\"font-size:14px;\">Xin ch&agrave;o, bạn đ&atilde; li&ecirc;n hệ với ph&ograve;ng kh&aacute;m nha khoa của b&aacute;c sĩ Samson. Hiện tại, ph&ograve;ng kh&aacute;m đang tạm thời đ&oacute;ng cửa để sửa chữa v&agrave; sẽ chỉ mở cửa trở lại v&agrave;o thứ Hai tuần tới. Nếu bạn muốn đặt lịch hẹn, vui l&ograve;ng để lại t&ecirc;n v&agrave; số điện thoại sau tiếng b&iacute;p. Ngo&agrave;i ra, ch&uacute;ng t&ocirc;i xin th&ocirc;ng b&aacute;o rằng giờ l&agrave;m việc của ph&ograve;ng kh&aacute;m sẽ thay đổi kể từ tuần sau. Khi mở cửa trở lại, ph&ograve;ng kh&aacute;m sẽ hoạt động từ 9 giờ s&aacute;ng đến 7 giờ tối mỗi ng&agrave;y, trừ Chủ nhật. Nếu bạn cần hỗ trợ khẩn cấp, vui l&ograve;ng gọi số 445-1100. Xin cảm ơn.</span></div>\n",
           "transcriptHtml": ""
@@ -2820,30 +2820,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t a stationery store",
+              "text": "At a stationery store",
               "raw": "At a stationery store",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a grocery store",
+              "letter": "B",
+              "text": "At a grocery store",
               "raw": "At a grocery store",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t an electronics shop.",
+              "letter": "C",
+              "text": "At an electronics shop.",
               "raw": "At an electronics shop.",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "t a hardware store",
+              "letter": "D",
+              "text": "At a hardware store",
               "raw": "At a hardware store",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\">Xin chào mọi người. Tôi là Jane Brown, quản lý cửa hàng Super Shop. Tôi rất vui được thông báo rằng kể từ hôm nay, cửa hàng của chúng tôi bắt đầu chương trình giảm giá lớn nhân dịp kỷ niệm 30 năm thành lập, kéo dài trong 7 ngày tới. Tất cả các máy ảnh kỹ thuật số của các thương hiệu lớn sẽ được giảm giá lên đến 40%. Ngoài ra, mỗi máy tính xách tay sẽ được tặng kèm một túi đựng miễn phí, nhưng chỉ áp dụng trong ngày hôm nay. Hãy đến và tận dụng cơ hội tuyệt vời này. Chúng tôi nằm ngay cạnh tòa thị chính. Nếu bạn chưa biết đường đến, vui lòng tham khảo hướng dẫn trên trang web của chúng tôi tại www.supershop.com. Cảm ơn sự ủng hộ của quý khách trong suốt 3 thập kỷ qua. Chúng tôi sẽ tiếp tục nỗ lực để đáp ứng nhu cầu của bạn như mọi khi.</div>",
           "transcriptHtml": ""
@@ -2862,14 +2862,14 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "week",
+              "letter": "B",
+              "text": "A week",
               "raw": "A week",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "month",
+              "letter": "C",
+              "text": "A month",
               "raw": "A month",
               "isCorrect": false
             },
@@ -2880,7 +2880,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\">Xin chào mọi người. Tôi là Jane Brown, quản lý cửa hàng Super Shop. Tôi rất vui được thông báo rằng kể từ hôm nay, cửa hàng của chúng tôi bắt đầu chương trình giảm giá lớn nhân dịp kỷ niệm 30 năm thành lập, kéo dài trong 7 ngày tới. Tất cả các máy ảnh kỹ thuật số của các thương hiệu lớn sẽ được giảm giá lên đến 40%. Ngoài ra, mỗi máy tính xách tay sẽ được tặng kèm một túi đựng miễn phí, nhưng chỉ áp dụng trong ngày hôm nay. Hãy đến và tận dụng cơ hội tuyệt vời này. Chúng tôi nằm ngay cạnh tòa thị chính. Nếu bạn chưa biết đường đến, vui lòng tham khảo hướng dẫn trên trang web của chúng tôi tại www.supershop.com. Cảm ơn sự ủng hộ của quý khách trong suốt 3 thập kỷ qua. Chúng tôi sẽ tiếp tục nỗ lực để đáp ứng nhu cầu của bạn như mọi khi.</div>",
           "transcriptHtml": ""
@@ -3015,20 +3015,20 @@
           "audioUrl": "https://storage.googleapis.com/estudyme/toeic/2025/02/14/27254269.mp3",
           "choices": [
             {
-              "letter": "C",
-              "text": "opy the receipts",
+              "letter": "A",
+              "text": "Copy the receipts",
               "raw": "Copy the receipts",
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "all the hotel",
+              "letter": "B",
+              "text": "Call the hotel",
               "raw": "Call the hotel",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "ontact Jim Taylor",
+              "text": "Contact Jim Taylor",
               "raw": "Contact Jim Taylor",
               "isCorrect": true
             },
@@ -3064,30 +3064,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "national park",
+              "text": "A national park",
               "raw": "A national park",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "shopping mall",
+              "letter": "B",
+              "text": "A shopping mall",
               "raw": "A shopping mall",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "residence",
+              "letter": "C",
+              "text": "A residence",
               "raw": "A residence",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "n Internet provider",
+              "letter": "D",
+              "text": "An Internet provider",
               "raw": "An Internet provider",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-size: 16px; line-height: 1.6;\"><span style=\"font-size:14px;\">Bạn đang t&igrave;m kiếm một nơi ở tiện nghi v&agrave; ấm c&uacute;ng ngay trung t&acirc;m th&agrave;nh phố? Nếu bạn muốn một căn hộ ho&agrave;n hảo cho gia đ&igrave;nh m&igrave;nh, h&atilde;y c&acirc;n nhắc Pacific Hill &ndash; nơi c&oacute; tầm nh&igrave;n hướng ra bến cảng tuyệt đẹp. C&aacute;c căn hộ n&agrave;y chỉ c&aacute;ch khu mua sắm Queen Street v&agrave; c&ocirc;ng vi&ecirc;n Robinson &ndash; nơi thu h&uacute;t khoảng hai triệu lượt kh&aacute;ch mỗi năm &ndash; một qu&atilde;ng đi bộ ngắn. Gần đ&acirc;y, ch&uacute;ng t&ocirc;i đ&atilde; sơn lại tường v&agrave; n&acirc;ng cấp nh&agrave; bếp với c&aacute;c thiết bị cao cấp mới. Đặc biệt, tất cả cư d&acirc;n đều được sử dụng miễn ph&iacute; dịch vụ Internet kh&ocirc;ng d&acirc;y trong t&ograve;a nh&agrave;. Nếu bạn muốn tham quan, đừng ngần ngại gọi cho James Decker theo số 600-1200. Xin cảm ơn.</span></div>\n",
           "transcriptHtml": ""
@@ -3138,30 +3138,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "tour guide",
+              "text": "A tour guide",
               "raw": "A tour guide",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n attorney",
+              "letter": "B",
+              "text": "An attorney",
               "raw": "An attorney",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "realtor",
+              "letter": "C",
+              "text": "A realtor",
               "raw": "A realtor",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "security guard",
+              "letter": "D",
+              "text": "A security guard",
               "raw": "A security guard",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-size: 16px; line-height: 1.6;\"><span style=\"font-size:14px;\">Bạn đang t&igrave;m kiếm một nơi ở tiện nghi v&agrave; ấm c&uacute;ng ngay trung t&acirc;m th&agrave;nh phố? Nếu bạn muốn một căn hộ ho&agrave;n hảo cho gia đ&igrave;nh m&igrave;nh, h&atilde;y c&acirc;n nhắc Pacific Hill &ndash; nơi c&oacute; tầm nh&igrave;n hướng ra bến cảng tuyệt đẹp. C&aacute;c căn hộ n&agrave;y chỉ c&aacute;ch khu mua sắm Queen Street v&agrave; c&ocirc;ng vi&ecirc;n Robinson &ndash; nơi thu h&uacute;t khoảng hai triệu lượt kh&aacute;ch mỗi năm &ndash; một qu&atilde;ng đi bộ ngắn. Gần đ&acirc;y, ch&uacute;ng t&ocirc;i đ&atilde; sơn lại tường v&agrave; n&acirc;ng cấp nh&agrave; bếp với c&aacute;c thiết bị cao cấp mới. Đặc biệt, tất cả cư d&acirc;n đều được sử dụng miễn ph&iacute; dịch vụ Internet kh&ocirc;ng d&acirc;y trong t&ograve;a nh&agrave;. Nếu bạn muốn tham quan, đừng ngần ngại gọi cho James Decker theo số 600-1200. Xin cảm ơn.</span></div>\n",
           "transcriptHtml": ""
@@ -3186,30 +3186,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "t a conference center",
+              "text": "At a conference center",
               "raw": "At a conference center",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t an auditorium",
+              "letter": "B",
+              "text": "At an auditorium",
               "raw": "At an auditorium",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t an information desk",
+              "letter": "C",
+              "text": "At an information desk",
               "raw": "At an information desk",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "t a hotel",
+              "letter": "D",
+              "text": "At a hotel",
               "raw": "At a hotel",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify;\">Chào mừng quý vị đến với Diễn đàn Bảo tồn Môi trường lần thứ 10 được tổ chức tại khách sạn Mega Dream. Tôi rất vui mừng khi năm nay có sự tham gia của các đại biểu đến từ hơn 20 quốc gia. Trước tiên, chúng tôi đã mời Tiến sĩ James Donald làm diễn giả chính của sự kiện. Ông là người nổi tiếng trong lĩnh vực kỹ thuật môi trường và thậm chí đã giành được giải thưởng Hành Tinh Xanh vào năm ngoái. Sau đây, ông sẽ chia sẻ với chúng ta những kiến thức về các mối nguy hại của khí carbon dioxide. Trong suốt tuần lễ diễn ra sự kiện, sẽ có nhiều bài giảng và thảo luận bổ ích mà quý vị có thể quan tâm. Xin vui lòng tham khảo lịch trình chi tiết trong bộ tài liệu hội nghị mà quý vị đã nhận được khi làm thủ tục tại quầy lễ tân.</div>",
           "transcriptHtml": ""
@@ -3260,30 +3260,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n ID badge",
+              "text": "An ID badge",
               "raw": "An ID badge",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "conference",
+              "letter": "B",
+              "text": "A conference",
               "raw": "A conference",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "handbook",
+              "letter": "C",
+              "text": "A handbook",
               "raw": "A handbook",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "present",
+              "letter": "D",
+              "text": "A present",
               "raw": "A present",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify;\">Chào mừng quý vị đến với Diễn đàn Bảo tồn Môi trường lần thứ 10 được tổ chức tại khách sạn Mega Dream. Tôi rất vui mừng khi năm nay có sự tham gia của các đại biểu đến từ hơn 20 quốc gia. Trước tiên, chúng tôi đã mời Tiến sĩ James Donald làm diễn giả chính của sự kiện. Ông là người nổi tiếng trong lĩnh vực kỹ thuật môi trường và thậm chí đã giành được giải thưởng Hành Tinh Xanh vào năm ngoái. Sau đây, ông sẽ chia sẻ với chúng ta những kiến thức về các mối nguy hại của khí carbon dioxide. Trong suốt tuần lễ diễn ra sự kiện, sẽ có nhiều bài giảng và thảo luận bổ ích mà quý vị có thể quan tâm. Xin vui lòng tham khảo lịch trình chi tiết trong bộ tài liệu hội nghị mà quý vị đã nhận được khi làm thủ tục tại quầy lễ tân.</div>",
           "transcriptHtml": ""
@@ -3344,14 +3344,14 @@
           "audioUrl": "https://storage.googleapis.com/estudyme/toeic/2025/02/18/22566207.mp3",
           "choices": [
             {
-              "letter": "C",
-              "text": "alculate some data",
+              "letter": "A",
+              "text": "Calculate some data",
               "raw": "Calculate some data",
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "omplete a sales report",
+              "letter": "B",
+              "text": "Complete a sales report",
               "raw": "Complete a sales report",
               "isCorrect": false
             },
@@ -3387,8 +3387,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "ttend a reception",
+              "letter": "B",
+              "text": "Attend a reception",
               "raw": "Attend a reception",
               "isCorrect": false
             },
@@ -3430,30 +3430,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "chef",
+              "text": "A chef",
               "raw": "A chef",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "founder",
+              "letter": "B",
+              "text": "A founder",
               "raw": "A founder",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "waiter",
+              "letter": "C",
+              "text": "A waiter",
               "raw": "A waiter",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "critic",
+              "letter": "D",
+              "text": "A critic",
               "raw": "A critic",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\">Bạn đang lên kế hoạch cho một buổi họp mặt gia đình hoặc sự kiện công ty? Nếu vậy, tại sao không thử ghé qua The scent of Paris, một trong những nhà hàng Pháp nổi tiếng nhất tại Arizona? Chúng tôi chuyên phục vụ các món ăn Pháp chính hiệu như Bò hầm rượu vang (Beef Bourguignon) và Súp cà rốt nghiền (Pureed Carrot Soup). Suốt hơn 30 năm qua, chúng tôi đã làm hài lòng thực khách bằng không gian sang trọng nhưng vẫn ấm cúng, thư giãn. Kể từ khi ông Brian Fabian thành lập nhà hàng nhỏ này tại Tucson, nơi đây đã không ngừng phát triển và trở thành một trong 10 nhà hàng hàng đầu tại Arizona. Nếu bạn muốn xem thực đơn, vui lòng truy cập website của chúng tôi. Để đặt bàn, hãy gọi số 500-1000. Đừng ngần ngại biến ngày của bạn trở nên đặc biệt cùng chúng tôi ngay hôm nay.</div>",
           "transcriptHtml": ""
@@ -3552,7 +3552,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "construction project",
+              "text": "A construction project",
               "raw": "A construction project",
               "isCorrect": false
             },
@@ -3563,19 +3563,19 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "benefit banquet",
+              "letter": "C",
+              "text": "A benefit banquet",
               "raw": "A benefit banquet",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "n orphanage",
+              "letter": "D",
+              "text": "An orphanage",
               "raw": "An orphanage",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify;\">Chào buổi tối các thính giả. Tôi là Rebecca Simpson với những tin tức địa phương. Sáng nay, công ty Hamilton Construction đã tổ chức một buổi tiệc thường niên nhằm gây quỹ cho các tổ chức từ thiện địa phương. Những năm trước, buổi tiệc này được tổ chức tại khách sạn Atlantic, nhưng năm nay chuyển sang Trung tâm Cộng đồng Lincoln do khách sạn đang được sửa chữa. May mắn thay, nhiều người nổi tiếng như vận động viên khúc côn cầu nổi tiếng Jim Morgan và nữ diễn viên Susan Black đã tham gia sự kiện. Toàn bộ số tiền quyên góp năm nay sẽ được gửi tới một trại trẻ mồ côi ở Little Rock. Sau đây là Tony Jennings cùng với Ryan Kim, chủ tịch công ty Hamilton Construction.</div>",
           "transcriptHtml": ""
@@ -3626,30 +3626,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n actor",
+              "text": "An actor",
               "raw": "An actor",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "president",
+              "letter": "B",
+              "text": "A president",
               "raw": "A president",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "reporter",
+              "letter": "C",
+              "text": "A reporter",
               "raw": "A reporter",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "n athlete",
+              "letter": "D",
+              "text": "An athlete",
               "raw": "An athlete",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify;\">Chào buổi tối các thính giả. Tôi là Rebecca Simpson với những tin tức địa phương. Sáng nay, công ty Hamilton Construction đã tổ chức một buổi tiệc thường niên nhằm gây quỹ cho các tổ chức từ thiện địa phương. Những năm trước, buổi tiệc này được tổ chức tại khách sạn Atlantic, nhưng năm nay chuyển sang Trung tâm Cộng đồng Lincoln do khách sạn đang được sửa chữa. May mắn thay, nhiều người nổi tiếng như vận động viên khúc côn cầu nổi tiếng Jim Morgan và nữ diễn viên Susan Black đã tham gia sự kiện. Toàn bộ số tiền quyên góp năm nay sẽ được gửi tới một trại trẻ mồ côi ở Little Rock. Sau đây là Tony Jennings cùng với Ryan Kim, chủ tịch công ty Hamilton Construction.</div>",
           "transcriptHtml": ""
@@ -3748,30 +3748,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n upcoming plan will be unveiled",
+              "text": "An upcoming plan will be unveiled",
               "raw": "An upcoming plan will be unveiled",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "new product will be shown",
+              "letter": "B",
+              "text": "A new product will be shown",
               "raw": "A new product will be shown",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n award will be given",
+              "letter": "C",
+              "text": "An award will be given",
               "raw": "An award will be given",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "speech will be made",
+              "letter": "D",
+              "text": "A speech will be made",
               "raw": "A speech will be made",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify; font-family: Arial, sans-serif; line-height: 1.6;\">Kính thưa quý vị, tôi rất vui được giới thiệu nhà thiết kế mới của chúng ta, cô Jill Robinson, đến với tất cả mọi người ngày hôm nay. Niềm đam mê thời trang của cô bắt đầu khi cô làm nhân viên bán hàng tại một cửa hàng nhỏ. Sau khi tốt nghiệp Đại học London, cô bắt đầu làm việc với vai trò trợ lý thiết kế tại Oxford Apparel. Năm ngoái, cô đã tổ chức một buổi trình diễn thời trang tại Rome để giới thiệu những tác phẩm mới nhất của mình. Sự kiện này đã thành công rực rỡ và cô đã xuất hiện trong danh sách các nhà thiết kế hàng đầu của nhiều tạp chí. Dù chỉ mới ở độ tuổi đầu 30, sự sáng tạo và độc đáo của cô sẽ đóng vai trò rất quan trọng trong việc ra mắt dòng sản phẩm thời trang mới của chúng ta vào mùa thu này. Cô Robinson, xin mời cô đến đây và chia sẻ đôi lời cùng mọi người.</div>",
           "transcriptHtml": ""
@@ -3796,30 +3796,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n announcer",
+              "text": "An announcer",
               "raw": "An announcer",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "spokesman",
+              "letter": "B",
+              "text": "A spokesman",
               "raw": "A spokesman",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "president",
+              "letter": "C",
+              "text": "A president",
               "raw": "A president",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "developer",
+              "letter": "D",
+              "text": "A developer",
               "raw": "A developer",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "",
           "explanationViHtml": "<div style=\"text-align: justify;\">Chào buổi tối quý vị. Cảm ơn quý vị đã theo dõi bản tin tiêu điểm buổi tối của NBS. Ngày hôm qua, ông Sean Suzuki, người phát ngôn của Yamaha Electronics Co. – nhà sản xuất điện thoại di động số một thế giới – đã thông báo rằng họ dự định ra mắt mẫu Dream X tại thị trường châu Âu vào tuần tới, trước khi sản phẩm này được giới thiệu trên toàn cầu vào tháng Ba. Phiên bản điện thoại thông minh mới này được trang bị camera 2.5 mega-pixel, bộ nhớ RAM 256 MB và khe cắm thẻ mini SD để mở rộng dung lượng lưu trữ. Ông Suzuki nhấn mạnh trong buổi họp báo rằng mẫu điện thoại mới này sẽ được làm từ titan, vừa nhẹ vừa bền. Ngay sau thông báo, giá cổ phiếu của Yamaha đã tăng vọt 40%. Quý vị hãy tiếp tục theo dõi, bản tin thời tiết sẽ được phát ngay sau đây.</div>",
           "transcriptHtml": ""
@@ -3838,8 +3838,8 @@
               "isCorrect": true
             },
             {
-              "letter": "D",
-              "text": "ream X will make its debut in Europe.",
+              "letter": "B",
+              "text": "Dream X will make its debut in Europe.",
               "raw": "Dream X will make its debut in Europe. ",
               "isCorrect": false
             },
@@ -3910,31 +3910,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "onstructs",
+            "letter": "A",
+            "text": "constructs",
             "raw": "constructs",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "onstructive",
+            "letter": "B",
+            "text": "constructive",
             "raw": "constructive",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "onstructed",
+            "text": "constructed",
             "raw": "constructed",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "onstruction",
+            "letter": "D",
+            "text": "construction",
             "raw": "construction",
             "isCorrect": true
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "D",
         "explanationHtml": "<p>Structure: adj + N</p>\n\n<p>We need a noun after the adjective &quot;minor&quot;</p>\n\n<p><strong>=&gt; Choose D</strong></p>\n",
         "explanationViHtml": "<p><strong>Cấu trúc: adj + N</strong></p><p>Chúng ta cần một danh từ theo sau tính từ \"minor\" để tạo thành một cụm danh từ đúng ngữ pháp.</p><p><strong>=&gt; Chọn đáp án D</strong></p>",
         "transcriptHtml": "<p>Structure: adj + N</p>\n\n<p>We need a noun after the adjective &quot;minor&quot;</p>\n\n<p><strong>=&gt; Choose D</strong></p>\n"
@@ -3951,19 +3951,19 @@
         "choices": [
           {
             "letter": "A",
-            "text": "nnouncing",
+            "text": "announcing",
             "raw": "announcing",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "nnounces",
+            "letter": "B",
+            "text": "announces",
             "raw": "announces",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "nnounced",
+            "letter": "C",
+            "text": "announced",
             "raw": "announced",
             "isCorrect": true
           },
@@ -3974,7 +3974,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "A",
+        "correctAnswer": "C",
         "explanationHtml": "<p>&quot;yesterday&quot; is the signal to recognize the simple past tense.</p>\n\n<p>Structure: S + V2/ Ved</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n",
         "explanationViHtml": "<p><strong>\"yesterday\"</strong> là dấu hiệu nhận biết thì quá khứ đơn trong tiếng Anh.</p><p><strong>Cấu trúc:</strong> S + V2/ Ved</p><p><strong>=&gt; Chọn đáp án C</strong></p>",
         "transcriptHtml": "<p>&quot;yesterday&quot; is the signal to recognize the simple past tense.</p>\n\n<p>Structure: S + V2/ Ved</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n"
@@ -3996,25 +3996,25 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "t",
+            "letter": "B",
+            "text": "at",
             "raw": "at",
             "isCorrect": true
           },
           {
-            "letter": "B",
-            "text": "elow",
+            "letter": "C",
+            "text": "below",
             "raw": "below",
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "y",
+            "letter": "D",
+            "text": "by",
             "raw": "by",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "A",
+        "correctAnswer": "B",
         "explanationHtml": "<p>The position to be filled requires a preposition of place, because after it is &quot;the Deleon Research Institute&quot; a specific place.<br />\n=&gt; B is the most suitable answer.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<p>Vị trí cần điền là một giới từ chỉ nơi chốn, vì sau đó là \"the Deleon Research Institute\" – một địa điểm cụ thể.<br />Do đó, đáp án B là lựa chọn phù hợp nhất.</p><p><strong>Chọn B</strong></p>",
         "transcriptHtml": "<p>The position to be filled requires a preposition of place, because after it is &quot;the Deleon Research Institute&quot; a specific place.<br />\n=&gt; B is the most suitable answer.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -4031,30 +4031,30 @@
         "choices": [
           {
             "letter": "A",
-            "text": "ttracts",
+            "text": "attracts",
             "raw": "attracts",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ttracting",
+            "letter": "B",
+            "text": "attracting",
             "raw": "attracting",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ttractive",
+            "letter": "C",
+            "text": "attractive",
             "raw": "attractive",
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "ttraction",
+            "letter": "D",
+            "text": "attraction",
             "raw": "attraction",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "A",
+        "correctAnswer": "C",
         "explanationHtml": "<p>We need an adjective before the noun &quot;scenery&quot;: adj + N</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n",
         "explanationViHtml": "<p>Trong tiếng Anh, khi muốn miêu tả danh từ <strong>\"scenery\"</strong> (phong cảnh), chúng ta cần sử dụng một tính từ đứng trước danh từ này theo cấu trúc: <strong>tính từ + danh từ</strong> (adj + N). Vì vậy, đáp án đúng là <strong>C</strong>.</p>",
         "transcriptHtml": "<p>We need an adjective before the noun &quot;scenery&quot;: adj + N</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n"
@@ -4076,8 +4076,8 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ttend",
+            "letter": "B",
+            "text": "attend",
             "raw": "attend",
             "isCorrect": true
           },
@@ -4088,13 +4088,13 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "dmit",
+            "letter": "D",
+            "text": "admit",
             "raw": "admit",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "A",
+        "correctAnswer": "B",
         "explanationHtml": "<p>participate in:&nbsp;to take part in or become involved in an activity<br />\nattend:&nbsp;to be present at an event<br />\nperform:&nbsp;to entertain an audience by playing a piece of music, acting in a play, etc.<br />\nadmit:&nbsp;to agree, often unwillingly, that something is true</p>\n\n<p>=&gt; Answer B has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<p><strong>Giải thích từ vựng:</strong></p><ul><li><strong>participate in:</strong> tham gia vào hoặc trở thành một phần của một hoạt động</li><li><strong>attend:</strong> có mặt tại một sự kiện</li><li><strong>perform:</strong> biểu diễn trước khán giả bằng cách chơi nhạc, diễn kịch, v.v.</li><li><strong>admit:</strong> thừa nhận, thường là miễn cưỡng, rằng điều gì đó là đúng</li></ul><p>=&gt; Đáp án B có ý nghĩa phù hợp nhất.</p><p><strong>=&gt; Chọn B</strong></p>",
         "transcriptHtml": "<p>participate in:&nbsp;to take part in or become involved in an activity<br />\nattend:&nbsp;to be present at an event<br />\nperform:&nbsp;to entertain an audience by playing a piece of music, acting in a play, etc.<br />\nadmit:&nbsp;to agree, often unwillingly, that something is true</p>\n\n<p>=&gt; Answer B has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -4151,30 +4151,30 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s well as",
+            "text": "as well as",
             "raw": "as well as",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "s soon as",
+            "letter": "B",
+            "text": "as soon as",
             "raw": "as soon as",
             "isCorrect": false
           },
           {
             "letter": "C",
-            "text": "ompared to",
+            "text": "compared to",
             "raw": "compared to",
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "oth",
+            "letter": "D",
+            "text": "both",
             "raw": "both",
             "isCorrect": true
           }
         ],
-        "correctAnswer": "B",
+        "correctAnswer": "D",
         "explanationHtml": "<p>both ... and... :&nbsp;not only&hellip; but also&hellip;</p>\n\n<p>as well as:&nbsp;in addition to somebody/something</p>\n\n<p>as soon as:&nbsp;as quickly, much, soon, etc. as you can</p>\n\n<p>compared to:&nbsp;to examine people or things to see how they are similar and how they are different</p>\n\n<p>=&gt; D is the most suitable answer</p>\n\n<p><strong>=&gt; Choose D</strong></p>\n",
         "explanationViHtml": "<div><p><strong>both ... and...:</strong> dùng để nói về hai đối tượng hoặc hai điều cùng xảy ra hoặc cùng đúng. Ví dụ: <em>Both Lan and Mai are students.</em> (Cả Lan và Mai đều là học sinh.)</p><p><strong>not only ... but also ...:</strong> không chỉ ... mà còn ... Dùng để nhấn mạnh hai ý, trong đó ý thứ hai bổ sung cho ý thứ nhất. Ví dụ: <em>She is not only smart but also hardworking.</em> (Cô ấy không chỉ thông minh mà còn chăm chỉ.)</p><p><strong>as well as:</strong> cũng như, ngoài ra còn. Dùng để bổ sung thêm một đối tượng hoặc sự việc. Ví dụ: <em>He speaks English as well as French.</em> (Anh ấy nói tiếng Anh cũng như tiếng Pháp.)</p><p><strong>as soon as:</strong> ngay khi, dùng để diễn tả một hành động xảy ra ngay lập tức sau một hành động khác. Ví dụ: <em>Call me as soon as you arrive.</em> (Gọi cho tôi ngay khi bạn đến.)</p><p><strong>compared to:</strong> so với, dùng để so sánh hai người hoặc hai vật để thấy điểm giống và khác nhau. Ví dụ: <em>Compared to last year, this year is colder.</em> (So với năm ngoái, năm nay lạnh hơn.)</p><p><strong>Kết luận:</strong> Đáp án D là phù hợp nhất.</p><p><strong>Chọn D</strong></p></div>",
         "transcriptHtml": "<p>both ... and... :&nbsp;not only&hellip; but also&hellip;</p>\n\n<p>as well as:&nbsp;in addition to somebody/something</p>\n\n<p>as soon as:&nbsp;as quickly, much, soon, etc. as you can</p>\n\n<p>compared to:&nbsp;to examine people or things to see how they are similar and how they are different</p>\n\n<p>=&gt; D is the most suitable answer</p>\n\n<p><strong>=&gt; Choose D</strong></p>\n"
@@ -4191,7 +4191,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s",
+            "text": "as",
             "raw": "as",
             "isCorrect": true
           },
@@ -4202,14 +4202,14 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "t",
+            "letter": "C",
+            "text": "at",
             "raw": "at",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "mong",
+            "letter": "D",
+            "text": "among",
             "raw": "among",
             "isCorrect": false
           }
@@ -4270,8 +4270,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "emonstrated",
+            "letter": "A",
+            "text": "demonstrated",
             "raw": "demonstrated",
             "isCorrect": false
           },
@@ -4316,14 +4316,14 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "nother",
+            "letter": "B",
+            "text": "another",
             "raw": "another",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "nyone",
+            "letter": "C",
+            "text": "anyone",
             "raw": "anyone",
             "isCorrect": false
           },
@@ -4368,8 +4368,8 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ccountable",
+            "letter": "D",
+            "text": "accountable",
             "raw": "accountable",
             "isCorrect": false
           }
@@ -4431,30 +4431,30 @@
         "choices": [
           {
             "letter": "A",
-            "text": "t",
+            "text": "at",
             "raw": "at",
             "isCorrect": false
           },
           {
             "letter": "B",
-            "text": "y",
+            "text": "by",
             "raw": "by",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "cross",
+            "letter": "C",
+            "text": "across",
             "raw": "across",
             "isCorrect": true
           },
           {
             "letter": "D",
-            "text": "uring",
+            "text": "during",
             "raw": "during",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "A",
+        "correctAnswer": "C",
         "explanationHtml": "<p>at:&nbsp;used to say where something/somebody is or where something happens<br />\nby:&nbsp;used for showing how or in what way something is done<br />\nacross:&nbsp;from one side to the other side of something<br />\nduring:&nbsp;all through a period of time</p>\n\n<p>=&gt; Answer C has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n",
         "explanationViHtml": "<p><strong>at:</strong> dùng để chỉ vị trí của ai đó hoặc vật nào đó, hoặc nơi mà điều gì xảy ra.</p><p><strong>by:</strong> dùng để chỉ cách thức hoặc phương pháp mà điều gì đó được thực hiện.</p><p><strong>across:</strong> chỉ sự di chuyển từ phía này sang phía kia của một vật hoặc không gian.</p><p><strong>during:</strong> chỉ toàn bộ khoảng thời gian mà một sự việc diễn ra.</p><p>=&gt; Đáp án C có ý nghĩa phù hợp nhất.</p><p><strong>=&gt; Chọn C</strong></p>",
         "transcriptHtml": "<p>at:&nbsp;used to say where something/somebody is or where something happens<br />\nby:&nbsp;used for showing how or in what way something is done<br />\nacross:&nbsp;from one side to the other side of something<br />\nduring:&nbsp;all through a period of time</p>\n\n<p>=&gt; Answer C has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose C</strong></p>\n"
@@ -4550,31 +4550,31 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "ompetitions",
+            "letter": "A",
+            "text": "competitions",
             "raw": "competitions",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ompetitive",
+            "letter": "B",
+            "text": "competitive",
             "raw": "competitive",
             "isCorrect": true
           },
           {
             "letter": "C",
-            "text": "ompete",
+            "text": "compete",
             "raw": "compete",
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "ompetitively",
+            "letter": "D",
+            "text": "competitively",
             "raw": "competitively",
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "B",
         "explanationHtml": "<p>Structure: More + adj/ adv</p>\n\n<p>After the linking verb &quot;become&quot; we need an adjective.</p>\n\n<p>Linking verbs: appear, smell, sound, become, stayed, seem, remain, indicate,...</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #222;\"><p><strong>Cấu trúc: More + adj/ adv</strong></p><p>Sau động từ liên kết (linking verb) như \"become\", chúng ta cần sử dụng tính từ (adjective).</p><p>Một số động từ liên kết thường gặp: appear (xuất hiện), smell (ngửi), sound (nghe có vẻ), become (trở nên), stay (giữ nguyên), seem (dường như), remain (vẫn), indicate (chỉ ra), ...</p><p><strong>Vì vậy, đáp án đúng là B.</strong></p></div>",
         "transcriptHtml": "<p>Structure: More + adj/ adv</p>\n\n<p>After the linking verb &quot;become&quot; we need an adjective.</p>\n\n<p>Linking verbs: appear, smell, sound, become, stayed, seem, remain, indicate,...</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -4608,8 +4608,8 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "dvance",
+            "letter": "D",
+            "text": "advance",
             "raw": "advance",
             "isCorrect": false
           }
@@ -4671,7 +4671,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "pproximately",
+            "text": "approximately",
             "raw": "approximately",
             "isCorrect": false
           },
@@ -4750,8 +4750,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "reativity",
+            "letter": "A",
+            "text": "creativity",
             "raw": "creativity",
             "isCorrect": false
           },
@@ -4768,8 +4768,8 @@
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "ppointment",
+            "letter": "D",
+            "text": "appointment",
             "raw": "appointment",
             "isCorrect": false
           }
@@ -4831,7 +4831,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "mong",
+            "text": "among",
             "raw": "among",
             "isCorrect": false
           },
@@ -4848,8 +4848,8 @@
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "lready",
+            "letter": "D",
+            "text": "already",
             "raw": "already",
             "isCorrect": false
           }
@@ -4871,7 +4871,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "dvancement",
+            "text": "advancement",
             "raw": "advancement",
             "isCorrect": true
           },
@@ -4888,8 +4888,8 @@
             "isCorrect": false
           },
           {
-            "letter": "C",
-            "text": "hallenges",
+            "letter": "D",
+            "text": "challenges",
             "raw": "challenges",
             "isCorrect": false
           }
@@ -4911,7 +4911,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "head",
+            "text": "ahead",
             "raw": "ahead",
             "isCorrect": false
           },
@@ -4950,26 +4950,26 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "B",
-            "text": "oldest",
+            "letter": "A",
+            "text": "boldest",
             "raw": "boldest",
             "isCorrect": false
           },
           {
             "letter": "B",
-            "text": "older",
+            "text": "bolder",
             "raw": "bolder",
             "isCorrect": true
           },
           {
-            "letter": "B",
-            "text": "old",
+            "letter": "C",
+            "text": "bold",
             "raw": "bold",
             "isCorrect": false
           },
           {
-            "letter": "B",
-            "text": "oldly",
+            "letter": "D",
+            "text": "boldly",
             "raw": "boldly",
             "isCorrect": false
           }
@@ -5002,8 +5002,8 @@
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "espite",
+            "letter": "C",
+            "text": "despite",
             "raw": "despite",
             "isCorrect": false
           },
@@ -5031,7 +5031,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "llow",
+            "text": "allow",
             "raw": "allow",
             "isCorrect": true
           },
@@ -5166,8 +5166,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "greeing",
+              "letter": "C",
+              "text": "agreeing",
               "raw": "agreeing ",
               "isCorrect": false
             },
@@ -5197,8 +5197,8 @@
               "isCorrect": true
             },
             {
-              "letter": "D",
-              "text": "espite",
+              "letter": "B",
+              "text": "Despite",
               "raw": "Despite",
               "isCorrect": false
             },
@@ -5209,8 +5209,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "lthough",
+              "letter": "D",
+              "text": "Although",
               "raw": "Although",
               "isCorrect": false
             }
@@ -5257,8 +5257,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "andidate",
+              "letter": "D",
+              "text": "candidate",
               "raw": "candidate",
               "isCorrect": false
             }
@@ -5319,14 +5319,14 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ccept",
+              "letter": "B",
+              "text": "accept",
               "raw": "accept ",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "nswer",
+              "letter": "C",
+              "text": "answer",
               "raw": "answer",
               "isCorrect": false
             },
@@ -5337,7 +5337,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p data-end=\"1176\" data-start=\"1107\">The correct collocation is <strong data-end=\"1175\" data-start=\"1153\">accept a job offer</strong>.</p>\n\n<p data-end=\"1194\" data-start=\"1178\">Other options:</p>\n\n<ul data-end=\"1436\" data-start=\"1195\">\n\t<li data-end=\"1251\" data-start=\"1195\">\n\t<p data-end=\"1251\" data-start=\"1197\"><strong data-end=\"1207\" data-start=\"1197\">answer</strong> &rarr; you answer a question, not a job offer.</p>\n\t</li>\n\t<li data-end=\"1295\" data-start=\"1252\">\n\t<p data-end=\"1295\" data-start=\"1254\"><strong data-end=\"1265\" data-start=\"1254\">replace</strong> &rarr; does not fit the meaning.</p>\n\t</li>\n\t<li data-end=\"1436\" data-start=\"1296\">\n\t<p data-end=\"1436\" data-start=\"1298\"><strong data-end=\"1309\" data-start=\"1298\">respond</strong> &rarr; you can respond to an offer, but here the structure is &ldquo;whether you will ___ this job offer,&rdquo; so <strong data-end=\"1419\" data-start=\"1409\">accept</strong> is more precise.</p>\n\t</li>\n</ul>\n",
           "explanationViHtml": "<p data-end=\"111\" data-start=\"30\">Cụm từ kết hợp đ&uacute;ng l&agrave; <strong data-end=\"75\" data-start=\"53\">accept a job offer</strong> (chấp nhận một lời mời l&agrave;m việc).</p>\n\n<p data-end=\"133\" data-start=\"113\">C&aacute;c lựa chọn kh&aacute;c:</p>\n\n<ul data-end=\"417\" data-start=\"135\">\n\t<li data-end=\"209\" data-start=\"135\">\n\t<p data-end=\"209\" data-start=\"137\"><strong data-end=\"147\" data-start=\"137\">answer</strong> &rarr; bạn trả lời một c&acirc;u hỏi, kh&ocirc;ng phải một lời mời l&agrave;m việc.</p>\n\t</li>\n\t<li data-end=\"260\" data-start=\"210\">\n\t<p data-end=\"260\" data-start=\"212\"><strong data-end=\"223\" data-start=\"212\">replace</strong> &rarr; kh&ocirc;ng ph&ugrave; hợp với nghĩa của c&acirc;u.</p>\n\t</li>\n\t<li data-end=\"417\" data-start=\"261\">\n\t<p data-end=\"417\" data-start=\"263\"><strong data-end=\"274\" data-start=\"263\">respond</strong> &rarr; bạn c&oacute; thể phản hồi một lời đề nghị, nhưng trong cấu tr&uacute;c &ldquo;whether you will ___ this job offer,&rdquo; th&igrave; <strong data-end=\"388\" data-start=\"378\">accept</strong> ch&iacute;nh x&aacute;c v&agrave; tự nhi&ecirc;n hơn.</p>\n\t</li>\n</ul>\n",
           "transcriptHtml": "<p data-end=\"1176\" data-start=\"1107\">The correct collocation is <strong data-end=\"1175\" data-start=\"1153\">accept a job offer</strong>.</p>\n\n<p data-end=\"1194\" data-start=\"1178\">Other options:</p>\n\n<ul data-end=\"1436\" data-start=\"1195\">\n\t<li data-end=\"1251\" data-start=\"1195\">\n\t<p data-end=\"1251\" data-start=\"1197\"><strong data-end=\"1207\" data-start=\"1197\">answer</strong> &rarr; you answer a question, not a job offer.</p>\n\t</li>\n\t<li data-end=\"1295\" data-start=\"1252\">\n\t<p data-end=\"1295\" data-start=\"1254\"><strong data-end=\"1265\" data-start=\"1254\">replace</strong> &rarr; does not fit the meaning.</p>\n\t</li>\n\t<li data-end=\"1436\" data-start=\"1296\">\n\t<p data-end=\"1436\" data-start=\"1298\"><strong data-end=\"1309\" data-start=\"1298\">respond</strong> &rarr; you can respond to an offer, but here the structure is &ldquo;whether you will ___ this job offer,&rdquo; so <strong data-end=\"1419\" data-start=\"1409\">accept</strong> is more precise.</p>\n\t</li>\n</ul>\n"
@@ -5436,19 +5436,19 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ccustomed",
+              "text": "accustomed",
               "raw": "accustomed",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "cquired",
+              "letter": "B",
+              "text": "acquired",
               "raw": "acquired",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "ommunicated",
+              "text": "communicated",
               "raw": "communicated",
               "isCorrect": false
             },
@@ -5483,14 +5483,14 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "B",
-              "text": "esides",
+              "letter": "A",
+              "text": "besides",
               "raw": "besides",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ccording",
+              "letter": "B",
+              "text": "according",
               "raw": "according",
               "isCorrect": false
             },
@@ -5533,7 +5533,7 @@
             },
             {
               "letter": "C",
-              "text": "ause",
+              "text": "cause",
               "raw": "cause",
               "isCorrect": false
             },
@@ -5605,31 +5605,31 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "hoices",
+              "letter": "A",
+              "text": "choices",
               "raw": "choices",
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "hoice of",
+              "letter": "B",
+              "text": "choice of",
               "raw": "choice of",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "hose",
+              "text": "chose",
               "raw": "chose",
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "hoosing",
+              "letter": "D",
+              "text": "choosing",
               "raw": "choosing",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "D",
           "explanationHtml": "<p data-end=\"310\" data-start=\"182\">After the preposition <strong data-end=\"230\" data-start=\"223\">for</strong>, we use a <strong data-end=\"265\" data-start=\"241\">gerund (verb + -ing)</strong> form.<br data-end=\"274\" data-start=\"271\" />\nStructure: <strong data-end=\"310\" data-start=\"285\">Thank you for + V-ing</strong></p>\n\n<p data-end=\"328\" data-start=\"312\">Other options:</p>\n\n<ul data-end=\"472\" data-start=\"329\">\n\t<li data-end=\"368\" data-start=\"329\">\n\t<p data-end=\"368\" data-start=\"331\"><strong data-end=\"344\" data-start=\"331\">choice of</strong> &rarr; incorrect structure</p>\n\t</li>\n\t<li data-end=\"419\" data-start=\"369\">\n\t<p data-end=\"419\" data-start=\"371\"><strong data-end=\"382\" data-start=\"371\">choices</strong> &rarr; noun, does not fit grammatically</p>\n\t</li>\n\t<li data-end=\"472\" data-start=\"420\">\n\t<p data-end=\"472\" data-start=\"422\"><strong data-end=\"431\" data-start=\"422\">chose</strong> &rarr; past tense verb, incorrect after &ldquo;for&rdquo;</p>\n\t</li>\n</ul>\n",
           "explanationViHtml": "<p data-end=\"101\" data-start=\"30\">Sau giới từ <strong data-end=\"49\" data-start=\"42\">for</strong>, ch&uacute;ng ta d&ugrave;ng <strong data-end=\"98\" data-start=\"65\">danh động từ (động từ + -ing)</strong>.</p>\n\n<p data-end=\"142\" data-start=\"103\">Cấu tr&uacute;c:<br data-end=\"115\" data-start=\"112\" />\n<strong data-end=\"140\" data-start=\"115\">Thank you for + V-ing</strong></p>\n\n<p data-end=\"164\" data-start=\"144\">C&aacute;c lựa chọn kh&aacute;c:</p>\n\n<ul data-end=\"339\" data-start=\"166\">\n\t<li data-end=\"220\" data-start=\"166\">\n\t<p data-end=\"220\" data-start=\"168\"><strong data-end=\"181\" data-start=\"168\">choice of</strong> &rarr; sai cấu tr&uacute;c trong trường hợp n&agrave;y.</p>\n\t</li>\n\t<li data-end=\"278\" data-start=\"221\">\n\t<p data-end=\"278\" data-start=\"223\"><strong data-end=\"234\" data-start=\"223\">choices</strong> &rarr; danh từ, kh&ocirc;ng ph&ugrave; hợp về mặt ngữ ph&aacute;p.</p>\n\t</li>\n\t<li data-end=\"339\" data-start=\"279\">\n\t<p data-end=\"339\" data-start=\"281\"><strong data-end=\"290\" data-start=\"281\">chose</strong> &rarr; động từ ở th&igrave; qu&aacute; khứ, kh&ocirc;ng đ&uacute;ng sau &ldquo;for&rdquo;.</p>\n\t</li>\n</ul>\n",
           "transcriptHtml": "<p data-end=\"310\" data-start=\"182\">After the preposition <strong data-end=\"230\" data-start=\"223\">for</strong>, we use a <strong data-end=\"265\" data-start=\"241\">gerund (verb + -ing)</strong> form.<br data-end=\"274\" data-start=\"271\" />\nStructure: <strong data-end=\"310\" data-start=\"285\">Thank you for + V-ing</strong></p>\n\n<p data-end=\"328\" data-start=\"312\">Other options:</p>\n\n<ul data-end=\"472\" data-start=\"329\">\n\t<li data-end=\"368\" data-start=\"329\">\n\t<p data-end=\"368\" data-start=\"331\"><strong data-end=\"344\" data-start=\"331\">choice of</strong> &rarr; incorrect structure</p>\n\t</li>\n\t<li data-end=\"419\" data-start=\"369\">\n\t<p data-end=\"419\" data-start=\"371\"><strong data-end=\"382\" data-start=\"371\">choices</strong> &rarr; noun, does not fit grammatically</p>\n\t</li>\n\t<li data-end=\"472\" data-start=\"420\">\n\t<p data-end=\"472\" data-start=\"422\"><strong data-end=\"431\" data-start=\"422\">chose</strong> &rarr; past tense verb, incorrect after &ldquo;for&rdquo;</p>\n\t</li>\n</ul>\n"
@@ -5648,8 +5648,8 @@
               "isCorrect": false
             },
             {
-              "letter": "D",
-              "text": "epart",
+              "letter": "B",
+              "text": "depart",
               "raw": "depart",
               "isCorrect": true
             },
@@ -5666,7 +5666,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "D",
+          "correctAnswer": "B",
           "explanationHtml": "<p data-end=\"685\" data-start=\"587\">&ldquo;Depart&rdquo; means <strong data-end=\"630\" data-start=\"621\">leave</strong>, and it is commonly used for transportation schedules.</p>\n\n<p data-end=\"703\" data-start=\"687\">Other options:</p>\n\n<ul data-end=\"804\" data-start=\"704\">\n\t<li data-end=\"742\" data-start=\"704\">\n\t<p data-end=\"742\" data-start=\"706\"><strong data-end=\"714\" data-start=\"706\">make</strong> &rarr; incomplete (make what?)</p>\n\t</li>\n\t<li data-end=\"774\" data-start=\"743\">\n\t<p data-end=\"774\" data-start=\"745\"><strong data-end=\"755\" data-start=\"745\">resume</strong> &rarr; means continue</p>\n\t</li>\n\t<li data-end=\"804\" data-start=\"775\">\n\t<p data-end=\"804\" data-start=\"777\"><strong data-end=\"785\" data-start=\"777\">stop</strong> &rarr; opposite meaning</p>\n\t</li>\n</ul>\n\n<p data-end=\"851\" data-start=\"806\">Correct collocation:&nbsp;<strong data-end=\"851\" data-start=\"829\">depart at 12:00 PM</strong></p>\n",
           "explanationViHtml": "<p data-end=\"119\" data-start=\"30\">&ldquo;Depart&rdquo; c&oacute; nghĩa l&agrave; rời đi, v&agrave; thường được d&ugrave;ng cho lịch tr&igrave;nh phương tiện giao th&ocirc;ng.</p>\n\n<p data-end=\"141\" data-start=\"121\">C&aacute;c lựa chọn kh&aacute;c:</p>\n\n<ul data-end=\"258\" data-start=\"143\">\n\t<li data-end=\"186\" data-start=\"143\">\n\t<p data-end=\"186\" data-start=\"145\"><strong data-end=\"153\" data-start=\"145\">make</strong> &rarr; kh&ocirc;ng đầy đủ (make c&aacute;i g&igrave;?).</p>\n\t</li>\n\t<li data-end=\"225\" data-start=\"187\">\n\t<p data-end=\"225\" data-start=\"189\"><strong data-end=\"199\" data-start=\"189\">resume</strong> &rarr; c&oacute; nghĩa l&agrave; tiếp tục.</p>\n\t</li>\n\t<li data-end=\"258\" data-start=\"226\">\n\t<p data-end=\"258\" data-start=\"228\"><strong data-end=\"236\" data-start=\"228\">stop</strong> &rarr; nghĩa tr&aacute;i ngược.</p>\n\t</li>\n</ul>\n\n<p data-end=\"324\" data-start=\"260\">Cụm từ đ&uacute;ng: <strong data-end=\"295\" data-start=\"273\">depart at 12:00 PM</strong> (khởi h&agrave;nh l&uacute;c 12:00 trưa)</p>\n",
           "transcriptHtml": "<p data-end=\"685\" data-start=\"587\">&ldquo;Depart&rdquo; means <strong data-end=\"630\" data-start=\"621\">leave</strong>, and it is commonly used for transportation schedules.</p>\n\n<p data-end=\"703\" data-start=\"687\">Other options:</p>\n\n<ul data-end=\"804\" data-start=\"704\">\n\t<li data-end=\"742\" data-start=\"704\">\n\t<p data-end=\"742\" data-start=\"706\"><strong data-end=\"714\" data-start=\"706\">make</strong> &rarr; incomplete (make what?)</p>\n\t</li>\n\t<li data-end=\"774\" data-start=\"743\">\n\t<p data-end=\"774\" data-start=\"745\"><strong data-end=\"755\" data-start=\"745\">resume</strong> &rarr; means continue</p>\n\t</li>\n\t<li data-end=\"804\" data-start=\"775\">\n\t<p data-end=\"804\" data-start=\"777\"><strong data-end=\"785\" data-start=\"777\">stop</strong> &rarr; opposite meaning</p>\n\t</li>\n</ul>\n\n<p data-end=\"851\" data-start=\"806\">Correct collocation:&nbsp;<strong data-end=\"851\" data-start=\"829\">depart at 12:00 PM</strong></p>\n"
@@ -5716,8 +5716,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "B",
-              "text": "ring",
+              "letter": "A",
+              "text": "bring",
               "raw": "bring ",
               "isCorrect": true
             },
@@ -5740,7 +5740,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "A",
           "explanationHtml": "<p data-end=\"1436\" data-start=\"1328\">&ldquo;Bring&rdquo; means <strong data-end=\"1388\" data-start=\"1361\">take something with you</strong>.<br data-end=\"1392\" data-start=\"1389\" />\nWhen traveling, you <strong data-end=\"1435\" data-start=\"1412\">bring your passport</strong>.</p>\n\n<p data-end=\"1454\" data-start=\"1438\">Other options:</p>\n\n<ul data-end=\"1590\" data-start=\"1455\">\n\t<li data-end=\"1487\" data-start=\"1455\">\n\t<p data-end=\"1487\" data-start=\"1457\"><strong data-end=\"1465\" data-start=\"1457\">give</strong> &rarr; incorrect meaning</p>\n\t</li>\n\t<li data-end=\"1522\" data-start=\"1488\">\n\t<p data-end=\"1522\" data-start=\"1490\"><strong data-end=\"1501\" data-start=\"1490\">receive</strong> &rarr; opposite meaning</p>\n\t</li>\n\t<li data-end=\"1590\" data-start=\"1523\">\n\t<p data-end=\"1590\" data-start=\"1525\"><strong data-end=\"1533\" data-start=\"1525\">show</strong> &rarr; you show a passport later, but first you must bring it</p>\n\t</li>\n</ul>\n",
           "explanationViHtml": "<p data-end=\"131\" data-start=\"30\">&ldquo;Bring&rdquo; c&oacute; nghĩa l&agrave; mang theo một thứ g&igrave; đ&oacute;.<br data-end=\"77\" data-start=\"74\" />\nKhi đi du lịch, bạn <strong data-end=\"119\" data-start=\"97\">mang theo hộ chiếu</strong> của m&igrave;nh.</p>\n\n<p data-end=\"153\" data-start=\"133\">C&aacute;c lựa chọn kh&aacute;c:</p>\n\n<ul data-end=\"329\" data-start=\"155\">\n\t<li data-end=\"199\" data-start=\"155\">\n\t<p data-end=\"199\" data-start=\"157\"><strong data-end=\"165\" data-start=\"157\">give</strong> &rarr; sai nghĩa trong ngữ cảnh n&agrave;y.</p>\n\t</li>\n\t<li data-end=\"235\" data-start=\"200\">\n\t<p data-end=\"235\" data-start=\"202\"><strong data-end=\"213\" data-start=\"202\">receive</strong> &rarr; nghĩa tr&aacute;i ngược.</p>\n\t</li>\n\t<li data-end=\"329\" data-start=\"236\">\n\t<p data-end=\"329\" data-start=\"238\"><strong data-end=\"246\" data-start=\"238\">show</strong> &rarr; bạn c&oacute; thể xuất tr&igrave;nh hộ chiếu sau đ&oacute;, nhưng trước ti&ecirc;n bạn phải mang theo n&oacute;.</p>\n\t</li>\n</ul>\n",
           "transcriptHtml": "<p data-end=\"1436\" data-start=\"1328\">&ldquo;Bring&rdquo; means <strong data-end=\"1388\" data-start=\"1361\">take something with you</strong>.<br data-end=\"1392\" data-start=\"1389\" />\nWhen traveling, you <strong data-end=\"1435\" data-start=\"1412\">bring your passport</strong>.</p>\n\n<p data-end=\"1454\" data-start=\"1438\">Other options:</p>\n\n<ul data-end=\"1590\" data-start=\"1455\">\n\t<li data-end=\"1487\" data-start=\"1455\">\n\t<p data-end=\"1487\" data-start=\"1457\"><strong data-end=\"1465\" data-start=\"1457\">give</strong> &rarr; incorrect meaning</p>\n\t</li>\n\t<li data-end=\"1522\" data-start=\"1488\">\n\t<p data-end=\"1522\" data-start=\"1490\"><strong data-end=\"1501\" data-start=\"1490\">receive</strong> &rarr; opposite meaning</p>\n\t</li>\n\t<li data-end=\"1590\" data-start=\"1523\">\n\t<p data-end=\"1590\" data-start=\"1525\"><strong data-end=\"1533\" data-start=\"1525\">show</strong> &rarr; you show a passport later, but first you must bring it</p>\n\t</li>\n</ul>\n"
@@ -5765,30 +5765,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n advertisement for a new product",
+              "text": "An advertisement for a new product",
               "raw": "An advertisement for a new product",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "discount offer for existing shop members",
+              "letter": "B",
+              "text": "A discount offer for existing shop members",
               "raw": "A discount offer for existing shop members",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "promotion for a membership registration",
+              "letter": "C",
+              "text": "A promotion for a membership registration",
               "raw": "A promotion for a membership registration",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n advertisement for a shop",
+              "letter": "D",
+              "text": "An advertisement for a shop",
               "raw": "An advertisement for a shop",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "<p data-end=\"324\" data-start=\"102\">The announcement says the shop&rsquo;s renovation is over and it will be reopening on August 23rd. It mainly informs customers about the reopening and invites them to visit the store with a special discount.</p>\n\n<p data-end=\"336\" data-start=\"326\">It is not:</p>\n\n<ul data-end=\"599\" data-start=\"337\">\n\t<li data-end=\"423\" data-start=\"337\">\n\t<p data-end=\"423\" data-start=\"339\"><strong data-end=\"385\" data-start=\"339\">A discount offer for existing shop members</strong> &rarr; It does not mention members only.</p>\n\t</li>\n\t<li data-end=\"519\" data-start=\"424\">\n\t<p data-end=\"519\" data-start=\"426\"><strong data-end=\"471\" data-start=\"426\">A promotion for a membership registration</strong> &rarr; The form is for a discount, not membership.</p>\n\t</li>\n\t<li data-end=\"599\" data-start=\"520\">\n\t<p data-end=\"599\" data-start=\"522\"><strong data-end=\"560\" data-start=\"522\">An advertisement for a new product</strong> &rarr; No specific product is introduced.</p>\n\t</li>\n</ul>\n",
           "explanationViHtml": "<p data-end=\"268\" data-start=\"30\">Th&ocirc;ng b&aacute;o cho biết việc cải tạo cửa h&agrave;ng đ&atilde; ho&agrave;n tất v&agrave; cửa h&agrave;ng sẽ mở cửa trở lại v&agrave;o ng&agrave;y 23 th&aacute;ng 8. Nội dung chủ yếu nhằm th&ocirc;ng b&aacute;o cho kh&aacute;ch h&agrave;ng về việc mở cửa lại v&agrave; mời họ đến tham quan cửa h&agrave;ng với một ưu đ&atilde;i giảm gi&aacute; đặc biệt.</p>\n\n<p data-end=\"290\" data-start=\"270\">Đ&acirc;y kh&ocirc;ng phải l&agrave;:</p>\n\n<ul>\n\t<li data-end=\"419\" data-start=\"315\">\n\t<p data-end=\"419\" data-start=\"317\"><strong data-end=\"365\" data-start=\"317\">&ldquo;A discount offer for existing shop members&rdquo;</strong> &rarr; Kh&ocirc;ng đề cập rằng ưu đ&atilde;i chỉ d&agrave;nh cho th&agrave;nh vi&ecirc;n.</p>\n\t</li>\n\t<li data-end=\"538\" data-start=\"420\">\n\t<p data-end=\"538\" data-start=\"422\"><strong data-end=\"469\" data-start=\"422\">&ldquo;A promotion for a membership registration&rdquo;</strong> &rarr; Mẫu đơn d&ugrave;ng để nhận giảm gi&aacute;, kh&ocirc;ng phải để đăng k&yacute; th&agrave;nh vi&ecirc;n.</p>\n\t</li>\n\t<li data-end=\"631\" data-start=\"539\">\n\t<p data-end=\"631\" data-start=\"541\"><strong data-end=\"581\" data-start=\"541\">&ldquo;An advertisement for a new product&rdquo;</strong> &rarr; Kh&ocirc;ng c&oacute; sản phẩm cụ thể n&agrave;o được giới thiệu.</p>\n\t</li>\n</ul>\n",
           "transcriptHtml": "<p data-end=\"324\" data-start=\"102\">The announcement says the shop&rsquo;s renovation is over and it will be reopening on August 23rd. It mainly informs customers about the reopening and invites them to visit the store with a special discount.</p>\n\n<p data-end=\"336\" data-start=\"326\">It is not:</p>\n\n<ul data-end=\"599\" data-start=\"337\">\n\t<li data-end=\"423\" data-start=\"337\">\n\t<p data-end=\"423\" data-start=\"339\"><strong data-end=\"385\" data-start=\"339\">A discount offer for existing shop members</strong> &rarr; It does not mention members only.</p>\n\t</li>\n\t<li data-end=\"519\" data-start=\"424\">\n\t<p data-end=\"519\" data-start=\"426\"><strong data-end=\"471\" data-start=\"426\">A promotion for a membership registration</strong> &rarr; The form is for a discount, not membership.</p>\n\t</li>\n\t<li data-end=\"599\" data-start=\"520\">\n\t<p data-end=\"599\" data-start=\"522\"><strong data-end=\"560\" data-start=\"522\">An advertisement for a new product</strong> &rarr; No specific product is introduced.</p>\n\t</li>\n</ul>\n"
@@ -5802,19 +5802,19 @@
           "choices": [
             {
               "letter": "A",
-              "text": "ugust 13th",
+              "text": "August 13th",
               "raw": "August 13th",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ugust 16th",
+              "letter": "B",
+              "text": "August 16th",
               "raw": "August 16th",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "ugust 23rd",
+              "letter": "C",
+              "text": "August 23rd",
               "raw": "August 23rd",
               "isCorrect": false
             },
@@ -5825,7 +5825,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p data-end=\"730\" data-start=\"652\">The notice says:<br data-end=\"671\" data-start=\"668\" />\n&ldquo;We will be reopening on August 23rd, <strong data-end=\"728\" data-start=\"709\">a week from now</strong>.&rdquo;</p>\n\n<p data-end=\"807\" data-start=\"732\">If August 23rd is one week from now, then the form was sent 7 days earlier:</p>\n\n<p data-end=\"833\" data-start=\"809\">23 &minus; 7 = <strong data-end=\"833\" data-start=\"818\">August 16th</strong></p>\n",
           "explanationViHtml": "<p data-end=\"106\" data-start=\"30\">Th&ocirc;ng b&aacute;o ghi:<br data-end=\"47\" data-start=\"44\" />\n<strong data-end=\"106\" data-start=\"47\">&ldquo;We will be reopening on August 23rd, a week from now.&rdquo;</strong></p>\n\n<p data-end=\"197\" data-start=\"108\">Nếu ng&agrave;y 23 th&aacute;ng 8 l&agrave; một tuần kể từ b&acirc;y giờ, th&igrave; th&ocirc;ng b&aacute;o đ&atilde; được gửi trước đ&oacute; 7 ng&agrave;y:</p>\n\n<p data-end=\"243\" data-start=\"199\">23 &minus; 7 = <strong data-end=\"241\" data-start=\"208\">August 16th (ng&agrave;y 16 th&aacute;ng 8)</strong></p>\n",
           "transcriptHtml": "<p data-end=\"730\" data-start=\"652\">The notice says:<br data-end=\"671\" data-start=\"668\" />\n&ldquo;We will be reopening on August 23rd, <strong data-end=\"728\" data-start=\"709\">a week from now</strong>.&rdquo;</p>\n\n<p data-end=\"807\" data-start=\"732\">If August 23rd is one week from now, then the form was sent 7 days earlier:</p>\n\n<p data-end=\"833\" data-start=\"809\">23 &minus; 7 = <strong data-end=\"833\" data-start=\"818\">August 16th</strong></p>\n"
@@ -5886,8 +5886,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "D",
-              "text": "iscounts on drinks",
+              "letter": "A",
+              "text": "Discounts on drinks",
               "raw": "Discounts on drinks",
               "isCorrect": false
             },
@@ -5924,7 +5924,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "member has to pay $10.50 for the Safari Pass after January 1.",
+              "text": "A member has to pay $10.50 for the Safari Pass after January 1.",
               "raw": "A member has to pay $10.50 for the Safari Pass after January 1.",
               "isCorrect": true
             },
@@ -5971,8 +5971,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "B",
-              "text": "ridal consultants",
+              "letter": "A",
+              "text": "Bridal consultants",
               "raw": "Bridal consultants",
               "isCorrect": false
             },
@@ -6045,8 +6045,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "D",
-              "text": "iscounted wedding goods",
+              "letter": "A",
+              "text": "Discounted wedding goods",
               "raw": "Discounted wedding goods",
               "isCorrect": false
             },
@@ -6099,14 +6099,14 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "lassic music in the 20th century",
+              "letter": "B",
+              "text": "Classic music in the 20th century",
               "raw": "Classic music in the 20th century",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "rescheduled concert",
+              "letter": "C",
+              "text": "A rescheduled concert",
               "raw": "A rescheduled concert",
               "isCorrect": true
             },
@@ -6117,7 +6117,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p>The article explains that last Sunday&rsquo;s concert was cancelled due to heavy rain and that the quartet will hold a <strong data-end=\"240\" data-start=\"217\">rescheduled concert</strong> with tickets sold again at half price. The main focus is the cancellation and the new concert date.</p>\n",
           "explanationViHtml": "<p>B&agrave;i viết giải th&iacute;ch rằng buổi h&ograve;a nhạc v&agrave;o Chủ nhật tuần trước đ&atilde; bị hủy do mưa lớn v&agrave; nh&oacute;m tứ tấu sẽ tổ chức một buổi h&ograve;a nhạc được dời lại, với v&eacute; được b&aacute;n lại với gi&aacute; bằng một nửa. Trọng t&acirc;m ch&iacute;nh l&agrave; việc hủy buổi biểu diễn v&agrave; th&ocirc;ng tin về ng&agrave;y tổ chức mới.</p>\n",
           "transcriptHtml": "<p>The article explains that last Sunday&rsquo;s concert was cancelled due to heavy rain and that the quartet will hold a <strong data-end=\"240\" data-start=\"217\">rescheduled concert</strong> with tickets sold again at half price. The main focus is the cancellation and the new concert date.</p>\n"
@@ -6374,8 +6374,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "D",
-              "text": "ates of wine tasting festivals",
+              "letter": "A",
+              "text": "Dates of wine tasting festivals",
               "raw": "Dates of wine tasting festivals",
               "isCorrect": false
             },
@@ -6429,8 +6429,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ll visitors are offered souvenirs.",
+              "letter": "D",
+              "text": "All visitors are offered souvenirs.",
               "raw": "All visitors are offered souvenirs.",
               "isCorrect": false
             }
@@ -6449,7 +6449,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "special tour for the handicapped",
+              "text": "A special tour for the handicapped",
               "raw": "A special tour for the handicapped",
               "isCorrect": false
             },
@@ -6551,8 +6551,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "change in business hours",
+              "letter": "D",
+              "text": "A change in business hours",
               "raw": "A change in business hours",
               "isCorrect": false
             }
@@ -6582,30 +6582,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "local hockey team",
+              "text": "A local hockey team",
               "raw": "A local hockey team",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "research institute",
+              "letter": "B",
+              "text": "A research institute",
               "raw": "A research institute",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "city council",
+              "letter": "C",
+              "text": "A city council",
               "raw": "A city council",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "town library",
+              "letter": "D",
+              "text": "A town library",
               "raw": "A town library",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p data-end=\"189\" data-start=\"50\">The title says:<br data-end=\"68\" data-start=\"65\" />\n&ldquo;<strong data-end=\"116\" data-start=\"69\">Minutes of a Regular Delwin Council Meeting</strong>&rdquo;<br data-end=\"120\" data-start=\"117\" />\nIt also mentions the <strong data-end=\"150\" data-start=\"141\">Mayor</strong>, <strong data-end=\"166\" data-start=\"152\">Councilors</strong>, and <strong data-end=\"188\" data-start=\"172\">City Council</strong>.</p>\n\n<p data-end=\"227\" data-start=\"191\"><strong data-end=\"227\" data-start=\"193\">Correct answer: A city council</strong></p>\n\n<p data-end=\"338\" data-start=\"229\">The presence of the mayor and councilors clearly indicates this is a city council meeting.</p>\n",
           "explanationViHtml": "<p data-end=\"96\" data-start=\"30\">Ti&ecirc;u đề ghi:<br data-end=\"45\" data-start=\"42\" />\n<strong data-end=\"94\" data-start=\"45\">&ldquo;Minutes of a Regular Delwin Council Meeting&rdquo;</strong></p>\n\n<p data-end=\"161\" data-start=\"98\">Ngo&agrave;i ra c&ograve;n đề cập đến Thị trưởng v&agrave; c&aacute;c Nghị vi&ecirc;n Hội đồng.</p>\n\n<p data-end=\"202\" data-start=\"163\">&rArr; <strong data-end=\"181\" data-start=\"165\">Đ&aacute;p &aacute;n đ&uacute;ng:</strong>&nbsp;A city council</p>\n\n<p data-end=\"302\" data-start=\"204\">Sự xuất hiện của Thị trưởng v&agrave; c&aacute;c Nghị vi&ecirc;n cho thấy r&otilde; đ&acirc;y l&agrave; cuộc họp của hội đồng th&agrave;nh phố.</p>\n",
           "transcriptHtml": "<p data-end=\"189\" data-start=\"50\">The title says:<br data-end=\"68\" data-start=\"65\" />\n&ldquo;<strong data-end=\"116\" data-start=\"69\">Minutes of a Regular Delwin Council Meeting</strong>&rdquo;<br data-end=\"120\" data-start=\"117\" />\nIt also mentions the <strong data-end=\"150\" data-start=\"141\">Mayor</strong>, <strong data-end=\"166\" data-start=\"152\">Councilors</strong>, and <strong data-end=\"188\" data-start=\"172\">City Council</strong>.</p>\n\n<p data-end=\"227\" data-start=\"191\"><strong data-end=\"227\" data-start=\"193\">Correct answer: A city council</strong></p>\n\n<p data-end=\"338\" data-start=\"229\">The presence of the mayor and councilors clearly indicates this is a city council meeting.</p>\n"
@@ -6619,7 +6619,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n auditorium will be added soon",
+              "text": "An auditorium will be added soon",
               "raw": "An auditorium will be added soon",
               "isCorrect": false
             },
@@ -6656,7 +6656,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "rtificial turf grass project has been successfully completed.",
+              "text": "Artificial turf grass project has been successfully completed.",
               "raw": "Artificial turf grass project has been successfully completed.",
               "isCorrect": false
             },
@@ -6704,30 +6704,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n advertisement of exotic floral species",
+              "text": "An advertisement of exotic floral species",
               "raw": "An advertisement of exotic floral species",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "discount offer for some of their products",
+              "letter": "B",
+              "text": "A discount offer for some of their products",
               "raw": "A discount offer for some of their products",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "promotion for floral product rentals",
+              "letter": "C",
+              "text": "A promotion for floral product rentals",
               "raw": "A promotion for floral product rentals",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "promotion for floral product purchases for new businesses",
+              "letter": "D",
+              "text": "A promotion for floral product purchases for new businesses",
               "raw": "A promotion for floral product purchases for new businesses",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p data-end=\"203\" data-start=\"51\">The advertisement emphasizes that customers can <strong data-end=\"123\" data-start=\"99\">rent floral products</strong> for special events and pay only one-fifth of the original price for three days.</p>\n\n<p data-end=\"265\" data-start=\"205\"><strong data-end=\"265\" data-start=\"207\">Correct answer: A promotion for floral product rentals</strong></p>\n\n<p data-end=\"401\" data-start=\"267\">The main focus is on renting floral products at a reduced cost, not on selling them or offering a general discount.</p>\n",
           "explanationViHtml": "<p data-end=\"183\" data-start=\"30\">Quảng c&aacute;o nhấn mạnh rằng kh&aacute;ch h&agrave;ng c&oacute; thể <strong data-end=\"125\" data-start=\"73\">thu&ecirc; c&aacute;c sản phẩm hoa cho những sự kiện đặc biệt</strong> v&agrave; chỉ phải trả <strong data-end=\"180\" data-start=\"142\">một phần năm gi&aacute; gốc trong ba ng&agrave;y</strong>.</p>\n\n<p data-end=\"263\" data-start=\"185\">&rArr; <strong data-end=\"203\" data-start=\"187\">Đ&aacute;p &aacute;n đ&uacute;ng:</strong> <strong data-end=\"265\" data-start=\"207\">A promotion for floral product rentals</strong></p>\n\n<p data-end=\"398\" data-start=\"265\">Trọng t&acirc;m ch&iacute;nh l&agrave; việc <strong data-end=\"331\" data-start=\"289\">cho thu&ecirc; sản phẩm hoa với chi ph&iacute; giảm</strong>, kh&ocirc;ng phải b&aacute;n sản phẩm hay đưa ra chương tr&igrave;nh giảm gi&aacute; chung.</p>\n",
           "transcriptHtml": "<p data-end=\"203\" data-start=\"51\">The advertisement emphasizes that customers can <strong data-end=\"123\" data-start=\"99\">rent floral products</strong> for special events and pay only one-fifth of the original price for three days.</p>\n\n<p data-end=\"265\" data-start=\"205\"><strong data-end=\"265\" data-start=\"207\">Correct answer: A promotion for floral product rentals</strong></p>\n\n<p data-end=\"401\" data-start=\"267\">The main focus is on renting floral products at a reduced cost, not on selling them or offering a general discount.</p>\n"
@@ -6844,7 +6844,7 @@
             },
             {
               "letter": "D",
-              "text": "ecember 11th",
+              "text": "December 11th",
               "raw": "December 11th",
               "isCorrect": false
             }
@@ -7050,8 +7050,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "n assistant professor",
+              "letter": "D",
+              "text": "An assistant professor",
               "raw": "An assistant professor",
               "isCorrect": false
             }
@@ -7069,8 +7069,8 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "C",
-              "text": "all Ms. Cheryl Shaw",
+              "letter": "A",
+              "text": "Call Ms. Cheryl Shaw",
               "raw": "Call Ms. Cheryl Shaw",
               "isCorrect": true
             },
@@ -7082,7 +7082,7 @@
             },
             {
               "letter": "C",
-              "text": "ontact Philip Ferguson",
+              "text": "Contact Philip Ferguson",
               "raw": "Contact Philip Ferguson",
               "isCorrect": false
             },
@@ -7093,7 +7093,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "C",
+          "correctAnswer": "A",
           "explanationHtml": "<p>The dean says:<br data-end=\"904\" data-start=\"901\" />\n&ldquo;&hellip;please contact my secretary, <strong data-end=\"954\" data-start=\"935\">Ms. Cheryl Shaw</strong>&hellip; You can reach her at (492) 684-2950 or email her&hellip;&rdquo;</p>\n\n<p>This means that if you need to contact someone, you should reach the principal&#39;s secretary, Ms. Cheryl Shaw, via the provided phone number or email.</p>\n",
           "explanationViHtml": "<p data-end=\"153\" data-start=\"30\">Hiệu trưởng n&oacute;i:<br data-end=\"49\" data-start=\"46\" />\n<strong data-end=\"151\" data-start=\"49\">&ldquo;&hellip;please contact my secretary, Ms. Cheryl Shaw&hellip; You can reach her at (492) 684-2950 or email her&hellip;&rdquo;</strong></p>\n\n<p data-end=\"302\" data-start=\"155\">Điều n&agrave;y c&oacute; nghĩa l&agrave; nếu cần li&ecirc;n hệ, bạn n&ecirc;n li&ecirc;n hệ với thư k&yacute; của hiệu trưởng, c&ocirc; Cheryl Shaw, qua số điện thoại được cung cấp hoặc qua email.</p>\n",
           "transcriptHtml": "<p>The dean says:<br data-end=\"904\" data-start=\"901\" />\n&ldquo;&hellip;please contact my secretary, <strong data-end=\"954\" data-start=\"935\">Ms. Cheryl Shaw</strong>&hellip; You can reach her at (492) 684-2950 or email her&hellip;&rdquo;</p>\n\n<p>This means that if you need to contact someone, you should reach the principal&#39;s secretary, Ms. Cheryl Shaw, via the provided phone number or email.</p>\n"
@@ -7160,14 +7160,14 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ll staff members including part-time workers",
+              "letter": "B",
+              "text": "All staff members including part-time workers",
               "raw": "All staff members including part-time workers",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ll staff members excluding part-time workers",
+              "letter": "C",
+              "text": "All staff members excluding part-time workers",
               "raw": "All staff members excluding part-time workers",
               "isCorrect": true
             },
@@ -7178,7 +7178,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p>The announcement clearly states: <em data-end=\"327\" data-start=\"223\">&ldquo;The form must be filled out by all employees of the Treewood Hotel (part-time workers are excluded).&rdquo;</em><br data-end=\"330\" data-start=\"327\" />\nThis means every employee must complete it <strong data-end=\"383\" data-start=\"373\">except</strong> part-time workers.</p>\n",
           "explanationViHtml": "<p data-end=\"158\" data-start=\"30\">Th&ocirc;ng b&aacute;o ghi r&otilde;:<br data-end=\"50\" data-start=\"47\" />\n<strong data-end=\"156\" data-start=\"50\">&ldquo;The form must be filled out by all employees of the Treewood Hotel (part-time workers are excluded).&rdquo;</strong></p>\n\n<p data-end=\"275\" data-start=\"160\">Điều n&agrave;y c&oacute; nghĩa l&agrave; tất cả nh&acirc;n vi&ecirc;n của kh&aacute;ch sạn phải điền v&agrave;o mẫu đơn, <strong data-end=\"272\" data-start=\"235\">ngoại trừ nh&acirc;n vi&ecirc;n b&aacute;n thời gian</strong>.</p>\n",
           "transcriptHtml": "<p>The announcement clearly states: <em data-end=\"327\" data-start=\"223\">&ldquo;The form must be filled out by all employees of the Treewood Hotel (part-time workers are excluded).&rdquo;</em><br data-end=\"330\" data-start=\"327\" />\nThis means every employee must complete it <strong data-end=\"383\" data-start=\"373\">except</strong> part-time workers.</p>\n"
@@ -7308,8 +7308,8 @@
               "isCorrect": false
             },
             {
-              "letter": "C",
-              "text": "hallenge",
+              "letter": "B",
+              "text": "challenge",
               "raw": "challenge",
               "isCorrect": false
             },
@@ -7663,8 +7663,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "discount on the next purchase of a vehicle",
+              "letter": "B",
+              "text": "A discount on the next purchase of a vehicle",
               "raw": "A discount on the next purchase of a vehicle",
               "isCorrect": false
             },
@@ -7695,7 +7695,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n inexperienced salesperson",
+              "text": "An inexperienced salesperson",
               "raw": "An inexperienced salesperson",
               "isCorrect": true
             },
@@ -7854,7 +7854,7 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n average number of tourists dealing with the agency every year",
+              "text": "An average number of tourists dealing with the agency every year",
               "raw": "An average number of tourists dealing with the agency every year",
               "isCorrect": false
             },

@@ -95,7 +95,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s excite as",
+            "text": "as excite as",
             "raw": "as excite as",
             "isCorrect": false
           },
@@ -134,20 +134,20 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "B",
-            "text": "ig",
+            "letter": "A",
+            "text": "big",
             "raw": "big",
             "isCorrect": false
           },
           {
             "letter": "B",
-            "text": "igger",
+            "text": "bigger",
             "raw": "bigger",
             "isCorrect": true
           },
           {
-            "letter": "B",
-            "text": "iggest",
+            "letter": "C",
+            "text": "biggest",
             "raw": "biggest",
             "isCorrect": false
           },
@@ -362,8 +362,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "onveniently",
+            "letter": "A",
+            "text": "conveniently",
             "raw": "conveniently",
             "isCorrect": false
           },
@@ -550,8 +550,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "uter",
+            "letter": "A",
+            "text": "cuter",
             "raw": "cuter",
             "isCorrect": true
           },
@@ -574,7 +574,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "C",
+        "correctAnswer": "A",
         "explanationHtml": "<b>Detailed Explanation:</b><br>The blank in the sentence 'A kitten is … than a puppy.' requires a comparative adjective because we are comparing two things: a kitten and a puppy. The adjective 'cute' forms its comparative by adding '-r' or '-er' (cuter), not by using 'more' before it. We do not use 'more' with adjectives that already have the '-er' ending.<br><ul><li><b>cuter</b> (adjective (comparative)): Comparative form of 'cute', used to compare two things.</li><li><b>more cuter</b> (incorrect comparative): Incorrect double comparative. 'Cuter' is already comparative, so 'more' is not needed.</li><li><b>more cutly</b> (incorrect word): 'Cutly' is not a correct word in English. The correct adjective is 'cute'.</li><li><b>most cuter</b> (incorrect superlative/comparative): Incorrect superlative and comparative mix. 'Most' is used for superlatives, not comparatives.</li></ul><b>Related structure or vocabulary:</b> Comparative adjectives: For short adjectives (one syllable or two syllables ending in -y), add '-er' to form the comparative (e.g., 'cute' → 'cuter'). Do not use 'more' with these adjectives.<br><br>",
         "explanationViHtml": "<b>Giải thích chi tiết:</b><br>Chỗ trống trong câu 'A kitten is … than a puppy.' cần một tính từ so sánh hơn vì chúng ta đang so sánh hai đối tượng: một chú mèo con và một chú chó con. Tính từ 'cute' (dễ thương) khi chuyển sang so sánh hơn sẽ thêm '-r' hoặc '-er' thành 'cuter', không dùng 'more' phía trước. Không dùng 'more' với các tính từ đã có đuôi '-er'.<br><ul><li><b>cuter</b> (tính từ (so sánh hơn)): Dạng so sánh hơn của 'cute', dùng để so sánh hai đối tượng.</li><li><b>more cuter</b> (so sánh hơn sai): Sai vì là so sánh kép. 'Cuter' đã là so sánh hơn nên không cần thêm 'more'.</li><li><b>more cutly</b> (từ sai): 'Cutly' không phải là từ đúng trong tiếng Anh. Tính từ đúng là 'cute'.</li><li><b>most cuter</b> (so sánh nhất/so sánh hơn sai): Sai vì kết hợp sai giữa so sánh nhất và so sánh hơn. 'Most' dùng cho so sánh nhất, không dùng với so sánh hơn.</li></ul><b>Cấu trúc và từ vựng:</b> Tính từ so sánh hơn: Với các tính từ ngắn (1 âm tiết hoặc 2 âm tiết kết thúc bằng -y), thêm '-er' để tạo dạng so sánh hơn (ví dụ: 'cute' → 'cuter'). Không dùng 'more' với các tính từ này.<br><br><b>Tạm dịch:</b> A kitten is cuter than a puppy. → Một chú mèo con dễ thương hơn một chú chó con.",
         "transcriptHtml": "<b>Detailed Explanation:</b><br>The blank in the sentence 'A kitten is … than a puppy.' requires a comparative adjective because we are comparing two things: a kitten and a puppy. The adjective 'cute' forms its comparative by adding '-r' or '-er' (cuter), not by using 'more' before it. We do not use 'more' with adjectives that already have the '-er' ending.<br><ul><li><b>cuter</b> (adjective (comparative)): Comparative form of 'cute', used to compare two things.</li><li><b>more cuter</b> (incorrect comparative): Incorrect double comparative. 'Cuter' is already comparative, so 'more' is not needed.</li><li><b>more cutly</b> (incorrect word): 'Cutly' is not a correct word in English. The correct adjective is 'cute'.</li><li><b>most cuter</b> (incorrect superlative/comparative): Incorrect superlative and comparative mix. 'Most' is used for superlatives, not comparatives.</li></ul><b>Related structure or vocabulary:</b> Comparative adjectives: For short adjectives (one syllable or two syllables ending in -y), add '-er' to form the comparative (e.g., 'cute' → 'cuter'). Do not use 'more' with these adjectives.<br><br>"
@@ -744,8 +744,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "rier",
+            "letter": "A",
+            "text": "drier",
             "raw": "drier",
             "isCorrect": true
           },
@@ -768,7 +768,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "A",
         "explanationHtml": "<b>Detailed Explanation:</b><br>The blank in the sentence 'A desert is … than a jungle.' requires a comparative adjective to compare the dryness of a desert and a jungle. The adjective 'dry' forms its comparative as 'drier' (one-syllable adjectives ending in 'y' change 'y' to 'i' and add 'er').<br><ul><li><b>drier</b> (adjective (comparative)): Comparative form of 'dry', used to compare two things.</li><li><b>more drier</b> (adjective (incorrect comparative)): Incorrect double comparative; 'drier' is already comparative, so 'more' is not needed.</li><li><b>more dry</b> (adjective (incorrect comparative)): Incorrect; for one-syllable adjectives like 'dry', we use '-er' not 'more'.</li><li><b>more dryly</b> (adverb (incorrect form)): 'Dryly' is an adverb, not an adjective, so it cannot be used to compare nouns.</li></ul><b>Related structure or vocabulary:</b> Comparative adjectives: For one-syllable adjectives ending in 'y', change 'y' to 'i' and add 'er' (dry → drier). Structure: [A] is [comparative adjective] than [B].<br><br>",
         "explanationViHtml": "<b>Giải thích chi tiết:</b><br>Chỗ trống trong câu 'A desert is … than a jungle.' cần một tính từ so sánh hơn để so sánh độ khô giữa sa mạc và rừng rậm. Tính từ 'dry' (khô) khi chuyển sang so sánh hơn sẽ là 'drier' (các tính từ một âm tiết kết thúc bằng 'y' sẽ đổi 'y' thành 'i' và thêm 'er').<br><ul><li><b>drier</b> (tính từ (so sánh hơn)): Dạng so sánh hơn của 'dry', dùng để so sánh hai sự vật.</li><li><b>more drier</b> (tính từ (so sánh hơn sai)): Sai vì đây là dạng so sánh kép; 'drier' đã là so sánh hơn nên không cần thêm 'more'.</li><li><b>more dry</b> (tính từ (so sánh hơn sai)): Sai; với tính từ một âm tiết như 'dry', ta dùng '-er' thay vì 'more'.</li><li><b>more dryly</b> (trạng từ (dạng sai)): 'Dryly' là trạng từ, không phải tính từ nên không dùng để so sánh danh từ.</li></ul><b>Cấu trúc và từ vựng:</b> So sánh hơn của tính từ: Với tính từ một âm tiết kết thúc bằng 'y', đổi 'y' thành 'i' và thêm 'er' (dry → drier). Cấu trúc: [A] is [tính từ so sánh hơn] than [B].<br><br><b>Tạm dịch:</b> A desert is drier than a jungle. --> Một sa mạc thì khô hơn một khu rừng.",
         "transcriptHtml": "<b>Detailed Explanation:</b><br>The blank in the sentence 'A desert is … than a jungle.' requires a comparative adjective to compare the dryness of a desert and a jungle. The adjective 'dry' forms its comparative as 'drier' (one-syllable adjectives ending in 'y' change 'y' to 'i' and add 'er').<br><ul><li><b>drier</b> (adjective (comparative)): Comparative form of 'dry', used to compare two things.</li><li><b>more drier</b> (adjective (incorrect comparative)): Incorrect double comparative; 'drier' is already comparative, so 'more' is not needed.</li><li><b>more dry</b> (adjective (incorrect comparative)): Incorrect; for one-syllable adjectives like 'dry', we use '-er' not 'more'.</li><li><b>more dryly</b> (adverb (incorrect form)): 'Dryly' is an adverb, not an adjective, so it cannot be used to compare nouns.</li></ul><b>Related structure or vocabulary:</b> Comparative adjectives: For one-syllable adjectives ending in 'y', change 'y' to 'i' and add 'er' (dry → drier). Structure: [A] is [comparative adjective] than [B].<br><br>"
@@ -865,7 +865,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s warm as",
+            "text": "as warm as",
             "raw": "as warm as",
             "isCorrect": false
           },
@@ -905,7 +905,7 @@
         "choices": [
           {
             "letter": "A",
-            "text": "s sweet as",
+            "text": "as sweet as",
             "raw": "as sweet as",
             "isCorrect": false
           },

@@ -1,22 +1,26 @@
 {
-  "name": "MiHi TOEIC – Luyện Thi TOEIC Online 2026",
+  "id": "/",
+  "name": "MiHi TOEIC – Luyện thi TOEIC",
   "short_name": "MiHi TOEIC",
-  "description": "Nền tảng luyện thi TOEIC trực tuyến hiện đại do Minh Hiếu thiết kế",
+  "lang": "vi",
+  "description": "Luyện tập, thi thử và theo dõi tiến độ TOEIC.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#5648ee",
-  "orientation": "portrait",
+  "background_color": "#f6f7fc",
+  "theme_color": "#5343cb",
   "icons": [
     {
-      "src": "https://estudyme.com/images/icon/estudyme/favicon.png",
+      "src": "/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "https://estudyme.com/images/icon/estudyme/favicon.png",
+      "src": "/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

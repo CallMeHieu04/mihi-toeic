@@ -64,8 +64,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "new property manager was recently appointed.",
+              "letter": "B",
+              "text": "A new property manager was recently appointed.",
               "raw": "A new property manager was recently appointed.",
               "isCorrect": false
             },
@@ -107,19 +107,19 @@
           "choices": [
             {
               "letter": "A",
-              "text": "glass artisan",
+              "text": "A glass artisan",
               "raw": "A glass artisan",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n art instructor",
+              "letter": "B",
+              "text": "An art instructor",
               "raw": "An art instructor",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "lifeguard at a beach",
+              "letter": "C",
+              "text": "A lifeguard at a beach",
               "raw": "A lifeguard at a beach",
               "isCorrect": false
             },
@@ -130,7 +130,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">Ms. Seang is leading a mosaic workshop and discusses having enough materials for participants to create artwork. This strongly suggests that she teaches or conducts art workshops.</p>\n",
           "explanationViHtml": "<p style=\"text-align: justify;\">C&ocirc; Seang đang hướng dẫn một buổi workshop về tranh gh&eacute;p mosaic v&agrave; thảo luận về việc chuẩn bị đủ vật liệu để người tham gia c&oacute; thể s&aacute;ng tạo t&aacute;c phẩm nghệ thuật. Điều n&agrave;y cho thấy rất r&otilde; rằng c&ocirc; ấy giảng dạy hoặc tổ chức c&aacute;c workshop nghệ thuật.</p>\n",
           "transcriptHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">Ms. Seang is leading a mosaic workshop and discusses having enough materials for participants to create artwork. This strongly suggests that she teaches or conducts art workshops.</p>\n"
@@ -246,8 +246,8 @@
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "ssist in decorating the office",
+              "letter": "D",
+              "text": "Assist in decorating the office",
               "raw": "Assist in decorating the office",
               "isCorrect": false
             }
@@ -314,13 +314,13 @@
           "choices": [
             {
               "letter": "A",
-              "text": "member of the town council",
+              "text": "A member of the town council",
               "raw": "A member of the town council",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "n organizer of events",
+              "letter": "B",
+              "text": "An organizer of events",
               "raw": "An organizer of events",
               "isCorrect": false
             },
@@ -410,8 +410,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "protective carrying case is included with it.",
+              "letter": "C",
+              "text": "A protective carrying case is included with it.",
               "raw": "A protective carrying case is included with it.",
               "isCorrect": true
             },
@@ -422,7 +422,7 @@
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "C",
           "explanationHtml": "<p>“Additionally, every Belter telescope comes with a padded carrying case.” =&gt;&nbsp;This is an item included with the product.</p>\n",
           "explanationViHtml": "<p>&ldquo;Additionally, every Belter telescope comes with a padded carrying case.&rdquo; =&gt;&nbsp;Đ&acirc;y l&agrave; một vật phẩm đi k&egrave;m với sản phẩm.</p>\n",
           "transcriptHtml": "<p>“Additionally, every Belter telescope comes with a padded carrying case.” =&gt;&nbsp;This is an item included with the product.</p>\n"
@@ -521,30 +521,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "vacant position will be filled.",
+              "text": "A vacant position will be filled.",
               "raw": "A vacant position will be filled.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "new product will be released.",
+              "letter": "B",
+              "text": "A new product will be released.",
               "raw": "A new product will be released.",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "meeting with a client will be held.",
+              "letter": "C",
+              "text": "A meeting with a client will be held.",
               "raw": "A meeting with a client will be held.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "website redesign project will start.",
+              "letter": "D",
+              "text": "A website redesign project will start.",
               "raw": "A website redesign project will start.",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p style=\"text-align: justify;\">“our newest graphic design software application is scheduled for release on April 2.” =&gt;&nbsp;Therefore, the event planned for April 2 is the launch of a new software product.</p>\n",
           "explanationViHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">&ldquo;our newest graphic design software application is scheduled for release on April 2.&rdquo; =&gt; V&igrave; vậy, sự kiện được l&ecirc;n kế hoạch v&agrave;o ng&agrave;y 2 th&aacute;ng 4 l&agrave; việc ra mắt một sản phẩm phần mềm mới.</p>\n",
           "transcriptHtml": "<p style=\"text-align: justify;\">“our newest graphic design software application is scheduled for release on April 2.” =&gt;&nbsp;Therefore, the event planned for April 2 is the launch of a new software product.</p>\n"
@@ -557,31 +557,31 @@
           "audioUrl": "",
           "choices": [
             {
-              "letter": "B",
-              "text": "y contacting Ms. Viswan by phone",
+              "letter": "A",
+              "text": "By contacting Ms. Viswan by phone",
               "raw": "By contacting Ms. Viswan by phone",
               "isCorrect": false
             },
             {
               "letter": "B",
-              "text": "y responding to Mr. Delpit’s e-mail",
+              "text": "By responding to Mr. Delpit’s e-mail",
               "raw": "By responding to Mr. Delpit’s e-mail",
               "isCorrect": false
             },
             {
-              "letter": "B",
-              "text": "y visiting the Hamerkoptech website",
+              "letter": "C",
+              "text": "By visiting the Hamerkoptech website",
               "raw": "By visiting the Hamerkoptech website",
               "isCorrect": true
             },
             {
-              "letter": "B",
-              "text": "y getting in touch with the customer service team",
+              "letter": "D",
+              "text": "By getting in touch with the customer service team",
               "raw": "By getting in touch with the customer service team",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "B",
+          "correctAnswer": "C",
           "explanationHtml": "<p style=\"text-align: justify;\">Additional information about this program can be found on Hamerkoptech’s recently updated website, www.hamerkoptech.co.nz. =&gt; You can also subscribe to our weekly newsletter there by following the directions provided on the homepage.</p>\n",
           "explanationViHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">Th&ocirc;ng tin bổ sung về chương tr&igrave;nh n&agrave;y c&oacute; thể được t&igrave;m thấy tr&ecirc;n trang web vừa được cập nhật của Hamerkoptech tại www.hamerkoptech.co.nz. =&gt; Bạn cũng c&oacute; thể đăng k&yacute; nhận bản tin hằng tuần của ch&uacute;ng t&ocirc;i tại đ&oacute; bằng c&aacute;ch l&agrave;m theo c&aacute;c hướng dẫn được cung cấp tr&ecirc;n trang chủ.</p>\n",
           "transcriptHtml": "<p style=\"text-align: justify;\">Additional information about this program can be found on Hamerkoptech’s recently updated website, www.hamerkoptech.co.nz. =&gt; You can also subscribe to our weekly newsletter there by following the directions provided on the homepage.</p>\n"
@@ -728,30 +728,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "client of Karning Creative Designs",
+              "text": "A client of Karning Creative Designs",
               "raw": "A client of Karning Creative Designs",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "business owner",
+              "letter": "B",
+              "text": "A business owner",
               "raw": "A business owner",
               "isCorrect": true
             },
             {
-              "letter": "A",
-              "text": "photographer",
+              "letter": "C",
+              "text": "A photographer",
               "raw": "A photographer",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "real estate professional",
+              "letter": "D",
+              "text": "A real estate professional",
               "raw": "A real estate professional",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p>“Karning Creative Designs started ten years ago as a small two-person business operating from the home of its founder and current CEO, Shirin Navani.” =&gt;&nbsp;Since she is the founder and current CEO, Ms. Navani is most likely the business owner.</p>\n",
           "explanationViHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">&ldquo;Karning Creative Designs started ten years ago as a small two-person business operating from the home of its founder and current CEO, Shirin Navani.&rdquo; =&gt; V&igrave; b&agrave; l&agrave; người s&aacute;ng lập v&agrave; CEO hiện tại, n&ecirc;n b&agrave; Navani rất c&oacute; khả năng l&agrave; chủ sở hữu doanh nghiệp.</p>\n",
           "transcriptHtml": "<p>“Karning Creative Designs started ten years ago as a small two-person business operating from the home of its founder and current CEO, Shirin Navani.” =&gt;&nbsp;Since she is the founder and current CEO, Ms. Navani is most likely the business owner.</p>\n"
@@ -813,8 +813,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "vailability to work on weekends",
+              "letter": "C",
+              "text": "Availability to work on weekends",
               "raw": "Availability to work on weekends",
               "isCorrect": false
             },
@@ -839,30 +839,30 @@
           "choices": [
             {
               "letter": "A",
-              "text": "n application form will become accessible.",
+              "text": "An application form will become accessible.",
               "raw": "An application form will become accessible.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "graphic designer will move to a new location.",
+              "letter": "B",
+              "text": "A graphic designer will move to a new location.",
               "raw": "A graphic designer will move to a new location.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "project will start.",
+              "letter": "C",
+              "text": "A project will start.",
               "raw": "A project will start.",
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "deadline will occur.",
+              "letter": "D",
+              "text": "A deadline will occur.",
               "raw": "A deadline will occur.",
               "isCorrect": true
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "D",
           "explanationHtml": "<p>“Applications must be submitted by March 31.” =&gt;&nbsp;This means March 31 is the application deadline.</p>\n",
           "explanationViHtml": "<p data-pm-slice=\"0 0 []\">&ldquo;Applications must be submitted by March 31.&rdquo; =&gt; Điều n&agrave;y c&oacute; nghĩa l&agrave; ng&agrave;y 31 th&aacute;ng 3 l&agrave; hạn ch&oacute;t nộp hồ sơ.</p>\n",
           "transcriptHtml": "<p>“Applications must be submitted by March 31.” =&gt;&nbsp;This means March 31 is the application deadline.</p>\n"
@@ -1088,8 +1088,8 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ccount holders belonging to a specific age range",
+              "letter": "B",
+              "text": "Account holders belonging to a specific age range",
               "raw": "Account holders belonging to a specific age range",
               "isCorrect": true
             },
@@ -1100,13 +1100,13 @@
               "isCorrect": false
             },
             {
-              "letter": "A",
-              "text": "ll of Mr. Kubelski’s clients",
+              "letter": "D",
+              "text": "All of Mr. Kubelski’s clients",
               "raw": "All of Mr. Kubelski’s clients",
               "isCorrect": false
             }
           ],
-          "correctAnswer": "A",
+          "correctAnswer": "B",
           "explanationHtml": "<p style=\"text-align: justify;\">“I need to email account holders between the ages of 55 and 65 to invite them to speak with a retirement planning specialist.” =&gt;&nbsp;He wants to email account holders between 55 and 65 years old about retirement planning.</p>\n",
           "explanationViHtml": "<p data-pm-slice=\"0 0 []\" style=\"text-align: justify;\">&ldquo;I need to email account holders between the ages of 55 and 65 to invite them to speak with a retirement planning specialist.&rdquo; =&gt; Anh ấy muốn gửi email cho c&aacute;c chủ t&agrave;i khoản từ 55 đến 65 tuổi về kế hoạch nghỉ hưu.</p>\n",
           "transcriptHtml": "<p style=\"text-align: justify;\">“I need to email account holders between the ages of 55 and 65 to invite them to speak with a retirement planning specialist.” =&gt;&nbsp;He wants to email account holders between 55 and 65 years old about retirement planning.</p>\n"
@@ -1125,14 +1125,14 @@
               "isCorrect": true
             },
             {
-              "letter": "C",
-              "text": "reate an account",
+              "letter": "B",
+              "text": "Create an account",
               "raw": "Create an account",
               "isCorrect": false
             },
             {
               "letter": "C",
-              "text": "ompose an email",
+              "text": "Compose an email",
               "raw": "Compose an email",
               "isCorrect": false
             },

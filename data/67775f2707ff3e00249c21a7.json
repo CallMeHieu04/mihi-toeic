@@ -2018,8 +2018,8 @@
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "esigns",
+            "letter": "C",
+            "text": "designs",
             "raw": "designs",
             "isCorrect": false
           },
@@ -2166,8 +2166,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "C",
-            "text": "ommented",
+            "letter": "A",
+            "text": "commented",
             "raw": "commented",
             "isCorrect": false
           },
@@ -2326,8 +2326,8 @@
         "audioUrl": "",
         "choices": [
           {
-            "letter": "D",
-            "text": "ue to",
+            "letter": "A",
+            "text": "Due to",
             "raw": "Due to",
             "isCorrect": false
           },
@@ -2372,8 +2372,8 @@
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "pproximate",
+            "letter": "B",
+            "text": "approximate",
             "raw": "approximate",
             "isCorrect": false
           },
@@ -2407,13 +2407,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "rticles",
+            "text": "articles",
             "raw": "articles",
             "isCorrect": false
           },
           {
-            "letter": "D",
-            "text": "imensions",
+            "letter": "B",
+            "text": "dimensions",
             "raw": "dimensions",
             "isCorrect": true
           },
@@ -2430,7 +2430,7 @@
             "isCorrect": false
           }
         ],
-        "correctAnswer": "D",
+        "correctAnswer": "B",
         "explanationHtml": "<p>articles:&nbsp;a piece of writing about a particular subject in a newspaper or magazine, on a website, etc.<br />\ndimensions: a&nbsp;measurement in space, for example how high, wide or long something is<br />\nstyles:&nbsp;the particular way in which something is done<br />\nfigures:&nbsp;a number representing a particular amount, especially one given in official information</p>\n\n<p>=&gt; Answer B has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n",
         "explanationViHtml": "<div><b>articles:</b> một bài viết về một chủ đề cụ thể trên báo, tạp chí hoặc trang web.<br /><b>dimensions:</b> kích thước trong không gian, ví dụ như chiều cao, chiều rộng hoặc chiều dài của một vật.<br /><b>styles:</b> cách thức riêng biệt mà một việc gì đó được thực hiện.<br /><b>figures:</b> một con số đại diện cho một lượng cụ thể, đặc biệt là số liệu chính thức.<br /><br />=&gt; Đáp án B có ý nghĩa phù hợp nhất.<br /><b>=&gt; Chọn B</b></div>",
         "transcriptHtml": "<p>articles:&nbsp;a piece of writing about a particular subject in a newspaper or magazine, on a website, etc.<br />\ndimensions: a&nbsp;measurement in space, for example how high, wide or long something is<br />\nstyles:&nbsp;the particular way in which something is done<br />\nfigures:&nbsp;a number representing a particular amount, especially one given in official information</p>\n\n<p>=&gt; Answer B has the most suitable meaning.</p>\n\n<p><strong>=&gt; Choose B</strong></p>\n"
@@ -2447,25 +2447,25 @@
         "choices": [
           {
             "letter": "A",
-            "text": "dversely",
+            "text": "adversely",
             "raw": "adversely",
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "dversarial",
+            "letter": "B",
+            "text": "adversarial",
             "raw": "adversarial",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "dversary",
+            "letter": "C",
+            "text": "adversary",
             "raw": "adversary",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "dversity",
+            "letter": "D",
+            "text": "adversity",
             "raw": "adversity",
             "isCorrect": false
           }
@@ -2492,8 +2492,8 @@
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "ssorted",
+            "letter": "B",
+            "text": "assorted",
             "raw": "assorted",
             "isCorrect": false
           },

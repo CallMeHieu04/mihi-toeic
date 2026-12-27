@@ -94,6 +94,7 @@ const TOEIC_PARTS_INFO = [
 document.addEventListener('DOMContentLoaded', async () => {
   if (window.lucide) lucide.createIcons();
   initThemeMode();
+  Motion.bindSwipe(document.querySelector('.flashcard-scene'));
   initAuth();
   initStreak();
   initDailyReminders();
@@ -103,37 +104,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupKeyboardShortcuts();
 });
 
-// Load summary metadata from API
-async function loadInitialData() {
-  try {
-    const [testsResp, practiceResp] = await Promise.all([
-      fetch('/api/tests'),
-      fetch('/api/practice')
-    ]);
-
-    if (testsResp.ok) {
-      testsSummary = await testsResp.json();
-      renderFullTestsGrid();
-      renderSimulationGrid();
-      renderMiniTestsGrid();
-    }
-
-    if (practiceResp.ok) {
-      practiceSummary = await practiceResp.json();
-      renderPracticeGrid();
-      renderGrammarGrid();
-      renderVocabularyGrid();
-    }
-  } catch (err) {
-    console.error('Failed to load initial data:', err);
-  }
-}
-
 // ================= VIEW SWITCHER =================
-function showView(viewName) {
+function showView(viewName, catalogNavigation = false) {
+  const previousView = document.querySelector(".view-panel:not(.hidden)");
+  Studio.close();
+  if (previousView?.id === 'view-history' && viewName !== 'history') Journal.leave();
+  if (viewName !== 'notebook') Notebook.leave();
   if (viewName !== 'home' && !requireAuth('🔒 Vui lòng đăng nhập tài khoản để vào học, xem Dashboard hoặc Lịch sử!')) {
     return;
   }
+  if(viewName!=='settings') Preferences.leave();
   document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
 
@@ -152,10 +132,9 @@ function showView(viewName) {
   }
 
   if (viewName !== 'exam') {
-    if (examTimer) {
-      clearInterval(examTimer);
-      examTimer = null;
-    }
+    Drafts.leave();
+    if (viewName === 'home') Drafts.refresh();
+    stopExamTimer();
     if (window._examAudioAutoTimer) {
       clearTimeout(window._examAudioAutoTimer);
       window._examAudioAutoTimer = null;
@@ -172,6 +151,8 @@ function showView(viewName) {
   }
 
   if (viewName !== 'flashcard') {
+    flashcardLoad++;
+    clearTimeout(quizAdvanceTimer);
     if (window._fcAudioAutoTimer) {
       clearTimeout(window._fcAudioAutoTimer);
       window._fcAudioAutoTimer = null;
@@ -190,21 +171,29 @@ function showView(viewName) {
   }
 
   if (viewName === 'home' && typeof loadWrongVocab === 'function') {
+    if (document.getElementById('tab-btn-learning-path')?.classList.contains('active')) Learning.load();
     loadWrongVocab();
   }
 
-  const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b => 
+  const matchingNav = Array.from(document.querySelectorAll('.nav-btn')).find(b =>
     b.getAttribute('onclick')?.includes(viewName)
   );
   if (matchingNav) matchingNav.classList.add('active');
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!catalogNavigation) {
+    if (previousView !== targetView) {
+      window.scrollTo({top:0,behavior:'instant'});
+      // Never transform the containing block of a fixed toolbar.
+      if (viewName !== 'exam' && viewName !== 'flashcard') Motion.slide(targetView);
+    } else window.scrollTo({top:0,behavior:Motion.behavior()});
+  }
   if (window.lucide) lucide.createIcons();
 
   if (viewName === 'history') {
-    loadStudyHistory();
+    Journal.load();
   }
   if (viewName === 'dashboard') {
+    Learning.load(true);
     renderDashboardView();
   }
   if (viewName === 'settings' && typeof renderSettingsView === 'function') {
@@ -213,683 +202,24 @@ function showView(viewName) {
   updateStreakUI();
 }
 
-// Switch Category Tabs in Home View
-function switchTab(tabId, scrollToSection = false) {
-  showView('home');
-
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-
-  const btn = document.getElementById(`tab-btn-${tabId}`);
-  const content = document.getElementById(`tab-${tabId}`);
-  if (btn) btn.classList.add('active');
-  if (content) content.classList.remove('hidden');
-
-  if (window.lucide) lucide.createIcons();
-
-  if ((scrollToSection || tabId === 'vocabulary') && content) {
-    setTimeout(() => {
-      const rect = content.getBoundingClientRect();
-      const targetTop = window.pageYOffset + rect.top - 85;
-      window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-    }, 50);
-  }
-}
-
-// ================= RENDER HOMEPAGE GRIDS =================
-
-function renderSimulationGrid() {
-  const container = document.getElementById('simulation-grid');
-  const countBadge = document.getElementById('simulation-count');
-  if (!container) return;
-
-  const tests = testsSummary.full_tests || [];
-  if (countBadge) countBadge.textContent = `${tests.length} đề thi mô phỏng`;
-
-  container.innerHTML = tests.map((t, idx) => `
-    <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl border border-slate-200 transition-all flex flex-col justify-between group">
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-50 text-[#5648ee]">
-            Mô phỏng máy tính
-          </span>
-          <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-        </div>
-        <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-[#5648ee] transition mb-3">
-          ${t.name}
-        </h3>
-        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
-          Đầy đủ 7 Part (200 câu hỏi), thời gian 120 phút. Trải nghiệm giao diện thi thật trên máy tính chuẩn ETS TOEIC.
-        </p>
-        <div class="flex items-center gap-4 text-xs font-bold text-slate-500 mb-6">
-          <span class="flex items-center gap-1.5"><i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i> ${t.questionsNum || 200} câu</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-slate-400"></i> ${t.duration || 120} phút</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="monitor" class="w-4 h-4 text-[#5648ee]"></i> Thi máy</span>
-        </div>
-      </div>
-      <div class="pt-4 border-t border-slate-100">
-        <button onclick="startSimulationTest('${t.id}', '${t.name.trim()}')" class="w-full py-3 px-4 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
-          <i data-lucide="play" class="w-4 h-4 fill-current"></i> Bắt đầu thi mô phỏng
-        </button>
-      </div>
-    </div>
-  `).join('');
-
-  if (window.lucide) lucide.createIcons();
-}
-
-async function startSimulationTest(testId, testTitle) {
-  isSimulationMode = true;
-  activeSimulationPart = 1;
-  isSimulationPaused = false;
-  await startTest(testId, testTitle, false, true);
-}
-
-function renderFullTestsGrid() {
-  const container = document.getElementById('fulltest-grid');
-  const countBadge = document.getElementById('fulltest-count');
-  if (!container) return;
-
-  const tests = testsSummary.full_tests || [];
-  if (countBadge) countBadge.textContent = `${tests.length} đề thi`;
-
-  container.innerHTML = tests.map((t, idx) => `
-    <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl border border-slate-200 transition-all flex flex-col justify-between group">
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 text-[#5648ee]">
-            Full Test
-          </span>
-          <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-        </div>
-        <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-[#5648ee] transition mb-3">
-          ${t.name}
-        </h3>
-        <div class="flex items-center gap-4 text-xs font-bold text-slate-500 mb-6">
-          <span class="flex items-center gap-1.5"><i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i> ${t.questionsNum || 200} câu</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-slate-400"></i> ${t.duration || 120} phút</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="headphones" class="w-4 h-4 text-slate-400"></i> LC & RC</span>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-        <button onclick="startTest('${t.id}', '${t.name}', false)" class="py-2.5 px-4 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-1.5">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Thi thử
-        </button>
-        <button onclick="startTest('${t.id}', '${t.name}', true)" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Luyện tập
-        </button>
-      </div>
-    </div>
-  `).join('');
-
-  if (window.lucide) lucide.createIcons();
-}
-
-function renderMiniTestsGrid() {
-  const container = document.getElementById('minitest-grid');
-  const countBadge = document.getElementById('minitest-count');
-  if (!container) return;
-
-  const tests = testsSummary.mini_tests || [];
-  if (countBadge) countBadge.textContent = `${tests.length} đề thi`;
-
-  container.innerHTML = tests.map((t, idx) => `
-    <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl border border-slate-200 transition-all flex flex-col justify-between group">
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-orange-50 text-orange-700">
-            Mini Test
-          </span>
-          <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-        </div>
-        <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-orange-600 transition mb-3">
-          ${t.name}
-        </h3>
-        <div class="flex items-center gap-4 text-xs font-bold text-slate-500 mb-6">
-          <span class="flex items-center gap-1.5"><i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i> ${t.questionsNum || 100} câu</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-slate-400"></i> ${t.duration || 60} phút</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="zap" class="w-4 h-4 text-orange-500"></i> Nhanh</span>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-        <button onclick="startTest('${t.id}', '${t.name}', false)" class="py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/20 transition flex items-center justify-center gap-1.5">
-          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Thi thử
-        </button>
-        <button onclick="startTest('${t.id}', '${t.name}', true)" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
-          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Luyện tập
-        </button>
-      </div>
-    </div>
-  `).join('');
-
-  if (window.lucide) lucide.createIcons();
-}
-
-function renderPracticeGrid() {
-  const container = document.getElementById('practice-grid');
-  if (!container) return;
-
-  const parts = (practiceSummary || []).filter(p => p.slug && p.slug.startsWith('part-'));
-
-  container.innerHTML = parts.map(p => {
-    const testsCount = p.testsCount || (p.tests && p.tests.length) || (p.subTopics && p.subTopics.length) || 25;
-    const lessonsCount = p.lessonsCount || (p.lessons && p.lessons.length) || 4;
-
-    return `
-      <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200 hover:border-indigo-300 hover:shadow-xl transition-all flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-[#5648ee] flex items-center justify-center font-black text-base shadow-xs group-hover:bg-[#5648ee] group-hover:text-white transition">
-              ${p.partNumber ? `P${p.partNumber}` : (p.slug.split('-')[1]?.toUpperCase() || 'P')}
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
-              ${p.badge || 'TOEIC'}
-            </span>
-          </div>
-          <h3 class="text-xl font-black text-slate-900 mb-2 group-hover:text-[#5648ee] transition">${p.name}</h3>
-          <p class="text-xs text-slate-500 leading-relaxed mb-5 line-clamp-2">${p.description}</p>
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-600 mb-5 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-            <span class="flex items-center gap-1 text-[#5648ee]"><i data-lucide="award" class="w-3.5 h-3.5"></i> ${testsCount} đề</span> • 
-            <span class="flex items-center gap-1 text-emerald-600"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> ${lessonsCount} bài lý thuyết</span>
-          </div>
-        </div>
-        <button onclick="openPracticeSubtopicsModal('${p.slug}')" class="w-full py-3 rounded-2xl bg-indigo-50 hover:bg-[#5648ee] hover:text-white text-[#5648ee] font-extrabold text-xs transition flex items-center justify-center gap-2 shadow-xs">
-          Vào luyện tập phần này <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
-      </div>
-    `;
-  }).join('');
-
-  if (window.lucide) lucide.createIcons();
-}
-
-function renderGrammarGrid() {
-  const container = document.getElementById('grammar-grid');
-  if (!container) return;
-
-  const grammar = (practiceSummary || []).find(p => p.slug === 'grammar');
-  const topics = grammar ? (grammar.topics || grammar.subTopics || []) : [];
-
-  container.innerHTML = topics.map((g, idx) => {
-    const testCount = (g.tests && g.tests.length) || g.practiceCount || 4;
-    const qCount = g.totalQuestions || (testCount * 20);
-
-    return `
-      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 hover:shadow-xl hover:border-emerald-300 transition-all flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Chuyên đề ${idx + 1}</span>
-            <span class="text-xs font-bold text-slate-400">Ngữ pháp TOEIC</span>
-          </div>
-          <h4 class="font-extrabold text-lg text-slate-900 group-hover:text-emerald-700 transition mb-2">${g.name}</h4>
-          <p class="text-xs text-slate-500 line-clamp-2">Lý thuyết, quy tắc trọng tâm, cấu trúc câu và các bẫy thường gặp.</p>
-          
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-600 my-4 bg-emerald-50/70 p-2.5 rounded-2xl border border-emerald-100">
-            <span class="flex items-center gap-1 text-emerald-700"><i data-lucide="award" class="w-3.5 h-3.5"></i> ${testCount} bài tập</span> • 
-            <span class="flex items-center gap-1 text-slate-600"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> ${qCount} câu hỏi</span>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2 mt-2 pt-4 border-t border-slate-100">
-          <button onclick="openLessonReader('${g.id}', '${g.name.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Lý thuyết
-          </button>
-          <button onclick="openGrammarTopicModal('${g.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
-            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Luyện tập
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  if (window.lucide) lucide.createIcons();
-}
-
-function renderVocabularyGrid() {
-  const container = document.getElementById('vocabulary-grid');
-  if (!container) return;
-
-  const vocabData = (practiceSummary || []).find(p => p.slug === 'vocabulary');
-  const byTopic = (vocabData && vocabData.byTopic) || [];
-  const byPart = (vocabData && vocabData.byPart) || [];
-
-  container.innerHTML = `
-    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 col-span-full">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
-        <div>
-          <h3 class="text-2xl font-black text-slate-900">Kho Từ Vựng TOEIC Ăn Điểm 2026</h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Đầy đủ 48 chủ đề kinh doanh/đời sống cốt lõi và 6 bộ từ vựng phân loại theo từng Part.</p>
-        </div>
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
-          <button id="vocab-tab-topics-btn" onclick="switchVocabSubTab('topics')" class="px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-[#5648ee] shadow-xs transition">
-            48 Chủ đề (${byTopic.length})
-          </button>
-          <button id="vocab-tab-parts-btn" onclick="switchVocabSubTab('parts')" class="px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
-            Theo Part (${byPart.length})
-          </button>
-        </div>
-      </div>
-
-      <!-- 48 Topics Grid -->
-      <div id="vocab-topics-content" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        ${byTopic.map((t, idx) => `
-          <div class="p-4 rounded-2xl bg-slate-50/80 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition flex flex-col justify-between group">
-            <div>
-              <div class="flex items-center justify-between text-[11px] font-black text-slate-400 mb-2">
-                <span>#${String(idx + 1).padStart(2, '0')}</span>
-                <span class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">${t.questionsNum || 12} từ</span>
-              </div>
-              <div class="font-extrabold text-base text-slate-900 group-hover:text-[#5648ee] transition mb-1">${t.name}</div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
-              <button onclick="startFlashcardSession('${t.id}', '${t.name.replace(/'/g, "\\'")}')" class="py-2.5 px-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs shadow-indigo-500/20" title="Lật thẻ xem nghĩa, phát âm & ví dụ">
-                <i data-lucide="layers" class="w-3.5 h-3.5"></i> Flashcard
-              </button>
-              <button onclick="startVocabQuizDirectly('${t.id}', '${t.name.replace(/'/g, "\\'")}')" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1" title="Làm bài kiểm tra từ vựng">
-                <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#5648ee]"></i> Kiểm tra
-              </button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-
-      <!-- By Part Grid -->
-      <div id="vocab-parts-content" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
-        ${byPart.map((p, idx) => `
-          <div class="p-6 rounded-2xl bg-slate-50/80 hover:bg-orange-50/70 border border-slate-200 hover:border-orange-300 transition flex flex-col justify-between group">
-            <div>
-              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-orange-100 text-orange-800 mb-3">Từ vựng TOEIC</span>
-              <div class="font-black text-xl text-slate-900 group-hover:text-orange-600 transition mb-2">${p.name}</div>
-              <div class="text-xs font-bold text-slate-500 mb-4">${p.questionsNum || 200} câu hỏi trắc nghiệm từ vựng chuyên sâu</div>
-            </div>
-            <div class="grid grid-cols-2 gap-3 mt-2">
-              <button onclick="startFlashcardSession('${p.id}', 'Từ vựng ${p.name.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-105 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs">
-                <i data-lucide="layers" class="w-3.5 h-3.5"></i> Flashcard
-              </button>
-              <button onclick="startVocabQuizDirectly('${p.id}', 'Từ vựng ${p.name.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
-                <i data-lucide="check-square" class="w-3.5 h-3.5 text-orange-600"></i> Kiểm tra
-              </button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `;
-
-  if (window.lucide) lucide.createIcons();
-}
-
-function switchVocabSubTab(tab) {
-  const topicsBtn = document.getElementById('vocab-tab-topics-btn');
-  const partsBtn = document.getElementById('vocab-tab-parts-btn');
-  const topicsContent = document.getElementById('vocab-topics-content');
-  const partsContent = document.getElementById('vocab-parts-content');
-
-  if (tab === 'topics') {
-    if (topicsBtn) topicsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-[#5648ee] shadow-xs transition';
-    if (partsBtn) partsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
-    if (topicsContent) topicsContent.classList.remove('hidden');
-    if (partsContent) partsContent.classList.add('hidden');
-  } else {
-    if (partsBtn) partsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-[#ff7733] shadow-xs transition';
-    if (topicsBtn) topicsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
-    if (partsContent) partsContent.classList.remove('hidden');
-    if (topicsContent) topicsContent.classList.add('hidden');
-  }
-  if (window.lucide) lucide.createIcons();
-}
-
-// Modal for Part Subtopics (Lessons & Practice tests)
-function openPracticeSubtopicsModal(partSlug) {
-  if (!requireAuth('🔒 Vui lòng đăng nhập để luyện tập các phần TOEIC!')) return;
-  const part = (practiceSummary || []).find(p => p.slug === partSlug);
-  if (!part) return;
-
-  const tests = part.tests || part.subTopics || [];
-  const lessons = part.lessons || [];
-
-  const modalHtml = `
-    <div id="practice-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in fade-in zoom-in duration-150">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-50 text-[#5648ee]">${part.badge || 'TOEIC'}</span>
-              <h3 class="text-xl font-black text-slate-900">${part.name}</h3>
-            </div>
-            <p class="text-xs text-slate-500">${part.description}</p>
-          </div>
-          <button onclick="closeModal('practice-modal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition">
-            ✕
-          </button>
-        </div>
-
-        <!-- Sub Tabs: Đề Luyện Tập & Bài Học -->
-        <div class="flex items-center gap-2 pt-4 pb-3">
-          <button id="modal-tab-tests-btn" onclick="switchModalSubTab('tests')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#5648ee] text-white shadow-xs transition flex items-center gap-1.5">
-            <i data-lucide="award" class="w-3.5 h-3.5"></i> Đề luyện tập (${tests.length})
-          </button>
-          ${lessons.length > 0 ? `
-          <button id="modal-tab-lessons-btn" onclick="switchModalSubTab('lessons')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Lý thuyết & Mẹo (${lessons.length})
-          </button>
-          ` : ''}
-        </div>
-
-        <!-- Content: Tests List -->
-        <div id="modal-content-tests" class="overflow-y-auto py-2 flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          ${tests.map((t, idx) => `
-            <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between group">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-black text-[#5648ee]">${t.name}</span>
-                  <span class="text-[11px] font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-                </div>
-                <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 mb-4">
-                  <span>${t.questionsNum || 6} câu hỏi</span> • <span>${t.duration || 10} phút</span>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeModal('practice-modal'); startTest('${t.id}', '${part.name} - ${t.name}', false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
-                  <i data-lucide="play" class="w-3 h-3"></i> Thi thử
-                </button>
-                <button onclick="closeModal('practice-modal'); startTest('${t.id}', '${part.name} - ${t.name}', true)" class="py-2 px-3 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
-                  <i data-lucide="check-circle" class="w-3 h-3"></i> Luyện tập
-                </button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- Content: Lessons List -->
-        <div id="modal-content-lessons" class="overflow-y-auto py-2 flex-1 flex flex-col gap-3 hidden">
-          ${lessons.map((l, idx) => `
-            <div class="p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 transition flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-black uppercase text-indigo-600 mb-0.5">Bài ${idx + 1}</div>
-                <div class="font-extrabold text-sm text-slate-900">${l.name}</div>
-              </div>
-              <button onclick="openLessonReader('${l.id}', '${l.name.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center gap-1.5 shadow-xs">
-                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Đọc bài học
-              </button>
-            </div>
-          `).join('')}
-        </div>
-
-      </div>
-    </div>
-  `;
-  document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
-}
-
-function switchModalSubTab(tab) {
-  const testsBtn = document.getElementById('modal-tab-tests-btn');
-  const lessonsBtn = document.getElementById('modal-tab-lessons-btn');
-  const testsContent = document.getElementById('modal-content-tests');
-  const lessonsContent = document.getElementById('modal-content-lessons');
-
-  if (tab === 'tests') {
-    if (testsBtn) testsBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-[#5648ee] text-white shadow-xs transition flex items-center gap-1.5';
-    if (lessonsBtn) lessonsBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5';
-    if (testsContent) testsContent.classList.remove('hidden');
-    if (lessonsContent) lessonsContent.classList.add('hidden');
-  } else {
-    if (lessonsBtn) lessonsBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-[#5648ee] text-white shadow-xs transition flex items-center gap-1.5';
-    if (testsBtn) testsBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5';
-    if (lessonsContent) lessonsContent.classList.remove('hidden');
-    if (testsContent) testsContent.classList.add('hidden');
-  }
-  if (window.lucide) lucide.createIcons();
-}
-
-// Modal for Grammar Topic (Practice tests & Theory)
-function openGrammarTopicModal(topicId) {
-  if (!requireAuth('🔒 Vui lòng đăng nhập để học chuyên đề ngữ pháp!')) return;
-  const grammar = (practiceSummary || []).find(p => p.slug === 'grammar');
-  if (!grammar) return;
-  const topics = grammar.topics || grammar.subTopics || [];
-  const topic = topics.find(t => t.id === topicId);
-  if (!topic) return;
-
-  const tests = topic.tests || [];
-  const hasTheory = !!topic.description;
-
-  const modalHtml = `
-    <div id="grammar-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in fade-in zoom-in duration-150">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-50 text-emerald-700">Ngữ pháp TOEIC</span>
-              <h3 class="text-xl font-black text-slate-900">${topic.name}</h3>
-            </div>
-            <p class="text-xs text-slate-500">${tests.length} bài luyện tập trắc nghiệm • ${topic.totalQuestions || (tests.length * 20)} câu hỏi có giải thích chi tiết</p>
-          </div>
-          <button onclick="closeModal('grammar-modal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition">
-            ✕
-          </button>
-        </div>
-
-        <!-- Sub Tabs: Đề Luyện Tập & Bài Học -->
-        <div class="flex items-center gap-2 pt-4 pb-3">
-          <button id="grammar-tab-tests-btn" onclick="switchGrammarModalTab('tests')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5">
-            <i data-lucide="award" class="w-3.5 h-3.5"></i> Đề luyện tập (${tests.length})
-          </button>
-          ${hasTheory ? `
-          <button id="grammar-tab-theory-btn" onclick="switchGrammarModalTab('theory')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Lý thuyết trọng tâm
-          </button>
-          ` : ''}
-        </div>
-
-        <!-- Content: Tests List -->
-        <div id="grammar-content-tests" class="overflow-y-auto py-2 flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          ${tests.map((t, idx) => `
-            <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md transition flex flex-col justify-between group">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-black text-emerald-700">${t.name}</span>
-                  <span class="text-[11px] font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-                </div>
-                <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 mb-4">
-                  <span>${t.questionsNum || 20} câu hỏi</span> • <span>${t.duration || 15} phút</span>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeModal('grammar-modal'); startTest('${t.id}', '${topic.name} - ${t.name}', false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
-                  <i data-lucide="play" class="w-3 h-3"></i> Thi thử
-                </button>
-                <button onclick="closeModal('grammar-modal'); startTest('${t.id}', '${topic.name} - ${t.name}', true)" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
-                  <i data-lucide="check-circle" class="w-3 h-3"></i> Luyện tập
-                </button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- Content: Theory -->
-        <div id="grammar-content-theory" class="overflow-y-auto py-4 px-2 flex-1 hidden">
-          <div class="prose max-w-none text-slate-800 text-sm leading-relaxed lesson-content">${topic.description || 'Chưa có nội dung lý thuyết.'}</div>
-        </div>
-
-      </div>
-    </div>
-  `;
-  document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
-}
-
-function switchGrammarModalTab(tab) {
-  const testsBtn = document.getElementById('grammar-tab-tests-btn');
-  const theoryBtn = document.getElementById('grammar-tab-theory-btn');
-  const testsContent = document.getElementById('grammar-content-tests');
-  const theoryContent = document.getElementById('grammar-content-theory');
-
-  if (tab === 'tests') {
-    if (testsBtn) testsBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5';
-    if (theoryBtn) theoryBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5';
-    if (testsContent) testsContent.classList.remove('hidden');
-    if (theoryContent) theoryContent.classList.add('hidden');
-  } else {
-    if (theoryBtn) theoryBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition flex items-center gap-1.5';
-    if (testsBtn) testsBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5';
-    if (theoryContent) theoryContent.classList.remove('hidden');
-    if (testsContent) testsContent.classList.add('hidden');
-  }
-  if (window.lucide) lucide.createIcons();
-}
-
-// Modal for Reading Lessons & Grammar
-async function openLessonReader(lessonId, lessonTitle) {
-  if (!requireAuth('🔒 Vui lòng đăng nhập để đọc lý thuyết bài học!')) return;
-  let contentVi = '';
-  let contentEn = '';
-  let activeTopic = null;
-
-  // Check in practiceSummary first
-  for (const p of (practiceSummary || [])) {
-    const l = (p.lessons || []).find(x => x.id === lessonId);
-    if (l) {
-      activeTopic = l;
-      contentVi = l.descriptionVi || l.description || '';
-      contentEn = l.descriptionEn || '';
-      break;
-    }
-    const g = (p.topics || p.subTopics || []).find(x => x.id === lessonId);
-    if (g) {
-      activeTopic = g;
-      contentVi = g.descriptionVi || g.description || '';
-      contentEn = g.descriptionEn || '';
-      break;
-    }
-  }
-
-  // If not found in memory, fetch from /api/topic/:id
-  if (!contentVi && !contentEn) {
-    try {
-      const resp = await fetch(`/api/topic/${lessonId}`);
-      if (resp.ok) {
-        const data = await resp.json();
-        activeTopic = data;
-        contentVi = data.descriptionVi || data.description || '';
-        contentEn = data.descriptionEn || '';
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  window._currentLessonVi = contentVi || '<p class="text-slate-500">Chưa có bài viết lý thuyết chi tiết cho phần này.</p>';
-  window._currentLessonEn = contentEn || contentVi;
-
-  const displayTitle = (activeTopic && activeTopic.titleVi) ? activeTopic.titleVi : lessonTitle;
-  const initialContent = contentVi || contentEn || '<p class="text-slate-500">Chưa có bài viết lý thuyết chi tiết cho phần này.</p>';
-
-  // Log grammar study activity
-  recordStudyHistoryActivity({
-    type: 'grammar',
-    title: `Ngữ pháp: ${displayTitle || lessonTitle}`,
-    subtitle: 'Đã hoàn thành xem lý thuyết & phương pháp làm bài',
-    badge: 'Lý thuyết',
-    score: 'Đã xem',
-    accuracy: 100,
-    details: {
-      lessonId,
-      lessonTitle: displayTitle || lessonTitle
-    }
-  });
-
-  const modalHtml = `
-    <div id="lesson-reader-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in fade-in zoom-in duration-150">
-        
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 gap-4">
-          <div class="min-w-0 flex-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-50 text-emerald-700">Lý Thuyết & Phương Pháp Làm Bài</span>
-            <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1 truncate" title="${displayTitle}">${displayTitle}</h3>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            ${(contentVi && contentEn) ? `
-              <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200/60 shadow-2xs">
-                <button id="btn-lesson-lang-vi" onclick="switchLessonLanguage('vi')" class="px-3 py-1 rounded-lg text-xs font-black transition bg-white text-[#5648ee] shadow-xs">
-                  🇻🇳 Tiếng Việt
-                </button>
-                <button id="btn-lesson-lang-en" onclick="switchLessonLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800">
-                  🇺🇸 English
-                </button>
-              </div>
-            ` : ''}
-            <button onclick="closeModal('lesson-reader-modal')" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition">
-              ✕
-            </button>
-          </div>
-        </div>
-
-        <div id="lesson-reader-content" class="overflow-y-auto py-6 flex-1 prose max-w-none text-slate-700 text-sm sm:text-base leading-relaxed lesson-content">
-          ${initialContent}
-        </div>
-
-        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-          <button onclick="closeModal('lesson-reader-modal')" class="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition">
-            Đóng
-          </button>
-          <button onclick="closeModal('lesson-reader-modal'); if (window.openGrammarTopicModal && (practiceSummary || []).some(p => p.slug === 'grammar' && (p.topics||p.subTopics||[]).some(t => t.id === '${lessonId}'))) { openGrammarTopicModal('${lessonId}'); } else { startTest('${lessonId}', '${lessonTitle.replace(/'/g, "\\'")}', true); }" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
-            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Luyện tập chuyên đề này
-          </button>
-        </div>
-
-      </div>
-    </div>
-  `;
-  document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
-}
-
-function switchLessonLanguage(lang) {
-  const container = document.getElementById('lesson-reader-content');
-  const btnVi = document.getElementById('btn-lesson-lang-vi');
-  const btnEn = document.getElementById('btn-lesson-lang-en');
-  if (!container) return;
-
-  if (lang === 'vi') {
-    container.innerHTML = window._currentLessonVi || '<p class="text-slate-500">Chưa có bài viết tiếng Việt.</p>';
-    if (btnVi) {
-      btnVi.className = "px-3 py-1 rounded-lg text-xs font-black transition bg-white text-[#5648ee] shadow-xs";
-    }
-    if (btnEn) {
-      btnEn.className = "px-3 py-1 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800";
-    }
-  } else {
-    container.innerHTML = window._currentLessonEn || '<p class="text-slate-500">No English description available.</p>';
-    if (btnEn) {
-      btnEn.className = "px-3 py-1 rounded-lg text-xs font-black transition bg-white text-[#5648ee] shadow-xs";
-    }
-    if (btnVi) {
-      btnVi.className = "px-3 py-1 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800";
-    }
-  }
-  if (window.lucide) lucide.createIcons();
-}
-
-function closeModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) modal.remove();
-}
-
 // ================= EXAM ENGINE (V2) =================
 
-async function startTest(testId, testTitle, practiceMode = false, simulationMode = false) {
+async function startTest(testId, testTitle, practiceMode = false, simulationMode = false, draft = null) {
   if (!requireAuth('🔒 Vui lòng đăng nhập để làm bài thi và lưu kết quả!')) return;
+  if (document.getElementById('load-toast') || submitting) return;
+  if (!draft) {
+    const previous = Drafts.find(testId,practiceMode,simulationMode);
+    if (previous && confirm('Bạn có bài đang làm. Nhấn OK để tiếp tục hoặc Hủy để bắt đầu lượt mới.')) draft = previous;
+  }
+  Drafts.leave();
+  const learnerId = currentAuthUser.id;
+  currentPaletteFilter = 'all';
+  toggleExamDrawer(false);
+  examAudioCluster = null;
   isPracticeMode = practiceMode;
   isSimulationMode = simulationMode;
-  if (!isSimulationMode) {
-    activeSimulationPart = 1;
-    isSimulationPaused = false;
-  }
+  activeSimulationPart = 1;
+  isSimulationPaused = false;
   userAnswers = {};
   flaggedQuestions = new Set();
   testClusters = [];
@@ -906,9 +236,12 @@ async function startTest(testId, testTitle, practiceMode = false, simulationMode
   document.body.appendChild(loadToast);
 
   try {
-    const resp = await fetch(`/api/test/${testId}`);
+    const resp = await fetch(testId.startsWith('mix-') ? '/api/studio/sets/'+testId : '/api/test/'+testId,
+      {headers:{Authorization:'Bearer '+getAuthToken()}});
     if (!resp.ok) throw new Error('Không thể tải dữ liệu đề thi');
-    currentTest = await resp.json();
+    const loadedTest = await resp.json();
+    if (currentAuthUser?.id !== learnerId || !getAuthToken()) return;
+    currentTest = loadedTest;
     currentTest.title = testTitle || currentTest.title || 'TOEIC Practice Test';
 
     // Populate testClusters & flatQuestions
@@ -977,20 +310,19 @@ async function startTest(testId, testTitle, practiceMode = false, simulationMode
       return;
     }
 
-    // Set duration
-    if (isSimulationMode) {
-      totalDurationSeconds = 120 * 60; // 120 mins
-    } else if (flatQuestions.length >= 180) {
-      totalDurationSeconds = 120 * 60; // 120 mins
-    } else if (flatQuestions.length >= 90) {
-      totalDurationSeconds = 60 * 60;  // 60 mins
-    } else {
-      totalDurationSeconds = Math.max(10 * 60, flatQuestions.length * 60); // 1 min/q
+    totalDurationSeconds = currentTest.duration * 60;
+
+    if (draft) {
+      userAnswers = {...draft.answers};
+      flaggedQuestions = new Set(draft.flags);
+      activeQuestionIndex = Math.min(draft.index,flatQuestions.length-1);
+      activeClusterIndex = flatQuestions[activeQuestionIndex].clusterIndex;
+      activeSimulationPart = flatQuestions[activeQuestionIndex].question.part || 1;
     }
-    timeRemaining = totalDurationSeconds;
 
     // Switch view to exam
     showView('exam');
+    document.getElementById('exam-floating-next-btn')?.classList.add('hidden');
     toggleBottomDock(false);
 
     // Setup Header info
@@ -998,7 +330,7 @@ async function startTest(testId, testTitle, practiceMode = false, simulationMode
     if (titleEl) titleEl.textContent = isSimulationMode ? 'Simulation Test' : currentTest.title;
 
     // Start timer (counts up in practice mode matching EstudyMe)
-    startExamTimer();
+    beginAttempt(draft);
 
     const welcomeCard = document.getElementById('simulation-welcome-card');
     const dirCard = document.getElementById('simulation-directions-card');
@@ -1012,6 +344,7 @@ async function startTest(testId, testTitle, practiceMode = false, simulationMode
       if (questionCard) questionCard.classList.add('hidden');
       renderSimulationSidebar();
       renderSimulationDock();
+      if (draft) jumpToSimulationQuestion(draft.index + 1);
     } else {
       if (welcomeCard) welcomeCard.classList.add('hidden');
       if (dirCard) dirCard.classList.add('hidden');
@@ -1029,7 +362,11 @@ async function startTest(testId, testTitle, practiceMode = false, simulationMode
       const dockSimulation = document.getElementById('exam-dock-simulation');
       if (dockSimulation && flatQuestions.length < 180) dockSimulation.classList.add('hidden');
       renderActiveCluster();
-      updateExamDock();
+    }
+    if (draft && flatQuestions[draft.index]) {
+      activeQuestionIndex = draft.index;
+      scrollToQuestion(draft.index+1);
+      Drafts.save();
     }
 
   } catch (err) {
@@ -1125,6 +462,9 @@ function dismissSimulationDirections() {
 }
 
 function switchSimulationPart(partNum) {
+  clearTimeout(window._examAudioAutoTimer);
+  document.getElementById('exam-audio-player')?.pause();
+  examAudioCluster = null;
   activeSimulationPart = partNum;
   const pInfo = TOEIC_PARTS_INFO.find(p => p.part === partNum) || TOEIC_PARTS_INFO[0];
 
@@ -1144,7 +484,7 @@ function switchSimulationPart(partNum) {
   }
 
   renderSimulationDock();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: Motion.behavior() });
   if (window.lucide) lucide.createIcons();
 }
 
@@ -1166,6 +506,7 @@ function jumpToSimulationQuestion(qNum) {
     renderActiveCluster();
     const fIdx = flatQuestions.findIndex(f => f.question.questionNumber === qNum);
     if (fIdx !== -1) activeQuestionIndex = fIdx;
+    Drafts.save();
 
     setTimeout(() => {
       scrollToQuestion(qNum);
@@ -1262,11 +603,13 @@ function renderSimulationDock() {
 }
 
 function pauseSimulationExam() {
+  if (!canAnswer()) return;
+  elapsedBeforeStart = updateExamTime();
+  if (expired) return;
   isSimulationPaused = true;
-  if (examTimer) {
-    clearInterval(examTimer);
-    examTimer = null;
-  }
+  stopExamTimer();
+  Drafts.save(true);
+  clearTimeout(window._examAudioAutoTimer);
   const audio = document.getElementById('exam-audio-player');
   if (audio && !audio.paused) {
     audio.pause();
@@ -1303,8 +646,8 @@ function pauseSimulationExam() {
         <button onclick="confirmSubmitExam()" class="w-full py-2.5 rounded-2xl border-2 border-[#5648ee] text-[#5648ee] hover:bg-indigo-50 font-bold text-xs transition cursor-pointer">
           Nộp bài ngay
         </button>
-        <button onclick="closeModal('simulation-pause-modal'); confirmExitExam()" class="w-full py-2 rounded-xl text-slate-400 hover:text-slate-700 font-semibold text-xs transition cursor-pointer">
-          Thoát và hủy kết quả
+        <button onclick="confirmExitExam()" class="w-full py-2 rounded-xl text-slate-400 hover:text-slate-700 font-semibold text-xs transition cursor-pointer">
+          Lưu và thoát
         </button>
       </div>
     </div>
@@ -1314,13 +657,16 @@ function pauseSimulationExam() {
 }
 
 function resumeSimulationExam() {
+  if (!isSimulationPaused || submitting || expired) return;
   const pauseModal = document.getElementById('simulation-pause-modal');
   if (pauseModal) pauseModal.classList.add('hidden');
   isSimulationPaused = false;
   startExamTimer();
+  Drafts.save(true);
 }
 
 function confirmSubmitExam() {
+  if (submitting || expired) return;
   const pauseModal = document.getElementById('simulation-pause-modal');
   if (pauseModal) pauseModal.classList.add('hidden');
 
@@ -1366,7 +712,7 @@ function confirmSubmitExam() {
         </p>
       `}
       <div class="flex flex-col sm:flex-row gap-3">
-        <button onclick="closeModal('simulation-submit-modal')" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition cursor-pointer">
+        <button onclick="closeModal('simulation-submit-modal'); resumeSimulationExam()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition cursor-pointer">
           Tiếp tục làm bài
         </button>
         <button onclick="closeModal('simulation-submit-modal'); submitExam(true)" class="flex-1 py-3 rounded-2xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md transition cursor-pointer">
@@ -1386,41 +732,6 @@ function formatTimerHHMMSS(totalSec) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function startExamTimer() {
-  if (examTimer) clearInterval(examTimer);
-
-  const timerEl = document.getElementById('exam-timer');
-  const updateDisplay = () => {
-    if (!timerEl) return;
-    if (isPracticeMode) {
-      // Practice mode counts up like EstudyMe: 00:00:29
-      timerEl.textContent = formatTimerHHMMSS(timeSpentSeconds);
-    } else {
-      // Mock test mode counts down
-      const h = Math.floor(timeRemaining / 3600);
-      const m = Math.floor((timeRemaining % 3600) / 60);
-      const s = timeRemaining % 60;
-      timerEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-  };
-
-  updateDisplay();
-
-  examTimer = setInterval(() => {
-    timeSpentSeconds++;
-    if (!isPracticeMode) {
-      timeRemaining--;
-      if (timeRemaining <= 0) {
-        clearInterval(examTimer);
-        alert('Đã hết thời gian làm bài! Hệ thống đang tự động nộp bài.');
-        submitExam(true);
-        return;
-      }
-    }
-    updateDisplay();
-  }, 1000);
-}
-
 function sanitizeMediaUrl(url) {
   if (!url) return '';
   let clean = String(url).trim();
@@ -1435,49 +746,14 @@ function sanitizeMediaUrl(url) {
 }
 
 function getCorrectLetter(ans) {
-  if (!ans) return 'A';
-  const match = String(ans).trim().match(/[A-Da-d]/);
-  return match ? match[0].toUpperCase() : 'A';
+  return String(ans || '').trim().toUpperCase();
 }
 
-function normalizeChoices(rawChoices) {
-  if (!Array.isArray(rawChoices) || rawChoices.length === 0) {
-    return [
-      { letter: 'A', text: '' },
-      { letter: 'B', text: '' },
-      { letter: 'C', text: '' },
-      { letter: 'D', text: '' }
-    ];
-  }
-
-  return rawChoices.map((c, idx) => {
-    const defaultLetter = String.fromCharCode(65 + idx);
-    if (typeof c === 'string') {
-      const trimmed = c.trim();
-      const match = trimmed.match(/^\(?([A-Da-d])\)?[\.\:\s\-]*(.*)$/);
-      if (match) {
-        return { letter: match[1].toUpperCase(), text: match[2].trim() };
-      }
-      return { letter: defaultLetter, text: trimmed };
-    }
-    if (typeof c === 'object' && c !== null) {
-      let letter = c.letter;
-      let text = (c.text || c.content || '').trim();
-      if (!letter) {
-        const match = text.match(/^\(?([A-Da-d])\)?[\.\:\s\-]*(.*)$/);
-        if (match) {
-          letter = match[1].toUpperCase();
-          text = match[2].trim();
-        } else {
-          letter = defaultLetter;
-        }
-      }
-      return { letter: String(letter).toUpperCase(), text };
-    }
-    return { letter: defaultLetter, text: '' };
-  });
+function normalizeChoices(choices) {
+  return Array.isArray(choices) ? choices : [];
 }
 
+let examAudioCluster = null;
 let examAudioListenersAttached = false;
 
 function setupExamCardAudio(audioUrl) {
@@ -1487,6 +763,7 @@ function setupExamCardAudio(audioUrl) {
   const timeDisplay = document.getElementById('exam-audio-time-display');
   const scrubber = document.getElementById('exam-audio-scrubber');
 
+  clearTimeout(window._examAudioAutoTimer);
   if (!audioUrl) {
     if (bar) bar.classList.add('hidden');
     if (player) player.pause();
@@ -1519,12 +796,11 @@ function setupExamCardAudio(audioUrl) {
   if (window.lucide) lucide.createIcons();
 
   // Auto-play audio when entering question/cluster if enabled
-  if (window._examAudioAutoTimer) clearTimeout(window._examAudioAutoTimer);
   const examView = document.getElementById('view-exam');
   if (examView && !examView.classList.contains('hidden') && getExamSettings().autoAudio && player && player.src) {
     window._examAudioAutoTimer = setTimeout(() => {
       const ev = document.getElementById('view-exam');
-      if (ev && !ev.classList.contains('hidden') && player.src) {
+      if (ev && !ev.classList.contains('hidden') && player.src === cleanUrl && !isSimulationPaused && !expired) {
         player.currentTime = 0;
         player.play().then(() => {
           const pIcon = document.getElementById('exam-audio-play-icon');
@@ -1591,11 +867,19 @@ function renderActiveCluster() {
 
   const cluster = testClusters[activeClusterIndex];
 
-  // 1. Audio player setup (at cluster level)
+  // Changing an answer or a flag must never rewind the current recording.
   const audioSrc = cluster.audioUrl || (cluster.questions[0] && cluster.questions[0].audioUrl);
-  setupExamCardAudio(audioSrc);
+  if (cluster !== examAudioCluster) {
+    Motion.step(document.getElementById('exam-question-card'),activeClusterIndex);
+    examAudioCluster = cluster;
+    activeQuestionIndex = flatQuestions.findIndex(f => f.clusterIndex === activeClusterIndex);
+    if (!isSimulationMode) activeSimulationPart = cluster.questions[0]?.part || 1;
+    setupExamCardAudio(audioSrc);
+  }
+  Drafts.save();
   applyShortcutHintsVisibility();
 
+  Pace.focus(activeQuestionIndex);
   // 2. Reading Passage (Part 6 & 7)
   const passageWrap = document.getElementById('exam-passage-wrap');
   const passageText = document.getElementById('exam-passage-text');
@@ -1648,7 +932,7 @@ function renderActiveCluster() {
     }
 
     // Choices HTML
-    const choicesHtml = choicesList.map(c => {
+    const choicesHtml = choicesList.length === 1 ? writtenAnswerField(subQ, userAns) : choicesList.map(c => {
       const letter = c.letter || 'A';
       const text = (c.text || '').trim();
       const isSelected = userAns === letter;
@@ -1715,10 +999,10 @@ function renderActiveCluster() {
         <div id="exam-explanation-${qNum}" class="mt-5 pt-5 border-t border-slate-100">
           <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-2">
             <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
-            <span>86% of others answered correctly</span>
+            <span>Giải thích đáp án</span>
           </div>
           <div class="text-sm font-extrabold text-slate-900 mb-1">
-            Đáp án đúng: <span class="text-emerald-600 font-black">(${correctLetter})</span> <span class="font-medium text-slate-700">${correctText}</span>
+            Đáp án đúng: <span class="text-emerald-600 font-black">${choicesList.length === 1 ? '' : '(' + correctLetter + ')'}</span> <span class="font-medium text-slate-700">${correctText}</span>
           </div>
           <button type="button" onclick="toggleSubQuestionExplanation(${qNum})" class="text-xs font-bold text-[#5648ee] hover:underline flex items-center gap-1 mb-4 cursor-pointer">
             <span id="exam-toggle-explain-text-${qNum}">Ẩn Giải thích</span>
@@ -1732,7 +1016,7 @@ function renderActiveCluster() {
     }
 
     return `
-      <div id="q-block-${qNum}" class="subquestion-block ${subIdx > 0 ? 'pt-8 border-t border-slate-100/90' : ''}">
+      <div onpointerdown="Pace.focus(${qNum}-1)" onfocusin="Pace.focus(${qNum}-1)" id="q-block-${qNum}" class="subquestion-block ${subIdx > 0 ? 'pt-8 border-t border-slate-100/90' : ''}">
         <div class="flex items-center justify-between mb-3">
           <div class="text-base font-extrabold text-slate-900">Câu hỏi ${qNum}.</div>
           <button onclick="toggleFlagQuestion(${qNum})" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition cursor-pointer" title="Đánh dấu câu hỏi này">
@@ -1747,6 +1031,9 @@ function renderActiveCluster() {
           ${choicesHtml}
         </div>
 
+        ${isPracticeMode ? Portal.issueButton(currentTest.topicId,subQ) : ''}
+        ${isPracticeMode ? Studio.noteButton(currentTest.topicId,subQ) : ''}
+        ${isPracticeMode && userAns ? Tutor.button(currentTest.topicId, {...subQ,userAnswer:userAns},cluster) : ''}
         ${explanationHtml}
       </div>
     `;
@@ -1756,7 +1043,8 @@ function renderActiveCluster() {
   updateFloatingNextButton();
 
   updateExamDock();
-  renderExamPalette();
+  const drawer = document.getElementById('exam-palette-drawer');
+  if (drawer && !drawer.classList.contains('hidden')) renderExamPalette();
   if (window.lucide) lucide.createIcons();
 }
 
@@ -1765,7 +1053,47 @@ function renderActiveQuestion() {
   renderActiveCluster();
 }
 
+function escapeAnswer(text) {
+  return String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+function writtenAnswerField(q, value) {
+  if (!isPracticeMode) {
+    return `<label class="block text-xs text-slate-500">
+      <input maxlength="500" autocomplete="off" aria-label="Câu trả lời"
+        class="block w-full border rounded-xl p-3 mb-2 text-base text-slate-800" placeholder="Nhập câu trả lời…"
+        value="${escapeAnswer(value)}" oninput="updateWrittenAnswer(${q.questionNumber}, this.value)">
+      Đáp án tự lưu trên trang này khi bạn nhập. Bài được chấm theo đáp án mẫu.
+    </label>`;
+  }
+  const locked = Boolean(value);
+  return `<form class="flex flex-wrap gap-2" onsubmit="saveWrittenAnswer(${q.questionNumber}, this.elements.answer.value); return false">
+    <input name="answer" required maxlength="500" autocomplete="off" aria-label="Câu trả lời"
+      class="min-w-0 flex-1 border rounded-xl p-3 text-slate-800" placeholder="Nhập câu trả lời…"
+      value="${escapeAnswer(value)}" ${locked ? 'readonly' : ''}>
+    ${locked ? (Study.correct(q, value) ? '✓ Đúng' : '✕ Sai') :
+      '<button type="submit" class="rounded-xl bg-indigo-600 font-bold text-white px-4 py-2">Lưu đáp án</button>'}
+    <p class="w-full text-xs text-slate-500">Chấm theo đáp án mẫu. Nhấn Enter hoặc Lưu đáp án để xác nhận.</p>
+  </form>`;
+}
+
+function updateWrittenAnswer(number, value) {
+  if (isPracticeMode || !canAnswer()) return;
+  const answered = Boolean(userAnswers[number]);
+  if (value.trim()) userAnswers[number] = value.trim();
+  else delete userAnswers[number];
+  Drafts.save();
+  if (answered !== Boolean(userAnswers[number])) updateExamDock();
+}
+
+function saveWrittenAnswer(number, value) {
+  if (!canAnswer() || !value.trim() || (isPracticeMode && userAnswers[number])) return;
+  userAnswers[number] = value.trim();
+  renderActiveCluster();
+}
+
 function selectExamChoice(qNumOrLetter, maybeLetter) {
+  if (!canAnswer()) return;
   let qNum, letter;
   if (typeof qNumOrLetter === 'string' && maybeLetter === undefined) {
     const cluster = testClusters[activeClusterIndex];
@@ -1780,6 +1108,8 @@ function selectExamChoice(qNumOrLetter, maybeLetter) {
     letter = maybeLetter;
   }
 
+  const q = flatQuestions[qNum - 1]?.question;
+  if (!q || q.choices.length === 1 || !q.choices.some(c => c.letter === letter)) return;
   if (isPracticeMode && userAnswers[qNum]) {
     return; // Already answered in practice mode
   }
@@ -1790,7 +1120,6 @@ function selectExamChoice(qNumOrLetter, maybeLetter) {
   if (fIdx !== -1) activeQuestionIndex = fIdx;
 
   renderActiveCluster();
-  updateExamDock();
 }
 
 function toggleFlagQuestion(qNum) {
@@ -1800,9 +1129,6 @@ function toggleFlagQuestion(qNum) {
     flaggedQuestions.add(qNum);
   }
   renderActiveCluster();
-  if (isSimulationMode) {
-    renderSimulationDock();
-  }
 }
 
 function toggleSubQuestionExplanation(qNum) {
@@ -1825,9 +1151,11 @@ function toggleSubQuestionExplanation(qNum) {
 }
 
 function scrollToQuestion(qNum) {
+  if(flatQuestions[qNum-1]?.clusterIndex===activeClusterIndex) activeQuestionIndex=qNum-1;
+  Pace.focus(qNum-1);
   const el = document.getElementById(`q-block-${qNum}`);
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.scrollIntoView({ behavior: Motion.behavior(), block: 'center' });
   }
 }
 
@@ -1845,7 +1173,7 @@ function switchCluster(cIdx) {
     }
   }
   renderActiveCluster();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: Motion.behavior() });
 }
 
 function nextExamQuestion() {
@@ -1873,7 +1201,7 @@ function nextExamQuestion() {
       }
     }
     renderActiveCluster();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: Motion.behavior() });
   } else {
     if (isSimulationMode) {
       confirmSubmitExam();
@@ -1897,7 +1225,7 @@ function updateFloatingNextButton() {
   if (isLastCluster && allAnsweredInCluster) {
     floatingBtn.innerHTML = '<span>Nộp bài & Xem kết quả</span> <i data-lucide="check-circle" class="w-4 h-4"></i>';
   } else {
-    floatingBtn.innerHTML = '<span>Next question</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>';
+    floatingBtn.innerHTML = '<span>Câu tiếp theo</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>';
   }
   if (window.lucide) lucide.createIcons();
 }
@@ -2088,20 +1416,19 @@ function renderExamPalette(filterPart) {
   const grid = document.getElementById('exam-palette-grid');
   if (!grid) return;
 
-  const isFullOrMini = flatQuestions.length >= 90;
+  const isFullOrMini = ['full','mini','placement'].includes(currentTest?.kind) || (currentTest?.kind==='custom' && flatQuestions[0]?.question.part);
   if (!isFullOrMini) {
     grid.className = 'grid grid-cols-6 sm:grid-cols-10 gap-2 max-h-64 overflow-y-auto p-1';
     grid.innerHTML = flatQuestions.map((item, idx) => {
       const qNum = item.question.questionNumber;
       const userAns = userAnswers[qNum];
-      const correctLetter = getCorrectLetter(item.question.correctAnswer);
       const isCurrent = idx === activeQuestionIndex;
       const isFlagged = flaggedQuestions.has(qNum);
 
       let bg = 'bg-slate-100 text-slate-700 border-slate-200';
       if (userAns) {
         if (isPracticeMode) {
-          if (userAns === correctLetter) bg = 'bg-emerald-500 text-white border-emerald-600';
+          if (Study.correct(item.question, userAns)) bg = 'bg-emerald-500 text-white border-emerald-600';
           else bg = 'bg-rose-500 text-white border-rose-600';
         } else {
           bg = 'bg-[#5648ee] text-white border-[#5648ee]';
@@ -2123,12 +1450,13 @@ function renderExamPalette(filterPart) {
   // Multi-part TOEIC Exam: Grouped cleanly by Part!
   grid.className = 'flex flex-col gap-4 max-h-[60vh] overflow-y-auto p-1';
 
+  const indexed = flatQuestions.map((fq, flatIdx) => ({ ...fq, flatIdx }));
   const parts = TOEIC_PARTS_INFO.map(p => {
-    const questions = flatQuestions.map((fq, idx) => ({ ...fq, flatIdx: idx }))
-      .filter(fq => fq.question.questionNumber >= p.startQ && fq.question.questionNumber <= p.endQ);
-    const answeredCount = questions.filter(fq => !!userAnswers[fq.question.questionNumber]).length;
-    return { ...p, questions, answeredCount };
-  });
+    const questions = indexed.filter(fq => fq.question.part === p.part);
+    const answeredCount = questions.filter(fq => userAnswers[fq.question.questionNumber]).length;
+    return { ...p, questions, totalQ: questions.length, answeredCount,
+      startQ: questions[0]?.question.questionNumber, endQ: questions.at(-1)?.question.questionNumber };
+  }).filter(p => p.totalQ);
 
   // Top Filter Tabs (Jump or isolate a Part)
   const tabsHtml = `
@@ -2151,14 +1479,13 @@ function renderExamPalette(filterPart) {
     const btns = p.questions.map(item => {
       const qNum = item.question.questionNumber;
       const userAns = userAnswers[qNum];
-      const correctLetter = getCorrectLetter(item.question.correctAnswer);
       const isCurrent = item.flatIdx === activeQuestionIndex;
       const isFlagged = flaggedQuestions.has(qNum);
 
       let bg = 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300';
       if (userAns) {
         if (isPracticeMode) {
-          if (userAns === correctLetter) bg = 'bg-emerald-500 text-white border-emerald-600';
+          if (Study.correct(item.question, userAns)) bg = 'bg-emerald-500 text-white border-emerald-600';
           else bg = 'bg-rose-500 text-white border-rose-600';
         } else {
           bg = 'bg-[#5648ee] text-white border-[#5648ee]';
@@ -2206,9 +1533,9 @@ function jumpToExamQuestion(idx) {
     }
     activeClusterIndex = item.clusterIndex;
     renderActiveCluster();
-    setTimeout(() => {
-      scrollToQuestion(item.question.questionNumber);
-    }, 150);
+    activeQuestionIndex=idx;
+    scrollToQuestion(item.question.questionNumber);
+    Drafts.save();
   }
   toggleExamDrawer(false);
 }
@@ -2236,10 +1563,9 @@ function updateExamDock() {
   flatQuestions.forEach(item => {
     const q = item.question;
     const u = userAnswers[q.questionNumber];
-    const correctLetter = getCorrectLetter(q.correctAnswer);
     if (u) {
       totalAnswered++;
-      if (u === correctLetter) totalCorrect++;
+      if (Study.correct(q, u)) totalCorrect++;
       else totalWrong++;
     }
   });
@@ -2260,10 +1586,9 @@ function updateExamDock() {
 
           cluster.questions.forEach(q => {
             const u = userAnswers[q.questionNumber];
-            const correctLetter = getCorrectLetter(q.correctAnswer);
             if (u) {
               cAnswered++;
-              if (u === correctLetter) cCorrect++;
+              if (Study.correct(q, u)) cCorrect++;
               else cWrong++;
             }
           });
@@ -2278,17 +1603,18 @@ function updateExamDock() {
                   ${allDone ? '<span class="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black">✓</span>' : ''}
                 </div>
                 <div class="flex items-center gap-2.5 text-[11px] font-bold mb-1.5">
-                  <span class="text-emerald-700 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${cCorrect}/${cTotal} Đúng</span>
-                  <span class="text-rose-700 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> ${cWrong}/${cTotal} Sai</span>
+                  ${isPracticeMode ? `<span class="text-emerald-700">${cCorrect}/${cTotal} Đúng</span>
+                  <span class="text-rose-700">${cWrong}/${cTotal} Sai</span>` :
+                  `<span class="text-indigo-700">${cAnswered}/${cTotal} Đã trả lời</span>`}
                   <span class="text-slate-500 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-300"></span> ${cUnanswered}/${cTotal} Chưa</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   ${cluster.questions.map(q => {
                     const u = userAnswers[q.questionNumber];
-                    const correctLetter = getCorrectLetter(q.correctAnswer);
                     let circleStyle = 'bg-slate-100 text-slate-700 border-slate-300';
                     if (u) {
-                      if (u === correctLetter) circleStyle = 'bg-emerald-500 text-white border-emerald-500';
+                      if (!isPracticeMode) circleStyle = 'bg-indigo-600 text-white border-indigo-600';
+                      else if (Study.correct(q, u)) circleStyle = 'bg-emerald-500 text-white border-emerald-500';
                       else circleStyle = 'bg-rose-500 text-white border-rose-500';
                     }
                     return `<button onclick="scrollToQuestion(${q.questionNumber})" class="w-6 h-6 rounded-full border text-xs font-black flex items-center justify-center transition cursor-pointer ${circleStyle}">${q.questionNumber}</button>`;
@@ -2327,7 +1653,11 @@ function updateExamDock() {
     const unansEl = document.getElementById('exam-dock-unanswered');
 
     if (rangeEl) rangeEl.textContent = `1-${totalQuestions}`;
-    if (correctEl) correctEl.textContent = `${totalCorrect}/${totalQuestions}`;
+    if (correctEl) {
+      correctEl.textContent = `${isPracticeMode ? totalCorrect : totalAnswered}/${totalQuestions}`;
+      document.getElementById('exam-dock-label').textContent = isPracticeMode ? 'Đúng' : 'Đã trả lời';
+    }
+    wrongEl?.parentElement.classList.toggle('hidden', !isPracticeMode);
     if (wrongEl) wrongEl.textContent = `${totalWrong}/${totalQuestions}`;
     if (unansEl) unansEl.textContent = `${totalUnanswered}/${totalQuestions}`;
   }
@@ -2453,61 +1783,28 @@ function updateQuestionPalette() {
 
 // ================= SUBMIT & RESULT ENGINE =================
 
-async function submitExam(force = false) {
-  const answeredCount = Object.keys(userAnswers).length;
-  const totalCount = flatQuestions.length;
-  const unansweredCount = totalCount - answeredCount;
-
-  if (!force && unansweredCount > 0) {
-    const ok = confirm(`Bạn còn ${unansweredCount} câu chưa làm. Bạn có chắc chắn muốn nộp bài ngay bây giờ?`);
-    if (!ok) return;
-  }
-
-  if (examTimer) clearInterval(examTimer);
-
-  try {
-    const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const resp = await fetch('/api/submit', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        testId: currentTest.topicId,
-        testTitle: currentTest.title,
-        userAnswers,
-        totalQuestions: totalCount,
-        timeSpentSeconds,
-        testType: totalCount >= 180 ? 'full' : (totalCount >= 90 ? 'mini' : 'practice')
-      })
-    });
-
-    if (!resp.ok) throw new Error('Không thể nộp bài');
-    lastResult = await resp.json();
-
-    displayResultView(lastResult);
-  } catch (err) {
-    alert('Lỗi nộp bài: ' + err.message);
-  }
-}
-
 function displayResultView(result) {
   showView('result');
 
   document.getElementById('result-test-title').textContent = result.testTitle;
-  const mins = Math.floor(result.timeSpentSeconds / 60);
-  document.getElementById('result-date').textContent = `${new Date(result.date).toLocaleDateString('vi-VN')} • Thời gian làm bài: ${mins} phút`;
-
-  const totalScoreVal = typeof result.score.totalScore === 'number' 
-    ? result.score.totalScore 
-    : result.score.totalScore;
+  const elapsed=result.timeSpentSeconds;
+  const duration=[elapsed>=60?Math.floor(elapsed/60)+' phút':'',elapsed%60 || !elapsed ? elapsed%60+' giây':''].filter(Boolean).join(' ');
+  document.getElementById('result-date').textContent = new Date(result.date).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · '+duration;
+  const totalScoreVal = result.score.totalScore;
+  const scaled = typeof totalScoreVal === 'number';
   document.getElementById('result-total-score').textContent = totalScoreVal;
-
-  document.getElementById('result-l-score').textContent = typeof result.score.listeningScore === 'number' ? `${result.score.listeningScore} pts` : '--';
-  document.getElementById('result-r-score').textContent = typeof result.score.readingScore === 'number' ? `${result.score.readingScore} pts` : '--';
-
-  document.getElementById('result-l-correct').textContent = `${result.listeningCorrect}/100 câu`;
-  document.getElementById('result-r-correct').textContent = `${result.readingCorrect}/100 câu`;
+  document.getElementById('result-label').textContent = scaled ? 'Tổng điểm ước tính' : 'Tỷ lệ trả lời đúng';
+  document.getElementById('result-scale').textContent = scaled ? 'Thang điểm TOEIC 10 – 990' :
+    `Đúng ${result.correctCount}/${result.totalQuestions} câu`;
+  const sections = document.getElementById('result-sections');
+  sections.classList.toggle('hidden', !scaled);
+  document.getElementById('skill-summary').classList.toggle('hidden', !scaled);
+  if (scaled) {
+    document.getElementById('result-l-score').textContent = result.score.listeningScore + ' pts';
+    document.getElementById('result-r-score').textContent = result.score.readingScore + ' pts';
+    document.getElementById('result-l-correct').textContent = `${result.listeningCorrect}/${result.listeningTotal} câu`;
+    document.getElementById('result-r-correct').textContent = `${result.readingCorrect}/${result.readingTotal} câu`;
+  }
 
   document.getElementById('result-correct-count').textContent = result.correctCount;
   document.getElementById('result-wrong-count').textContent = result.wrongCount;
@@ -2516,16 +1813,14 @@ function displayResultView(result) {
   const pct = Math.round((result.correctCount / result.totalQuestions) * 100);
   document.getElementById('result-accuracy-pct').textContent = `${pct}%`;
 
-  // === PRO FEATURES (Exact Match Image 2) ===
-  const proBannerScore = document.getElementById('pro-banner-score');
-  if (proBannerScore) proBannerScore.textContent = totalScoreVal;
-
-  const proWrongBadge = document.getElementById('pro-wrong-badge-count');
-  const totalWrongAndSkipped = (result.wrongCount || 0) + (result.skippedCount || 0);
-  if (proWrongBadge) proWrongBadge.textContent = totalWrongAndSkipped;
-
-  // Render 7-Part Detailed Analytics
+  const revisit=document.getElementById('result-revisit');
+  revisit.hidden=!result.wrongCount;
+  revisit.textContent='Ôn '+result.wrongCount+' câu sai';
+  const skips=document.getElementById('result-skips');
+  skips.hidden=!result.skippedCount;
+  skips.textContent='Xem '+result.skippedCount+' câu bỏ trống';
   renderProPartsBreakdown(result);
+  Studio.report(result);
 
   if (window.lucide) lucide.createIcons();
 }
@@ -2557,9 +1852,14 @@ function renderProPartsBreakdown(result) {
     7: 'part-7-single-passages'
   };
 
-  container.innerHTML = TOEIC_PARTS_INFO.map(p => {
-    const qList = detailed.filter(d => d.questionNumber >= p.startQ && d.questionNumber <= p.endQ);
-    const total = p.totalQ;
+  const parts = TOEIC_PARTS_INFO.filter(p => detailed.some(d => d.part === p.part));
+  if (!parts.length || detailed.some(q=>!q.part)) {
+    parts.push({ part: null, name: parts.length?'Ngữ pháp':result.testTitle, shortName: 'bài này' });
+  }
+  container.innerHTML = parts.map(p => {
+    const qList = detailed.filter(d => (d.part || null) === p.part);
+    const total = qList.length;
+    const practiceAction = p.part ? `switchTab('practice'); openPracticeSubtopicsModal('${result.partSlug || partSlugMap[p.part]}')` : 'retakeCurrentTest()';
     const correct = qList.filter(d => d.isCorrect).length;
     const wrong = qList.filter(d => !d.isCorrect && d.userAnswer).length;
     const skipped = total - correct - wrong;
@@ -2582,7 +1882,7 @@ function renderProPartsBreakdown(result) {
       <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 hover:border-indigo-300 transition flex flex-col justify-between shadow-2xs">
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="font-extrabold text-xs sm:text-sm text-slate-800">${p.name}</span>
+            <span class="font-extrabold text-xs sm:text-sm text-slate-800">${escapeAnswer(p.name)}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${statusColor}">${statusText}</span>
           </div>
           <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
@@ -2593,49 +1893,16 @@ function renderProPartsBreakdown(result) {
             <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="width: ${pct}%"></div>
           </div>
           <div class="text-[11px] text-slate-500 leading-relaxed mb-4 bg-white p-2.5 rounded-xl border border-slate-200/60">
-            ${partAdviceMap[p.part] || ''}
+            ${partAdviceMap[p.part] || 'Xem lại lời giải cho những câu sai trước khi làm lại bài.'}
           </div>
         </div>
-        <button onclick="switchTab('practice'); openPracticeSubtopicsModal('${partSlugMap[p.part]}')" class="w-full py-2 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-[#5648ee] font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+        <button onclick="${practiceAction}" class="w-full py-2 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-[#5648ee] font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
           <i data-lucide="zap" class="w-3.5 h-3.5 text-[#5648ee]"></i>
-          <span>Luyện tập riêng ${p.shortName}</span>
+          <span>${p.part ? 'Luyện tập riêng ' + p.shortName : 'Làm lại bài'}</span>
         </button>
       </div>
     `;
   }).join('');
-}
-
-let proAnalysisCollapsed = false;
-
-function toggleProAnalysisSection(forceOpen) {
-  const content = document.getElementById('pro-analysis-content');
-  const chevron = document.getElementById('pro-analysis-chevron');
-  if (!content) return;
-
-  if (forceOpen === true) {
-    proAnalysisCollapsed = false;
-    content.classList.remove('hidden');
-    if (chevron) chevron.setAttribute('data-lucide', 'chevron-up');
-    content.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  } else {
-    proAnalysisCollapsed = !proAnalysisCollapsed;
-    if (proAnalysisCollapsed) {
-      content.classList.add('hidden');
-      if (chevron) chevron.setAttribute('data-lucide', 'chevron-down');
-    } else {
-      content.classList.remove('hidden');
-      if (chevron) chevron.setAttribute('data-lucide', 'chevron-up');
-    }
-  }
-  if (window.lucide) lucide.createIcons();
-}
-
-function revealProPartDetails() {
-  toggleProAnalysisSection(true);
-  const grid = document.getElementById('pro-parts-breakdown-grid');
-  if (grid) {
-    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }
 
 function retakeCurrentTest() {
@@ -2649,33 +1916,46 @@ function retakeCurrentTest() {
 }
 
 function confirmExitExam() {
-  const ok = confirm('Bạn có chắc chắn muốn rời bài thi? Tiến trình hiện tại sẽ không được lưu.');
+  if (submitting) return;
+  const ok = confirm(isPracticeMode || isSimulationPaused ?
+    'Lưu và thoát? Khi quay lại, bạn có thể tiếp tục từ vị trí đã lưu.' :
+    'Lưu và thoát? Đồng hồ thi vẫn chạy khi bạn rời trang. Nếu hết giờ, bài sẽ được nộp khi mở lại.');
   if (ok) {
+    Drafts.leave();
     if (examTimer) {
       clearInterval(examTimer);
       examTimer = null;
     }
     isSimulationMode = false;
     isSimulationPaused = false;
+    closeModal('simulation-pause-modal');
+    closeModal('submit-retry');
     showView('home');
   }
 }
 
 // ================= REVIEW MODE =================
 
-function startReviewMode() {
+function startReviewMode(filter='all') {
   if (!lastResult) return;
   showView('review');
   document.getElementById('review-title').textContent = `Chi tiết lời giải: ${lastResult.testTitle}`;
-  filterReview('all');
+  filterReview(filter);
 }
 
 function filterReview(filterType) {
   currentReviewFilter = filterType;
 
-  ['all', 'wrong', 'correct'].forEach(t => {
+  allReviewExplanationsCollapsed=false;
+  const label=document.getElementById('text-toggle-all-review');
+  if(label) label.textContent='Ẩn lời giải';
+  const counts={all:lastResult.totalQuestions,wrong:lastResult.wrongCount,correct:lastResult.correctCount,skipped:lastResult.skippedCount};
+  const labels={all:'Tất cả',wrong:'Câu sai',correct:'Câu đúng',skipped:'Bỏ trống'};
+  Object.keys(labels).forEach(t => {
     const btn = document.getElementById(`btn-review-${t}`);
     if (btn) {
+      btn.textContent=labels[t]+' ('+counts[t]+')';
+      btn.setAttribute('aria-pressed',String(t===filterType));
       if (t === filterType) {
         btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#5648ee] text-white transition';
       } else {
@@ -2734,12 +2014,12 @@ function toggleReviewQuestionAccordions(qNum) {
   if (window.lucide) lucide.createIcons();
 }
 
-function renderReviewList() {
-  const container = document.getElementById('review-list-container');
-  if (!container || !lastResult) return;
+function renderReviewList(container = document.getElementById('review-list-container'), details = null, sourceId = lastResult?.testId, prefix = '') {
+  if (!container || (!details && !lastResult)) return;
 
-  const list = lastResult.detailedResults.filter(r => {
-    if (currentReviewFilter === 'wrong') return !r.isCorrect;
+  const list = details || lastResult.detailedResults.filter(r => {
+    if (currentReviewFilter === 'wrong') return !!r.userAnswer && !r.isCorrect;
+    if (currentReviewFilter === 'skipped') return !r.userAnswer;
     if (currentReviewFilter === 'correct') return r.isCorrect;
     return true;
   });
@@ -2758,7 +2038,8 @@ function renderReviewList() {
   container.innerHTML = list.map(q => {
     const isCorrect = q.isCorrect;
     const correctLetter = getCorrectLetter(q.correctAnswer);
-    const userAnsLetter = q.userAnswer ? getCorrectLetter(q.userAnswer) : '';
+    const written = q.choices.length === 1;
+    const userAnsLetter = written ? q.userAnswer : getCorrectLetter(q.userAnswer);
     const isSkipped = !userAnsLetter;
 
     // Header badge & status
@@ -2776,7 +2057,7 @@ function renderReviewList() {
       borderClass = 'border-slate-200/90';
     }
 
-    const userPickDisplay = userAnsLetter ? `(${userAnsLetter})` : 'Chưa chọn';
+    const userPickDisplay = !userAnsLetter ? 'Chưa chọn' : written ? escapeAnswer(userAnsLetter) : `(${userAnsLetter})`;
     const userPickColor = isCorrect ? 'text-emerald-700 font-black' : (isSkipped ? 'text-slate-400 font-bold' : 'text-rose-600 font-black');
 
     // Media
@@ -2809,7 +2090,7 @@ function renderReviewList() {
 
     // Choices
     const choicesList = normalizeChoices(q.choices);
-    const choicesHtml = choicesList.map(c => {
+    const choicesHtml = written ? '' : choicesList.map(c => {
       const letter = c.letter || 'A';
       const text = (c.text || '').trim();
       const isAudioOnly = !text;
@@ -2851,25 +2132,25 @@ function renderReviewList() {
             <div class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#5648ee]">
               <i data-lucide="book-open" class="w-4 h-4"></i> Lời giải chi tiết & Phân tích đáp án
             </div>
-            <button type="button" onclick="toggleReviewQuestionAccordions(${q.questionNumber})" class="text-xs font-bold text-[#5648ee] hover:underline flex items-center gap-1 cursor-pointer">
-              <span id="review-toggle-text-${q.questionNumber}">Ẩn giải thích</span>
+            <button type="button" onclick="toggleReviewQuestionAccordions('${prefix}${q.questionNumber}')" class="text-xs font-bold text-[#5648ee] hover:underline flex items-center gap-1 cursor-pointer">
+              <span id="review-toggle-text-${prefix}${q.questionNumber}">Ẩn giải thích</span>
               <i id="review-toggle-icon-${q.questionNumber}" data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
-          <div id="review-accordions-group-${q.questionNumber}" class="review-accordions-group flex flex-col gap-3">
+          <div id="review-accordions-group-${prefix}${q.questionNumber}" class="review-accordions-group flex flex-col gap-3">
             ${sections.map((sec, idx) => `
               <div class="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
-                <button type="button" onclick="toggleAccordion('rev-${q.questionNumber}-${idx}')" class="w-full p-3.5 sm:p-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer">
+                <button type="button" onclick="toggleAccordion('rev-${prefix}${q.questionNumber}-${idx}')" class="w-full p-3.5 sm:p-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer">
                   <div class="flex items-center gap-3">
                     <span class="w-6 h-6 rounded-full bg-[#5648ee] text-white flex items-center justify-center text-xs font-black flex-shrink-0">
                       ${sec.num}
                     </span>
                     <span class="text-sm font-black text-slate-900">${sec.title}</span>
                   </div>
-                  <i id="acc-icon-rev-${q.questionNumber}-${idx}" data-lucide="chevron-up" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                  <i id="acc-icon-rev-${prefix}${q.questionNumber}-${idx}" data-lucide="chevron-up" class="w-4 h-4 text-slate-400 transition-transform"></i>
                 </button>
-                <div id="acc-body-rev-${q.questionNumber}-${idx}" class="acc-content px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed border-t border-slate-100/60 overflow-x-auto">
+                <div id="acc-body-rev-${prefix}${q.questionNumber}-${idx}" class="acc-content px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed border-t border-slate-100/60 overflow-x-auto">
                   ${sec.content}
                 </div>
               </div>
@@ -2894,7 +2175,7 @@ function renderReviewList() {
 
           <div class="flex items-center gap-3 text-xs font-bold">
             <span class="text-slate-500">Bạn chọn: <b class="${userPickColor}">${userPickDisplay}</b></span>
-            <span class="text-emerald-800 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200/90 font-black">Đáp án đúng: <b>(${correctLetter})</b></span>
+            <span class="text-emerald-800 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200/90 font-black">Đáp án đúng: <b>${written ? escapeAnswer(q.choices[0].text) : '(' + correctLetter + ')'}</b></span>
           </div>
         </div>
 
@@ -2907,6 +2188,9 @@ function renderReviewList() {
           ${choicesHtml}
         </div>
 
+        ${Portal.issueButton(sourceId,q)}
+        ${Studio.noteButton(sourceId,q)}
+        ${Tutor.button(sourceId,q)}
         ${explanationBlock}
       </div>
     `;
@@ -2916,262 +2200,8 @@ function renderReviewList() {
 }
 
 // ================= STUDY HISTORY & COMPREHENSIVE ACTIVITY LOGGER =================
-let studyHistoryList = [];
-let currentHistoryFilter = 'all';
-
-async function recordStudyHistoryActivity(activity) {
-  if (!activity || !activity.title) return;
-
-  const payload = {
-    type: activity.type || 'activity',
-    title: activity.title,
-    subtitle: activity.subtitle || '',
-    badge: activity.badge || (activity.type === 'vocabulary' ? 'Từ vựng' : activity.type === 'grammar' ? 'Ngữ pháp' : 'Bài thi'),
-    score: activity.score !== undefined ? activity.score : null,
-    accuracy: typeof activity.accuracy === 'number' ? activity.accuracy : null,
-    details: activity.details || {}
-  };
-
-  try {
-    const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
-    if (!token) return;
-
-    fetch('/api/history/activity', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify(payload)
-    }).catch(err => console.error('Error posting history activity:', err));
-
-    // Also update client memory
-    const clientRecord = {
-      ...payload,
-      id: Date.now().toString(),
-      date: new Date().toISOString()
-    };
-    
-    // Check local duplicate within 3 mins
-    const dupIdx = studyHistoryList.findIndex(h => 
-      h.title === clientRecord.title && 
-      h.type === clientRecord.type &&
-      (Date.now() - new Date(h.date).getTime()) < 180000
-    );
-    if (dupIdx !== -1) {
-      studyHistoryList[dupIdx] = clientRecord;
-    } else {
-      studyHistoryList.unshift(clientRecord);
-    }
-  } catch (err) {
-    console.error('Error in recordStudyHistoryActivity:', err);
-  }
-}
-
-async function loadStudyHistory() {
-  const container = document.getElementById('history-container');
-  if (!container) return;
-
-  const token = typeof getAuthToken === 'function' ? getAuthToken() : '';
-  if (!token) {
-    studyHistoryList = [];
-    renderHistoryView();
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="text-center py-12 text-slate-400">
-      <div class="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-      <p class="font-bold text-xs text-slate-500">Đang tải nhật ký hoạt động...</p>
-    </div>
-  `;
-
-  try {
-    const resp = await fetch('/api/history', {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (resp.ok) {
-      studyHistoryList = await resp.json();
-    }
-  } catch (err) {
-    console.error('Error fetching history:', err);
-  }
-
-  renderHistoryView();
-}
-
-function filterHistory(filterType) {
-  currentHistoryFilter = filterType;
-
-  // Update button active states
-  document.querySelectorAll('.hist-filter-btn').forEach(btn => {
-    btn.classList.remove('bg-[#5648ee]', 'text-white', 'shadow-xs');
-    btn.classList.add('bg-slate-100', 'text-slate-700');
-  });
-
-  const activeBtn = document.getElementById(`hist-filter-${filterType}`);
-  if (activeBtn) {
-    activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
-    activeBtn.classList.add('bg-[#5648ee]', 'text-white', 'shadow-xs');
-  }
-
-  renderHistoryView();
-}
-
-function renderHistoryView() {
-  const container = document.getElementById('history-container');
-  const statsContainer = document.getElementById('history-summary-stats');
-  if (!container) return;
-
-  const totalActivities = studyHistoryList.length;
-  const testCount = studyHistoryList.filter(item => (item.type === 'test' || !item.type)).length;
-  const vocabCount = studyHistoryList.filter(item => item.type === 'vocabulary').length;
-  const grammarCount = studyHistoryList.filter(item => item.type === 'grammar').length;
-
-  // Render Stats Cards
-  if (statsContainer) {
-    statsContainer.innerHTML = `
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Tổng hoạt động</div>
-        <div class="text-2xl font-black text-slate-900 mt-1">${totalActivities}</div>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500">Đề thi & Luyện tập</div>
-        <div class="text-2xl font-black text-[#5648ee] mt-1">${testCount}</div>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-orange-50/80 border border-orange-100">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-orange-500">Chủ đề từ vựng</div>
-        <div class="text-2xl font-black text-orange-600 mt-1">${vocabCount}</div>
-      </div>
-      <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Ngữ pháp đã học</div>
-        <div class="text-2xl font-black text-emerald-700 mt-1">${grammarCount}</div>
-      </div>
-    `;
-  }
-
-  // Filter items
-  const filtered = studyHistoryList.filter(item => {
-    if (currentHistoryFilter === 'all') return true;
-    if (currentHistoryFilter === 'test') return (item.type === 'test' || !item.type);
-    return item.type === currentHistoryFilter;
-  });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="text-center py-16 text-slate-400">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-          <i data-lucide="inbox" class="w-7 h-7 stroke-1"></i>
-        </div>
-        <p class="font-extrabold text-base text-slate-700">Chưa có dữ liệu cho mục này</p>
-        <p class="text-xs text-slate-400 mt-1">Hãy bắt đầu học từ vựng, ngữ pháp hoặc làm bài thi thử để ghi lại lịch sử nhé!</p>
-        <div class="flex items-center justify-center gap-3 mt-5 flex-wrap">
-          <button onclick="switchTab('vocabulary')" class="px-4 py-2 rounded-xl bg-orange-500 text-white font-bold text-xs shadow-xs hover:bg-orange-600 transition cursor-pointer">
-            Học từ vựng
-          </button>
-          <button onclick="switchTab('grammar')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-xs hover:bg-emerald-700 transition cursor-pointer">
-            Học ngữ pháp
-          </button>
-          <button onclick="switchTab('fulltest')" class="px-4 py-2 rounded-xl bg-[#5648ee] text-white font-bold text-xs shadow-xs hover:bg-indigo-600 transition cursor-pointer">
-            Làm bài test
-          </button>
-        </div>
-      </div>
-    `;
-    if (window.lucide) lucide.createIcons();
-    return;
-  }
-
-  container.innerHTML = `
-    <div class="divide-y divide-slate-100">
-      ${filtered.map(item => {
-        const itemType = item.type || 'test';
-        let badgeHtml = '';
-        let iconHtml = '';
-        let actionBtnHtml = '';
-
-        if (itemType === 'vocabulary') {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-orange-100 text-orange-700">Từ vựng</span>`;
-          iconHtml = `
-            <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-100 flex items-center justify-center font-black flex-shrink-0">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
-            </div>
-          `;
-          const topicId = item.details?.topicId || '';
-          const topicTitle = (item.details?.topicTitle || item.title).replace(/'/g, "\\'");
-          actionBtnHtml = `
-            <button onclick="startFlashcardSession('${topicId}', '${topicTitle}')" class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-extrabold text-xs transition flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Học lại
-            </button>
-          `;
-        } else if (itemType === 'grammar') {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800">Ngữ pháp</span>`;
-          iconHtml = `
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center font-black flex-shrink-0">
-              <i data-lucide="book-open" class="w-5 h-5"></i>
-            </div>
-          `;
-          const lessonId = item.details?.lessonId || '';
-          const lessonTitle = (item.details?.lessonTitle || item.title).replace(/'/g, "\\'");
-          actionBtnHtml = `
-            <button onclick="openLessonReader('${lessonId}', '${lessonTitle}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Xem lý thuyết
-            </button>
-          `;
-        } else {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-100 text-indigo-700">${item.badge || 'Bài thi'}</span>`;
-          iconHtml = `
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-[#5648ee] border border-indigo-100 flex items-center justify-center font-black flex-shrink-0">
-              <i data-lucide="award" class="w-5 h-5"></i>
-            </div>
-          `;
-          const tId = item.testId || item.details?.testId || '';
-          const tTitle = (item.testTitle || item.title || 'TOEIC Test').replace(/'/g, "\\'");
-          actionBtnHtml = `
-            <button onclick="startTest('${tId}', '${tTitle}', false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#5648ee] hover:text-white text-slate-700 font-extrabold text-xs transition flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i> Làm lại
-            </button>
-          `;
-        }
-
-        const dateStr = item.date ? new Date(item.date).toLocaleString('vi-VN', {
-          hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
-        }) : 'Vừa xong';
-
-        return `
-          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-slate-50/70 p-3 rounded-2xl transition">
-            <div class="flex items-start gap-3.5">
-              ${iconHtml}
-              <div>
-                <div class="flex items-center gap-2 mb-1 flex-wrap">
-                  ${badgeHtml}
-                  <h4 class="font-bold text-sm sm:text-base text-slate-900 group-hover:text-[#5648ee] transition">${item.title || item.testTitle || 'Hoạt động'}</h4>
-                </div>
-                <div class="text-xs text-slate-500 font-medium">${item.subtitle || ''}</div>
-                <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-                  <i data-lucide="clock" class="w-3 h-3"></i> ${dateStr}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:justify-end gap-5 pl-13 sm:pl-0">
-              ${item.score !== null && item.score !== undefined ? `
-                <div class="text-right">
-                  <div class="text-xl sm:text-2xl font-black text-[#5648ee]">${item.score}</div>
-                  ${item.accuracy !== null && item.accuracy !== undefined ? `
-                    <div class="text-[10px] font-bold text-slate-500">Độ chính xác: ${item.accuracy}%</div>
-                  ` : ''}
-                </div>
-              ` : ''}
-              ${actionBtnHtml}
-            </div>
-          </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-
-  if (window.lucide) lucide.createIcons();
+function recordStudyHistoryActivity(activity) {
+  if (activity?.title) Journal.record(activity);
 }
 
 function replayExamAudio() {
@@ -3210,13 +2240,15 @@ function navigateExamCluster(delta) {
       }
     }
     renderActiveCluster();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: Motion.behavior() });
   }
 }
 
 // Keyboard shortcuts for Exam & Flashcard
 function setupKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
+    if (document.getElementById('issue-dialog')?.open || document.getElementById('studio')?.open || document.getElementById('focus-dialog')?.open) return;
+    if (document.getElementById('tutor-dialog')) return;
     // Ignore shortcuts if user is typing in an input/textarea
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '')) return;
 
@@ -3231,10 +2263,10 @@ function setupKeyboardShortcuts() {
           selectQuizChoice(choiceMap[key]);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          prevQuizQuestion();
+          jumpToQuizQuestion(quizCurrentIndex - 1);
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
-          nextQuizQuestion();
+          jumpToQuizQuestion(quizCurrentIndex + 1);
         } else if (e.code === 'Space') {
           e.preventDefault();
           toggleQuizAudio();
@@ -3269,7 +2301,9 @@ function setupKeyboardShortcuts() {
 
     // 2. Exam & Audio Practice Mode Shortcuts
     const examView = document.getElementById('view-exam');
-    if (!examView || examView.classList.contains('hidden')) return;
+    if (!examView || examView.classList.contains('hidden') || !canAnswer()) return;
+    if (document.getElementById('exam-question-card')?.classList.contains('hidden')) return;
+    if (document.getElementById('simulation-submit-modal')) return;
 
     const key = e.key.toUpperCase();
     const numToLetter = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
@@ -3321,6 +2355,7 @@ let quizCurrentIndex = 0;
 let quizAnswers = {}; // { [index]: { selectedIdx, isCorrect, chosenText } }
 let quizFlags = new Set();
 let quizAudioListenersAttached = false;
+let quizAdvanceTimer;
 
 const fallbackVocabMeanings = [
   "thỏa thuận", "hợp đồng", "tuân thủ", "sự đảm bảo", "hủy bỏ", "xác định",
@@ -3330,6 +2365,8 @@ const fallbackVocabMeanings = [
 ];
 
 function switchFlashcardMode(mode) {
+  clearTimeout(quizAdvanceTimer);
+  const changedMode = flashcardActiveMode !== mode;
   flashcardActiveMode = mode;
 
   const studyPanel = document.getElementById('fc-study-panel');
@@ -3340,6 +2377,7 @@ function switchFlashcardMode(mode) {
   const studyBtn = document.getElementById('fc-mode-study-btn');
   const quizBtn = document.getElementById('fc-mode-quiz-btn');
 
+  if (changedMode) Motion.slide(mode === 'study' ? studyPanel : quizPanel, mode === 'study' ? -1 : 1);
   // Pause audio when switching
   const fcAudio = document.getElementById('fc-audio-element');
   if (fcAudio) fcAudio.pause();
@@ -3368,7 +2406,7 @@ function switchFlashcardMode(mode) {
     if (studyPanel) studyPanel.classList.add('hidden');
     if (quizPanel) {
       quizPanel.classList.remove('hidden');
-      quizPanel.style.display = 'flex';
+      quizPanel.classList.add('flex');
     }
     if (dockStudy) dockStudy.classList.add('hidden');
     if (dockQuiz) dockQuiz.classList.remove('hidden');
@@ -3393,11 +2431,11 @@ function switchFlashcardMode(mode) {
 }
 
 async function startVocabQuizDirectly(topicId, topicTitle) {
-  await startFlashcardSession(topicId, topicTitle);
-  switchFlashcardMode('quiz');
+  return startFlashcardSession(topicId, topicTitle, false, 'quiz');
 }
 
 function initVocabQuiz(retestWrongOnly = false) {
+  clearTimeout(quizAdvanceTimer);
   let cards = currentFlashcards.slice();
   if (retestWrongOnly) {
     cards = quizQuestions.filter((q, idx) => quizAnswers[idx] && !quizAnswers[idx].isCorrect).map(q => q.sourceCard);
@@ -3459,6 +2497,7 @@ function renderCurrentQuizQuestion() {
   if (!quizQuestions[quizCurrentIndex]) return;
   const q = quizQuestions[quizCurrentIndex];
 
+  Motion.step(document.getElementById('fc-quiz-panel')?.firstElementChild,quizCurrentIndex);
   // Question label
   const qNumEl = document.getElementById('quiz-q-num');
   if (qNumEl) qNumEl.textContent = `Câu hỏi ${quizCurrentIndex + 1}.`;
@@ -3655,13 +2694,14 @@ function selectQuizChoice(choiceIdx) {
     isCorrect: isCorrect,
     chosenText: choice.text
   };
+  Community.word(q.sourceCard?.word || q.word);
   recordStreakActivity('luyện từ vựng');
 
-  // Spaced Repetition (3-day review): Save wrong word or graduate mastered word
+  // Only a correct answer on or after the due date advances the review schedule.
   if (!isCorrect && q.sourceCard) {
     recordWrongVocabWord(q.sourceCard);
   } else if (isCorrect && isWrongVocabReviewMode && q.sourceCard) {
-    markWrongVocabMastered(q.sourceCard.id, q.word, true);
+    advanceVocabReview(q.sourceCard.id);
   }
 
   // Immediate visual feedback on items
@@ -3686,8 +2726,8 @@ function selectQuizChoice(choiceIdx) {
   updateQuizDock();
   renderQuizPalette();
 
-  // Auto advance after 1.2s
-  setTimeout(() => {
+  clearTimeout(quizAdvanceTimer);
+  quizAdvanceTimer = setTimeout(() => {
     if (flashcardActiveMode !== 'quiz') return;
     if (quizCurrentIndex < quizQuestions.length - 1) {
       quizCurrentIndex++;
@@ -3779,8 +2819,10 @@ function renderQuizPalette() {
 
 function jumpToQuizQuestion(idx) {
   if (idx < 0 || idx >= quizQuestions.length) return;
+  clearTimeout(quizAdvanceTimer);
   quizCurrentIndex = idx;
   renderCurrentQuizQuestion();
+  updateQuizDock();
   toggleQuizDrawer(false);
 }
 
@@ -3804,6 +2846,7 @@ function endQuizSession() {
 }
 
 function showQuizSummaryModal() {
+  clearTimeout(quizAdvanceTimer);
   const total = quizQuestions.length;
   let correct = 0;
   let wrong = 0;
@@ -3925,13 +2968,48 @@ function cleanHtmlText(str) {
     .trim();
 }
 
-async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false) {
+function flashcardKey(topic) {
+  return 'mihi_fc_v2_'+topic;
+}
+
+function persistFlashcards() {
+  if (!currentFlashcardTopicId || isWrongVocabReviewMode || !getAuthToken()) return;
+  try {
+    localStorage.setItem(flashcardKey(currentFlashcardTopicId),JSON.stringify({
+      status:flashcardStatus,flags:[...flashcardFlags],updated:Date.now()
+    }));
+  } catch { return; }
+  syncStudyTimeToBackend();
+}
+
+function restoreFlashcards(topic) {
+  flashcardStatus={};
+  flashcardFlags=new Set();
+  try {
+    const record=JSON.parse(localStorage.getItem(flashcardKey(topic)));
+    if (record?.status && Array.isArray(record.flags)) {
+      flashcardStatus=record.status;
+      flashcardFlags=new Set(record.flags);
+    }
+  } catch {}
+}
+
+let flashcardLoad=0;
+async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false, mode='study') {
   if (!requireAuth('🔒 Vui lòng đăng nhập để học từ vựng và lưu tiến trình!')) return;
-  isWrongVocabReviewMode = false;
+  if (topicId==='wrong_vocab_review') {
+    if (onlyUnlearned) {
+      const remaining=currentFlashcards.filter(c=>flashcardStatus[c.id]===false);
+      if (!remaining.length) return alert('Bạn đã thuộc hết các thẻ trong lượt này.');
+      return startWrongVocabReview(mode,false,remaining);
+    }
+    return startWrongVocabReview(mode);
+  }
+  const request=++flashcardLoad, token=getAuthToken();
   // If practiceSummary is not loaded yet, fetch it
-  if (!practiceSummary) {
+  if (!practiceSummary.length) {
     try {
-      const psResp = await fetch('/api/practice-summary');
+      const psResp = await fetch('/api/practice');
       if (psResp.ok) {
         practiceSummary = await psResp.json();
       }
@@ -3948,8 +3026,7 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
       const cleanTitle = (topicTitle || '').replace(/^Từ vựng:\s*/i, '').replace(/\s*\(.*?\)/g, '').trim().toLowerCase();
       const cleanId = (topicId || '').replace(/^Từ vựng:\s*/i, '').replace(/\s*\(.*?\)/g, '').trim().toLowerCase();
 
-      const match = allVocabTopics.find(t => 
-        (t.id && t.id === topicId) || 
+      const match = allVocabTopics.find(t=>t.id===topicId) || allVocabTopics.find(t =>
         (t.slug && (t.slug === topicId || t.slug === cleanId)) || 
         (t.name && t.name.toLowerCase() === cleanId) ||
         (t.name && t.name.toLowerCase() === cleanTitle) ||
@@ -3968,8 +3045,7 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
     }
   }
 
-  currentFlashcardTopicId = topicId;
-  currentFlashcardTopicTitle = topicTitle;
+  if (request!==flashcardLoad || token!==getAuthToken()) return;
 
   // Show loading indicator
   const loadToast = document.createElement('div');
@@ -3983,6 +3059,7 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
     if (!resp.ok) throw new Error('Không thể tải dữ liệu từ vựng');
     const data = await resp.json();
 
+    if (request!==flashcardLoad || token!==getAuthToken()) return;
     let cards = (data.flashcards || []).map((c, idx) => ({
       ...c,
       id: c.id || String(idx),
@@ -4013,12 +3090,8 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
       });
     }
 
-    if (onlyUnlearned) {
-      cards = cards.filter(c => flashcardStatus[c.id] === false);
-    } else {
-      flashcardStatus = {};
-      flashcardFlags = new Set();
-    }
+    restoreFlashcards(topicId);
+    if (onlyUnlearned) cards=cards.filter(c=>flashcardStatus[c.id]===false);
 
     if (cards.length === 0) {
       alert('Không có thẻ nào để học!');
@@ -4026,6 +3099,9 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
       return;
     }
 
+    isWrongVocabReviewMode=false;
+    currentFlashcardTopicId=topicId;
+    currentFlashcardTopicTitle=topicTitle;
     currentFlashcards = cards;
     flashcardIndex = 0;
     quizQuestions = [];
@@ -4035,8 +3111,7 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
     loadToast.remove();
     showView('flashcard');
 
-    // Record vocabulary session in study history
-    recordStudyHistoryActivity({
+    if (mode==='study') recordStudyHistoryActivity({
       type: 'vocabulary',
       title: `Từ vựng: ${topicTitle || 'Chủ đề từ vựng'}`,
       subtitle: `Học Flashcard: ${cards.length} từ vựng`,
@@ -4047,11 +3122,11 @@ async function startFlashcardSession(topicId, topicTitle, onlyUnlearned = false)
     });
 
     document.getElementById('fc-topic-title').textContent = topicTitle;
-    switchFlashcardMode('study');
+    switchFlashcardMode(mode);
   } catch (err) {
     if (loadToast) loadToast.remove();
-    alert('Lỗi tải từ vựng: ' + err.message);
-  }
+    if(request===flashcardLoad) alert('Lỗi tải từ vựng: ' + err.message);
+  } finally { loadToast.remove(); }
 }
 
 function renderCurrentFlashcard() {
@@ -4060,7 +3135,7 @@ function renderCurrentFlashcard() {
 
   // Un-flip card if flipped
   const cardEl = document.getElementById('flashcard-card-element');
-  if (cardEl) cardEl.classList.remove('is-flipped');
+  Motion.card(cardEl,flashcardIndex);
 
   // Update progress text
   const progEl = document.getElementById('fc-progress-text');
@@ -4378,6 +3453,7 @@ function toggleFlagFlashcard() {
   } else {
     flashcardFlags.add(card.id);
   }
+  persistFlashcards();
   const flagBtn = document.getElementById('fc-flag-btn');
   if (flagBtn) {
     if (flashcardFlags.has(card.id)) flagBtn.classList.add('text-amber-500');
@@ -4405,7 +3481,9 @@ function markFlashcard(isMemorized) {
   const card = currentFlashcards[flashcardIndex];
   if (!card) return;
 
+  Community.word(card.word);
   flashcardStatus[card.id] = isMemorized;
+  persistFlashcards();
   recordStreakActivity('học từ vựng');
   updateFlashcardOverview();
 
@@ -4500,11 +3578,11 @@ function showFlashcardSummaryModal() {
             <i data-lucide="check-square" class="w-4 h-4"></i> Bắt đầu kiểm tra từ vựng ngay (Quiz)
           </button>
           ${unlearned > 0 ? `
-            <button onclick="closeModal('fc-summary-modal'); startFlashcardSession('${currentFlashcardTopicId}', '${currentFlashcardTopicTitle.replace(/'/g, "\\'")}', true)" class="w-full py-2.5 rounded-2xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+            <button onclick="closeModal('fc-summary-modal'); startFlashcardSession(currentFlashcardTopicId,currentFlashcardTopicTitle,true)" class="w-full py-2.5 rounded-2xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Ôn lại ${unlearned} từ chưa thuộc
             </button>
           ` : ''}
-          <button onclick="closeModal('fc-summary-modal'); startFlashcardSession('${currentFlashcardTopicId}', '${currentFlashcardTopicTitle.replace(/'/g, "\\'")}', false)" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+          <button onclick="closeModal('fc-summary-modal'); startFlashcardSession(currentFlashcardTopicId,currentFlashcardTopicTitle,false)" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i> Học lại toàn bộ thẻ
           </button>
           <button onclick="closeModal('fc-summary-modal'); showView('home'); switchTab('vocabulary')" class="w-full py-2 text-slate-500 hover:text-slate-800 text-xs font-bold transition">
@@ -4538,12 +3616,16 @@ function toggleDarkMode() {
 }
 
 function applyThemeMode(isDark) {
+  document.documentElement.classList.add('switching-theme');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('switching-theme')));
   document.body.classList.toggle('dark-mode', isDark);
   document.documentElement.classList.toggle('dark', isDark);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',isDark?'#101729':'#ffffff');
 
   document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
-    btn.innerHTML = `<i data-lucide="${isDark ? 'moon' : 'sun'}" class="w-4 h-4 ${isDark ? 'text-amber-400' : ''}"></i>`;
+    btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4 ${isDark ? 'text-amber-400' : ''}"></i>`;
     btn.title = isDark ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối';
+    btn.setAttribute('aria-label',btn.title);
   });
   if (window.lucide) lucide.createIcons();
 }
@@ -4562,9 +3644,7 @@ const DEFAULT_STREAK_START_DATE = '2026-11-22';
 
 function getStreakGoalInfo(startDateStr, todayStr = null) {
   const today = todayStr || getLocalDateString();
-  const start = new Date((startDateStr || today) + 'T00:00:00');
-  const cur = new Date(today + 'T00:00:00');
-  const diffDays = Math.max(0, Math.floor((cur - start) / 86400000));
+  const diffDays = Math.max(0, (Date.parse(today) - Date.parse(startDateStr || today)) / 86400000);
 
   if (diffDays < 14) {
     return {
@@ -4604,16 +3684,7 @@ function getTodayLocalStudySeconds() {
 }
 
 function getLocalDateString(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function getYesterdayDateString() {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return getLocalDateString(d);
+  return Study.vnDate(date.getTime());
 }
 
 function getStreakData() {
@@ -4645,125 +3716,29 @@ function getStreakData() {
   return initial;
 }
 
-function syncStreakToServer(data) {
-  if (!data) return;
-  if (!currentAuthUser || currentAuthUser.username !== 'hieumihi04') return;
-  fetch('/api/streak/sync', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  }).catch(() => {});
-}
-
-function saveStreakData(data) {
-  try {
-    localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(data));
-    syncStreakToServer(data);
-  } catch (e) {
-    console.error('Error saving streak data:', e);
-  }
-}
-
 function sanitizeTodayStreak(data) {
-  if (!data || typeof data !== 'object') return data;
-  const today = getLocalDateString();
-  const yesterday = getYesterdayDateString();
-  if (!data.startDate) {
-    data.startDate = (Array.isArray(data.history) && data.history[0]) || today;
+  const next = Study.streakForDay(data, getLocalDateString(), getTodayLocalStudySeconds());
+  if (JSON.stringify(next) !== JSON.stringify(data)) {
+    try { localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(next)); } catch {}
   }
-
-  const hasToday = data.lastActiveDate === today || (Array.isArray(data.history) && data.history.includes(today));
-  if (hasToday) {
-    const todaySeconds = getTodayLocalStudySeconds();
-    const goalInfo = getStreakGoalInfo(data.startDate, today);
-    if (todaySeconds < goalInfo.requiredSeconds) {
-      data.history = (Array.isArray(data.history) ? data.history : []).filter(d => d !== today);
-      data.lastActiveDate = data.history.length > 0 ? data.history[data.history.length - 1] : null;
-      data.totalDays = data.history.length;
-
-      let currentStreak = 0;
-      if (data.lastActiveDate === yesterday) {
-        let checkDate = yesterday;
-        const historySet = new Set(data.history);
-        while (historySet.has(checkDate)) {
-          currentStreak++;
-          const dt = new Date(checkDate + 'T00:00:00');
-          dt.setDate(dt.getDate() - 1);
-          checkDate = getLocalDateString(dt);
-        }
-      }
-      data.currentStreak = currentStreak;
-      if (data.totalDays === 0) {
-        data.bestStreak = 0;
-      } else {
-        data.bestStreak = Math.max(currentStreak, Math.min(data.bestStreak || 0, data.totalDays));
-      }
-
-      try {
-        localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {}
-    }
-  }
-  return data;
+  return next;
 }
 
 function initStreak() {
-  const data = sanitizeTodayStreak(getStreakData());
-  const today = getLocalDateString();
-  const yesterday = getYesterdayDateString();
-
-  // If lastActiveDate is older than yesterday, the streak is broken
-  if (data.lastActiveDate !== today && data.lastActiveDate !== yesterday) {
-    data.currentStreak = 0; // Waiting for today's activity to restart streak at 1
-    saveStreakData(data);
-  }
-
-  updateStreakUI(data);
-  syncStreakToServer(data);
+  updateStreakUI();
 }
 
-function recordStreakActivity(actionName = 'học bài') {
-  const data = getStreakData();
-  const today = getLocalDateString();
-  if (!data.startDate) {
-    data.startDate = (Array.isArray(data.history) && data.history[0]) || today;
-  }
-  const yesterday = getYesterdayDateString();
-
-  // Require minimum daily study time (15p -> 30p -> 60p) to light streak
-  const todaySeconds = getTodayLocalStudySeconds();
-  const goalInfo = getStreakGoalInfo(data.startDate, today);
-  if (todaySeconds < goalInfo.requiredSeconds) {
-    updateStreakUI(data);
-    return false;
-  }
-
-  if (data.lastActiveDate === today) {
-    // Already recorded for today
-    updateStreakUI(data);
-    return true;
-  }
-
-  // New day activity!
-  if (data.lastActiveDate === yesterday) {
-    data.currentStreak = (data.currentStreak || 0) + 1;
-  } else {
-    data.currentStreak = 1;
-  }
-
-  data.lastActiveDate = today;
-  if (!Array.isArray(data.history)) data.history = [];
-  if (!data.history.includes(today)) data.history.push(today);
-  data.totalDays = data.history.length;
-
-  if (data.currentStreak > (data.bestStreak || 0)) {
-    data.bestStreak = data.currentStreak;
-  }
-
-  saveStreakData(data);
+function recordStreakActivity() {
+  const previous = getStreakData();
+  const data = sanitizeTodayStreak(previous);
+  const metGoal = data.lastActiveDate === getLocalDateString();
   updateStreakUI(data);
-  showStreakToast(data.currentStreak);
-  return true;
+  if (metGoal && previous.lastActiveDate !== data.lastActiveDate) {
+    showStreakToast(data.currentStreak);
+    lastStudyTimeSync = 0;
+    syncStudyTimeToBackend();
+  }
+  return metGoal;
 }
 
 function checkInStreakManually() {
@@ -4810,28 +3785,20 @@ function updateStreakUI(data) {
 
   if (homeDays) homeDays.textContent = displayStreak;
   if (homeBadge) {
-    if (!isLoggedIn) {
-      homeBadge.textContent = "🔒 Chưa đăng nhập";
-      homeBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white backdrop-blur-xs";
-    } else if (isTodayActive) {
-      homeBadge.textContent = "✓ Đã thắp lửa hôm nay";
-      homeBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/25 text-white backdrop-blur-xs";
-    } else {
-      homeBadge.textContent = "⚡ Chưa thắp lửa hôm nay";
-      homeBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-yellow-300 text-slate-900 shadow-xs animate-pulse";
-    }
+    homeBadge.textContent = !isLoggedIn ? 'Chưa đăng nhập' : isTodayActive ? 'Đã đạt mục tiêu' : 'Đang học';
+    homeBadge.classList.toggle('complete', isLoggedIn && isTodayActive);
   }
   if (homeSubtitle) {
     if (!isLoggedIn) {
-      homeSubtitle.textContent = `"Đăng nhập tài khoản để bắt đầu đếm phút học và thắp lửa Streak mỗi ngày!"`;
+      homeSubtitle.textContent = 'Đăng nhập để lưu thời gian học và theo dõi chuỗi ngày của bạn.';
     } else {
       const goalInfo = getStreakGoalInfo(data.startDate || DEFAULT_STREAK_START_DATE, today);
       const studiedMins = Math.floor(getTodayLocalStudySeconds() / 60);
-      const userName = (currentAuthUser && currentAuthUser.fullName) ? currentAuthUser.fullName : 'bạn';
+      const userName = Study.learnerName(currentAuthUser);
       if (isTodayActive) {
-        homeSubtitle.textContent = `"Tuyệt vời ${userName}! Bạn đã học ${studiedMins}/${goalInfo.requiredMinutes} phút & giữ được ngọn lửa hôm nay 🔥."`;
+        homeSubtitle.textContent = `Tuyệt vời ${userName}! Bạn đã học ${studiedMins}/${goalInfo.requiredMinutes} phút & giữ được ngọn lửa hôm nay 🔥.`;
       } else {
-        homeSubtitle.textContent = `"Hôm nay bạn mới học ${studiedMins}/${goalInfo.requiredMinutes} phút (${goalInfo.stageName}). Học đủ ${goalInfo.requiredMinutes} phút để thắp lửa nhé!"`;
+        homeSubtitle.textContent = `Hôm nay bạn mới học ${studiedMins}/${goalInfo.requiredMinutes} phút (${goalInfo.stageName}). Học đủ ${goalInfo.requiredMinutes} phút để thắp lửa nhé!`;
       }
     }
   }
@@ -4842,7 +3809,7 @@ function showStreakToast(streakCount) {
   const msg = document.getElementById('streak-toast-msg');
   if (!toast || !msg) return;
 
-  msg.textContent = `Tuyệt vời Minh Hiếu! Bạn vừa duy trì chuỗi học ${streakCount} ngày liên tiếp! 🔥`;
+  msg.textContent = `Tuyệt vời, ${Study.learnerName(currentAuthUser)}! Bạn vừa duy trì chuỗi học ${streakCount} ngày liên tiếp! 🔥`;
   toast.classList.remove('translate-y-[-150%]', 'opacity-0', 'pointer-events-none');
   toast.classList.add('translate-y-0', 'opacity-100');
 
@@ -4888,7 +3855,7 @@ function openStreakModal() {
       `;
     } else if (isToday) {
       dayBadge = `
-        <div class="w-8 h-8 mx-auto rounded-full bg-orange-100 text-orange-600 border border-orange-300 flex items-center justify-center text-xs font-black animate-pulse">
+        <div class="w-8 h-8 mx-auto rounded-full bg-orange-100 text-orange-600 border border-orange-300 flex items-center justify-center text-xs font-black">
           ⚡
         </div>
       `;
@@ -4924,7 +3891,7 @@ function openStreakModal() {
     <div id="streak-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative animate-in zoom-in-95 duration-150">
         <!-- Close button -->
-        <button onclick="closeModal('streak-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+        <button onclick="closeModal('streak-modal')" aria-label="Đóng bảng chuỗi học" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
           ✕
         </button>
         
@@ -4938,7 +3905,7 @@ function openStreakModal() {
           </h3>
           <p class="text-xs text-slate-500 font-medium mt-1 px-4">
             ${isTodayActive 
-              ? '🎉 Tuyệt vời Minh Hiếu! Bạn đã thắp sáng ngọn lửa học tập hôm nay.' 
+              ? '🎉 Tuyệt vời, '+escapeAnswer(Study.learnerName(currentAuthUser))+'! Bạn đã thắp sáng ngọn lửa học tập hôm nay.'
               : '⚡ Hôm nay bạn chưa thắp lửa! Hãy học bài hoặc bấm điểm danh để nối dài chuỗi nhé.'}
           </p>
         </div>
@@ -5029,12 +3996,29 @@ function openStreakModal() {
 const REMINDER_STORAGE_KEY = 'mihi_reminder_settings_v2';
 let swRegistration = null;
 
+function reminderKey() {
+  return REMINDER_STORAGE_KEY + ':' + (currentAuthUser?.id || 'guest');
+}
+
+// Only the previously signed-in account may inherit the old device schedule.
+function migrateReminderSettings() {
+  const owner = localStorage.getItem('mihi_progress_owner_v1');
+  const legacyKey = 'mihi_reminder_settings_v1';
+  const raw = localStorage.getItem(REMINDER_STORAGE_KEY) || localStorage.getItem(legacyKey);
+  if (!raw) return;
+  const key = REMINDER_STORAGE_KEY + ':' + owner;
+  if (owner && !localStorage.getItem(key)) localStorage.setItem(key, raw);
+  localStorage.removeItem(REMINDER_STORAGE_KEY);
+  localStorage.removeItem(legacyKey);
+}
+
 function getReminderSettings() {
   try {
-    const raw = localStorage.getItem(REMINDER_STORAGE_KEY);
+    migrateReminderSettings();
+    const raw = localStorage.getItem(reminderKey());
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.enabled === 'boolean') {
+      if (parsed && typeof parsed.enabled === 'boolean' && !('lastNotifiedDate' in parsed)) {
         if (!parsed.morningTime) parsed.morningTime = '08:00';
         if (!parsed.eveningTime) parsed.eveningTime = parsed.reminderTime || '20:00';
         if (!('morningEnabled' in parsed)) parsed.morningEnabled = true;
@@ -5042,10 +4026,8 @@ function getReminderSettings() {
         return parsed;
       }
     }
-    // Check legacy v1 settings
-    const legacyRaw = localStorage.getItem('mihi_reminder_settings_v1');
-    if (legacyRaw) {
-      const legacy = JSON.parse(legacyRaw);
+    if (raw) {
+      const legacy = JSON.parse(raw);
       return {
         enabled: legacy.enabled ?? true,
         morningEnabled: true,
@@ -5076,7 +4058,7 @@ function getReminderSettings() {
 
 function saveReminderSettings(settings) {
   try {
-    localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(reminderKey(), JSON.stringify(settings));
   } catch (e) {
     console.error('Error saving reminder settings:', e);
   }
@@ -5099,14 +4081,17 @@ function urlBase64ToUint8Array(base64String) {
 
 let webPushSubscribed = false;
 
-async function registerWebPushSubscription() {
+async function registerWebPushSubscription(test=false) {
+  const token=getAuthToken();
+  if (!token || (!test && !getReminderSettings().enabled)) return null;
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     console.warn('Web Push is not supported in this browser.');
     return null;
   }
 
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>setTimeout(()=>resolve(null),5000))]);
+    if(!reg?.pushManager) return null;
     let sub = await reg.pushManager.getSubscription();
 
     if (!sub) {
@@ -5122,11 +4107,13 @@ async function registerWebPushSubscription() {
     }
 
     if (sub) {
-      await fetch('/api/push/subscribe', {
+      if (getAuthToken()!==token) return null;
+      const saved=await fetch('/api/push/subscribe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sub)
+        headers: { 'Content-Type':'application/json',Authorization:'Bearer '+token },
+        body: JSON.stringify({...sub.toJSON(),settings:getReminderSettings()})
       });
+      if (!saved.ok || getAuthToken()!==token) return null;
       webPushSubscribed = true;
       console.log('MiHi TOEIC Web Push registered with server successfully');
       return sub;
@@ -5135,6 +4122,26 @@ async function registerWebPushSubscription() {
     console.warn('Web push register failed or permission not granted:', err);
   }
   return null;
+}
+
+async function unlinkPush() {
+  webPushSubscribed=false;
+  const token=getAuthToken();
+  if (!token || !('serviceWorker' in navigator)) return;
+  try {
+    const reg=await navigator.serviceWorker.getRegistration();
+    const sub=await reg?.pushManager?.getSubscription();
+    if(!sub) return;
+    const response=await fetch('/api/push/unsubscribe',{method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({endpoint:sub.endpoint})});
+    return response.ok;
+  } catch { return false; }
+}
+
+function updatePushPreferences(){
+  if (!getReminderSettings().enabled) return unlinkPush();
+  if(window.Notification?.permission==='granted') return registerWebPushSubscription();
 }
 
 async function testWebPushFromUI() {
@@ -5148,13 +4155,14 @@ async function testWebPushFromUI() {
   }
 
   const btn = document.getElementById('webpush-test-btn');
-  if (btn) btn.innerHTML = '⏳ Đang gửi thông báo trang web...';
+  if (btn) {btn.disabled=true;btn.textContent='Đang gửi…';}
 
   try {
-    const sub = await registerWebPushSubscription();
+    const sub = await registerWebPushSubscription(true);
+    if (!sub) return alert('Trình duyệt chưa đăng ký được Web Push.');
     const res = await fetch('/api/push/test', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json',Authorization:'Bearer '+getAuthToken() },
       body: JSON.stringify({ subscription: sub })
     });
     const data = await res.json();
@@ -5166,7 +4174,7 @@ async function testWebPushFromUI() {
   } catch (err) {
     alert('Lỗi gửi Web Push: ' + err.message);
   } finally {
-    if (btn) btn.innerHTML = '🔔 Gửi thông báo thử nghiệm từ trang web ngay';
+    if (btn) {btn.textContent='Gửi thử';btn.disabled=false;}
   }
 }
 
@@ -5204,7 +4212,7 @@ function updateReminderBellUI() {
   if (settings.enabled && hasPermission) {
     dot.classList.remove('hidden');
     btn.classList.add('text-indigo-600', 'bg-indigo-50');
-    btn.title = `Nhắc nhở học: 8h Sáng (${settings.morningTime}) & 8h Tối (${settings.eveningTime})`;
+    btn.title = `Giờ nhắc học · ${[settings.morningEnabled && settings.morningTime, settings.eveningEnabled && settings.eveningTime].filter(Boolean).join(' · ') || 'Đã tắt'}`;
   } else {
     dot.classList.add('hidden');
     btn.classList.remove('text-indigo-600', 'bg-indigo-50');
@@ -5213,31 +4221,10 @@ function updateReminderBellUI() {
 }
 
 async function requestReminderPermission() {
-  if (!('Notification' in window)) {
-    alert('Trình duyệt của bạn hiện chưa hỗ trợ Web Notification.');
-    return false;
-  }
-
+  if (!('Notification' in window)) return false;
   try {
-    const permission = await Notification.requestPermission();
-    const settings = getReminderSettings();
-    if (permission === 'granted') {
-      settings.enabled = true;
-      saveReminderSettings(settings);
-      updateReminderBellUI();
-      // Register with backend Web Push service
-      await registerWebPushSubscription();
-      return true;
-    } else {
-      settings.enabled = false;
-      saveReminderSettings(settings);
-      updateReminderBellUI();
-      return false;
-    }
-  } catch (err) {
-    console.error('Error requesting notification permission:', err);
-    return false;
-  }
+    return await Notification.requestPermission()==='granted';
+  } catch { return false; }
 }
 
 async function sendBrowserNotification(title, options = {}) {
@@ -5256,70 +4243,35 @@ async function sendBrowserNotification(title, options = {}) {
   }
 }
 
-async function testReminderNotificationNow(type = 'morning') {
-  const hasPerm = ('Notification' in window) && Notification.permission === 'granted';
-  if (!hasPerm) {
-    const granted = await requestReminderPermission();
-    if (!granted) {
-      alert('Vui lòng chọn "Cho phép (Allow)" khi trình duyệt hỏi quyền thông báo để nhận lời nhắc học nhé!');
-      return;
-    }
-  }
-
-  const settings = getReminderSettings();
-  const streak = getStreakData();
-  const now = new Date();
-  const dayOfWeek = now.getDay();
-
-  if (type === 'morning') {
-    await sendBrowserNotification('🌅 MiHi TOEIC: Chào buổi sáng Minh Hiếu!', {
-      body: `Mục tiêu hôm nay: Dành 20-30 phút mở Flashcard học 1 chủ đề từ vựng & ôn từ cũ nhé! 🔥 Chuỗi: ${streak.currentStreak} ngày.`,
-      tag: 'mihi-test-morning-notification'
-    });
-    alert('Đã gửi thông báo Buổi Sáng thử nghiệm (8h00)! Kiểm tra màn hình nhé 🔔');
-  } else {
-    let focusText = 'Đọc 1 chuyên đề Ngữ pháp + Luyện Reading Part 5 & 7';
-    if (dayOfWeek === 0) {
-      focusText = 'Làm 1 đề Mini Test hoặc Full Test 200 câu';
-    } else if (dayOfWeek === 1 || dayOfWeek === 3 || dayOfWeek === 5) {
-      focusText = 'Luyện 2-3 bài Listening Part 1/2 hoặc Part 3/4 + Xem transcript';
-    }
-
-    await sendBrowserNotification('🔥 MiHi TOEIC: Minh Hiếu ơi! Nguy cơ mất Streak!', {
-      body: `Hôm nay bạn chưa học bài! Chuỗi ${streak.currentStreak} ngày sắp tắt. Tối nay theo lịch: ${focusText} (60-80 phút). Vào học ngay nào!`,
-      tag: 'mihi-test-evening-notification'
-    });
-    alert('Đã gửi thông báo Cứu Streak Buổi Tối thử nghiệm (20h00)! Kiểm tra màn hình nhé 🔥');
-  }
-}
-
 async function checkDailyReminderScheduler() {
+  const learnerId=currentAuthUser?.id;
+  if (!learnerId || !getAuthToken() || webPushSubscribed) return;
+  const name=Study.learnerName(currentAuthUser);
   const settings = getReminderSettings();
   if (!settings.enabled) return;
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
   const today = getLocalDateString();
   const streak = getStreakData();
-  const now = new Date();
-  const currentHours = String(now.getHours()).padStart(2, '0');
-  const currentMins = String(now.getMinutes()).padStart(2, '0');
-  const currentTimeStr = `${currentHours}:${currentMins}`;
-  const dayOfWeek = now.getDay();
+  const now = new Date(Date.now()+7*3600000);
+  const currentTimeStr = now.toISOString().slice(11,16);
+  const dayOfWeek = now.getUTCDay();
 
   let changed = false;
 
   // 1. Morning Reminder (08:00 AM)
-  if (settings.morningEnabled && settings.lastMorningNotifiedDate !== today && currentTimeStr >= (settings.morningTime || '08:00')) {
-    await sendBrowserNotification('🌅 Chào buổi sáng Minh Hiếu! Cùng học MiHi TOEIC nào!', {
+  if (settings.morningEnabled && settings.lastMorningNotifiedDate !== today && currentTimeStr === (settings.morningTime || '08:00')) {
+    await sendBrowserNotification('🌅 Chào buổi sáng, '+name+'!', {
       body: `Dành 20-30 phút mở Flashcard học 1 chủ đề từ vựng và ôn từ cũ nhé! 🔥 Chuỗi Streak hiện tại: ${streak.currentStreak} ngày.`,
       tag: 'mihi-morning-reminder'
     });
+    if(currentAuthUser?.id!==learnerId) return;
     settings.lastMorningNotifiedDate = today;
     changed = true;
   }
 
   // 2. Evening Streak Rescue Alert (20:00 PM / 8h Tối)
-  if (settings.eveningEnabled && settings.lastEveningNotifiedDate !== today && currentTimeStr >= (settings.eveningTime || '20:00')) {
+  if (settings.eveningEnabled && settings.lastEveningNotifiedDate !== today && currentTimeStr === (settings.eveningTime || '20:00')) {
     // ONLY send if user has NOT studied today!
     if (streak.lastActiveDate !== today) {
       let eveningMsg = `Chuỗi Streak ${streak.currentStreak} ngày của bạn sắp tắt rồi!`;
@@ -5331,7 +4283,7 @@ async function checkDailyReminderScheduler() {
         eveningMsg = `Thứ ${dayOfWeek + 1} (Reading): Ôn 1 bài Ngữ pháp & Luyện Reading Part 5/7 (60-80 phút) để giữ chuỗi Streak ${streak.currentStreak} ngày nhé!`;
       }
 
-      await sendBrowserNotification('🔥 Minh Hiếu ơi! Nguy cơ mất chuỗi Streak!', {
+      await sendBrowserNotification('🔥 '+name+' ơi, cùng giữ chuỗi học tập nhé!', {
         body: eveningMsg,
         tag: 'mihi-evening-streak-alert'
       });
@@ -5342,304 +4294,15 @@ async function checkDailyReminderScheduler() {
     changed = true;
   }
 
-  if (changed) {
+  if (changed && currentAuthUser?.id===learnerId) {
     saveReminderSettings(settings);
   }
 }
 
-let telegramConfigCache = null;
-
-async function fetchTelegramStatus() {
-  try {
-    const res = await fetch('/api/telegram/status');
-    if (res.ok) {
-      telegramConfigCache = await res.json();
-      return telegramConfigCache;
-    }
-  } catch (e) {
-    console.warn('Could not fetch Telegram status:', e);
-  }
-  return null;
-}
-
-async function openReminderSettingsModal() {
-  if (!requireAuth('🔒 Vui lòng đăng nhập để cài đặt lịch nhắc nhở!')) return;
-  const settings = getReminderSettings();
-  const hasPermission = ('Notification' in window) && (Notification.permission === 'granted');
-  const isDenied = ('Notification' in window) && (Notification.permission === 'denied');
-
-  const existing = document.getElementById('reminder-modal');
-  if (existing) existing.remove();
-
-  // Pre-fetch telegram config
-  const tele = await fetchTelegramStatus() || { configured: false };
-
-  const modalHtml = `
-    <div id="reminder-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
-      <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative animate-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
-        <!-- Close button -->
-        <button onclick="closeModal('reminder-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
-          ✕
-        </button>
-
-        <div class="text-center pt-2 pb-4">
-          <div class="w-16 h-16 mx-auto rounded-3xl bg-indigo-50 text-[#5648ee] flex items-center justify-center text-3xl mb-3 shadow-sm shadow-indigo-100">
-            🔔
-          </div>
-          <h3 class="text-2xl font-black text-slate-900 tracking-tight">
-            Lịch Nhắc Nhở Học Tập & Cứu Streak
-          </h3>
-          <p class="text-xs text-slate-500 font-medium mt-1">
-            Gửi thông báo đúng 8h sáng & 8h tối bất kể bạn đang ở đâu 🔥
-          </p>
-        </div>
-
-        <!-- BROWSER NOTIFICATION SECTION (MAIN) -->
-        <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200/80 mb-5">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">🌐</span>
-              <div>
-                <div class="text-xs font-black text-indigo-950 flex items-center gap-1.5">
-                  Thông Báo Trực Tiếp Từ Trang Web
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-200 text-indigo-800">MiHi TOEIC</span>
-                </div>
-                <div class="text-[11px] text-indigo-800 font-medium">Nổ thông báo ngay trên màn hình máy tính / điện thoại cả khi đóng web</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Permission Status Box -->
-          <div class="p-3 bg-white/90 rounded-xl border border-indigo-100 mb-3 text-xs flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span class="text-base">${hasPermission ? '✅' : (isDenied ? '❌' : '⚠️')}</span>
-              <span class="font-bold text-slate-800">
-                ${hasPermission ? 'Trình duyệt đã cho phép trang web gửi thông báo' : (isDenied ? 'Bạn đang chặn thông báo trên trình duyệt' : 'Chưa bật quyền thông báo')}
-              </span>
-            </div>
-            ${!hasPermission ? `
-              <button onclick="requestReminderPermission().then(() => openReminderSettingsModal())" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-extrabold text-[11px] hover:bg-indigo-700 shadow-2xs cursor-pointer">
-                Bật quyền
-              </button>
-            ` : ''}
-          </div>
-
-          <!-- Web Push Test Button -->
-          <button onclick="testWebPushFromUI()" id="webpush-test-btn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-[#5648ee] hover:brightness-105 active:scale-98 text-white font-black text-xs shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
-            <i data-lucide="bell" class="w-4 h-4"></i> 🔔 Bấm thử thông báo từ trang web ngay
-          </button>
-        </div>
-
-        <!-- Cron-job.org URLs Box -->
-        <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 mb-5 text-xs">
-          <div class="text-xs font-black text-slate-800 mb-1 flex items-center gap-1.5">
-            <span>⏰</span> Link cài đặt trên cron-job.org (Để web tự gửi lúc 8h sáng & 8h tối):
-          </div>
-          <div class="space-y-1.5 text-[11px] font-mono text-slate-600">
-            <div class="p-2 bg-white rounded-lg border border-slate-200 select-all">
-              <span class="text-amber-700 font-bold font-sans">🌅 8h Sáng:</span><br>
-              <code>https://${window.location.host}/api/push/cron?force=morning</code>
-            </div>
-            <div class="p-2 bg-white rounded-lg border border-slate-200 select-all">
-              <span class="text-rose-700 font-bold font-sans">🔥 20h Tối:</span><br>
-              <code>https://${window.location.host}/api/push/cron?force=evening</code>
-            </div>
-          </div>
-        </div>
-
-        <!-- Settings Form -->
-        <div class="space-y-3.5 mb-5">
-          <!-- Master Toggle -->
-          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div>
-              <div class="text-xs font-black text-slate-800">Bật nhắc nhở mỗi ngày</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Tự động gửi thông báo theo lịch trình ôn thi</div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="reminder-toggle-input" ${settings.enabled ? 'checked' : ''} onchange="toggleMasterReminder(this.checked)" class="sr-only peer">
-              <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#5648ee]"></div>
-            </label>
-          </div>
-
-          <!-- Morning 8h Schedule Box -->
-          <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-base">🌅</span>
-                <div>
-                  <div class="text-xs font-black text-amber-950">1. Nhắc nhở Buổi Sáng (Mặc định 8h00)</div>
-                  <div class="text-[11px] text-amber-800 font-medium">Học Flashcard 1 chủ đề từ vựng (20-30 phút)</div>
-                </div>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" ${settings.morningEnabled ? 'checked' : ''} onchange="toggleMorningReminder(this.checked)" class="sr-only peer">
-                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600"></div>
-              </label>
-            </div>
-            <div class="grid grid-cols-4 gap-2 mt-2">
-              ${['07:00', '07:30', '08:00', '08:30'].map(t => `
-                <button onclick="setMorningTime('${t}')" class="py-1.5 rounded-xl text-xs font-black transition cursor-pointer ${settings.morningTime === t ? 'bg-amber-600 text-white shadow-xs' : 'bg-white border border-amber-200 text-amber-900 hover:bg-amber-100/60'}">
-                  ${t}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <!-- Evening 8h (20h) Streak Rescue Box -->
-          <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-base">🔥</span>
-                <div>
-                  <div class="text-xs font-black text-rose-950">2. Cảnh Báo Cứu Streak Buổi Tối (Mặc định 20h00)</div>
-                  <div class="text-[11px] text-rose-800 font-medium">Chỉ thông báo nếu bạn chưa học bài hôm đó!</div>
-                </div>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" ${settings.eveningEnabled ? 'checked' : ''} onchange="toggleEveningReminder(this.checked)" class="sr-only peer">
-                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div>
-              </label>
-            </div>
-            <div class="grid grid-cols-4 gap-2 mt-2">
-              ${['19:30', '20:00', '20:30', '21:00'].map(t => `
-                <button onclick="setEveningTime('${t}')" class="py-1.5 rounded-xl text-xs font-black transition cursor-pointer ${settings.eveningTime === t ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-rose-200 text-rose-900 hover:bg-rose-100/60'}">
-                  ${t}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <!-- Buttons -->
-        <div class="space-y-2.5">
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="testReminderNotificationNow('morning')" class="py-2.5 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
-              🌅 Thử web 8h Sáng
-            </button>
-            <button onclick="testReminderNotificationNow('evening')" class="py-2.5 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 font-black text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
-              🔥 Thử web 8h Tối
-            </button>
-          </div>
-          <button onclick="closeModal('reminder-modal')" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
-            Đóng
-          </button>
-        </div>
-
-        <!-- Keep-Alive tip -->
-        <div class="mt-4 p-3 bg-slate-50 rounded-2xl text-[11px] text-slate-500 leading-relaxed border border-slate-200/60">
-          💡 <strong>Mẹo giữ server Render không ngủ:</strong> Thêm link <code>https://${window.location.hostname}/api/health</code> vào dịch vụ miễn phí như <a href="https://cron-job.org" target="_blank" class="text-sky-600 font-bold underline">cron-job.org</a> hoặc <a href="https://uptimerobot.com" target="_blank" class="text-sky-600 font-bold underline">UptimeRobot</a> để ping mỗi 10 phút nhé!
-        </div>
-      </div>
-    </div>
-  `;
-
-  document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
-}
-
-async function saveTelegramSettingsFromUI() {
-  const tokenInput = document.getElementById('tele-bot-token');
-  const chatInput = document.getElementById('tele-chat-id');
-  const botToken = tokenInput ? tokenInput.value.trim() : '';
-  const chatId = chatInput ? chatInput.value.trim() : '';
-
-  if (!botToken || !chatId) {
-    alert('Vui lòng điền cả Bot Token và Chat ID nhé!');
-    return;
-  }
-
-  const btn = document.getElementById('tele-save-btn');
-  if (btn) btn.innerHTML = '⏳ Đang lưu & xác thực...';
-
-  try {
-    const res = await fetch('/api/telegram/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ botToken, chatId, enabled: true })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alert('🎉 Đã kết nối Telegram thành công! Hãy bấm "Gửi tin nhắn thử nghiệm" để kiểm tra trên điện thoại.');
-      await fetchTelegramStatus();
-      openReminderSettingsModal();
-    } else {
-      alert('Lỗi: ' + (data.error || 'Không thể lưu cấu hình'));
-    }
-  } catch (err) {
-    alert('Lỗi kết nối: ' + err.message);
-  } finally {
-    if (btn) btn.innerHTML = '💾 Lưu cấu hình Telegram';
-  }
-}
-
-async function testTelegramFromUI() {
-  const tokenInput = document.getElementById('tele-bot-token');
-  const chatInput = document.getElementById('tele-chat-id');
-  const botToken = tokenInput ? tokenInput.value.trim() : '';
-  const chatId = chatInput ? chatInput.value.trim() : '';
-
-  const btn = document.getElementById('tele-test-btn');
-  if (btn) btn.innerHTML = '⏳ Đang gửi tới Telegram...';
-
-  try {
-    const res = await fetch('/api/telegram/test', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ botToken, chatId })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alert('🎉 Đã gửi tin nhắn thành công! Mở ứng dụng Telegram trên điện thoại để kiểm tra nhé!');
-    } else {
-      alert('Lỗi gửi Telegram: ' + (data.error || 'Vui lòng kiểm tra lại Bot Token và Chat ID'));
-    }
-  } catch (err) {
-    alert('Lỗi gửi: ' + err.message);
-  } finally {
-    if (btn) btn.innerHTML = '✈️ Gửi tin nhắn thử nghiệm qua Telegram';
-  }
-}
-
-function toggleMasterReminder(isEnabled) {
-  const settings = getReminderSettings();
-  settings.enabled = isEnabled;
-  saveReminderSettings(settings);
-  updateReminderBellUI();
-  if (isEnabled && ('Notification' in window) && Notification.permission !== 'granted') {
-    requestReminderPermission().then(() => openReminderSettingsModal());
-  }
-}
-
-function toggleMorningReminder(isEnabled) {
-  const settings = getReminderSettings();
-  settings.morningEnabled = isEnabled;
-  saveReminderSettings(settings);
-  updateReminderBellUI();
-  openReminderSettingsModal();
-}
-
-function toggleEveningReminder(isEnabled) {
-  const settings = getReminderSettings();
-  settings.eveningEnabled = isEnabled;
-  saveReminderSettings(settings);
-  updateReminderBellUI();
-  openReminderSettingsModal();
-}
-
-function setMorningTime(timeStr) {
-  const settings = getReminderSettings();
-  settings.morningTime = timeStr;
-  saveReminderSettings(settings);
-  updateReminderBellUI();
-  openReminderSettingsModal();
-}
-
-function setEveningTime(timeStr) {
-  const settings = getReminderSettings();
-  settings.eveningTime = timeStr;
-  saveReminderSettings(settings);
-  updateReminderBellUI();
-  openReminderSettingsModal();
+function openReminderSettingsModal() {
+  if(!requireAuth()) return;
+  Preferences.select('alerts');
+  showView('settings');
 }
 
 // ================= STUDY TIME TRACKER & DASHBOARD ENGINE =================
@@ -5735,30 +4398,19 @@ function addStudyTime(seconds, category = 'vocabulary') {
   // If dashboard is currently visible, update numbers in real time
   const dbView = document.getElementById('view-dashboard');
   if (dbView && !dbView.classList.contains('hidden')) {
-    const totalEl = document.getElementById('db-total-time');
-    if (totalEl) totalEl.textContent = formatStudyTime(todaySec);
+    Dashboard.tick(data, today);
     renderCategoryBreakdown(data, today);
   }
 
   // Periodic sync to server for 9h target reminder
-  syncStudyTimeToBackend(data, today);
+  syncStudyTimeToBackend();
 }
 
 let lastStudyTimeSync = 0;
-function syncStudyTimeToBackend(data, today) {
+function syncStudyTimeToBackend() {
   if (Date.now() - lastStudyTimeSync < 15000) return;
   lastStudyTimeSync = Date.now();
-  const todaySeconds = data.daily && data.daily[today] ? data.daily[today].total : 0;
-  fetch('/api/study-time/sync', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      date: today,
-      seconds: todaySeconds,
-      categories: data.daily ? data.daily[today] : {}
-    })
-  }).catch(() => {});
-  if (typeof syncAccountProgress === 'function') syncAccountProgress(false);
+  syncAccountProgress(false);
 }
 
 function initStudyTimeTracker() {
@@ -5772,7 +4424,7 @@ function initStudyTimeTracker() {
 
   // Track active time every 5 seconds if user is logged in and active
   setInterval(() => {
-    if (!currentAuthUser || !getAuthToken()) return;
+    if (!currentAuthUser || !getAuthToken() || document.hidden || isSimulationPaused || FocusTimer.resting()) return;
     // Check if user interacted within last 2 minutes (120,000ms)
     const isUserActive = (Date.now() - lastUserInteractionTime) < 120000;
     if (!isUserActive) return;
@@ -5787,15 +4439,13 @@ function initStudyTimeTracker() {
     if (fcView && !fcView.classList.contains('hidden')) {
       activeCategory = 'vocabulary';
     } else if (examView && !examView.classList.contains('hidden')) {
-      if (isSimulationMode) {
-        activeCategory = 'exam';
-      } else if (typeof activeSimulationPart === 'number' && activeSimulationPart <= 4) {
-        activeCategory = 'listening';
-      } else if (typeof activeSimulationPart === 'number' && activeSimulationPart >= 5) {
-        activeCategory = 'reading';
-      } else {
-        activeCategory = 'exam';
-      }
+      if (expired || submitting) return;
+      const current = testClusters[activeClusterIndex]?.questions[0];
+      activeCategory = isSimulationMode ? 'exam' : (current?.section || 'exam');
+    } else if (!document.getElementById('view-notebook')?.classList.contains('hidden')) {
+      activeCategory = Notebook.category();
+    } else if (document.getElementById('tutor-dialog') || !document.getElementById('view-dashboard')?.classList.contains('hidden')) {
+      activeCategory = 'general';
     } else if (lessonModal) {
       activeCategory = 'grammar';
     } else {
@@ -5924,25 +4574,10 @@ function renderDashboardView() {
     quoteEl.textContent = `${dateFormatted} • Bắt đầu hôm nay — chỉ vài phút mỗi ngày là đủ tạo thói quen.`;
   }
 
-  // 2. Top Metrics
-  const streakCountEl = document.getElementById('db-streak-count');
-  if (streakCountEl) streakCountEl.textContent = (currentAuthUser ? (streakData.currentStreak || 0) : 0);
-
-  const todaySeconds = (data.daily && data.daily[today] && data.daily[today].total) || 0;
-
-  const totalTimeEl = document.getElementById('db-total-time');
-  if (totalTimeEl) totalTimeEl.textContent = formatStudyTime(todaySeconds);
-
-  const xpEl = document.getElementById('db-xp-count');
-  const earnedXp = 60 + Math.floor((data.totalSeconds || 0) / 60) * 2;
-  if (xpEl) xpEl.textContent = `${earnedXp} XP`;
-
-  // 3. Weekly Bar Chart (Monday -> Sunday)
-  const now = new Date();
-  const currentDayOfWeek = now.getDay(); // 0 is Sun, 1 is Mon...
-  const distanceToMonday = (currentDayOfWeek + 6) % 7;
+  const now = new Date(today);
+  const distanceToMonday = (now.getUTCDay()+6)%7;
   const monday = new Date(now);
-  monday.setDate(now.getDate() - distanceToMonday);
+  monday.setUTCDate(now.getUTCDate()-distanceToMonday);
 
   const dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   let weeklyTotalSec = 0;
@@ -5950,13 +4585,13 @@ function renderDashboardView() {
 
   for (let i = 0; i < 7; i++) {
     const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
+    d.setUTCDate(monday.getUTCDate() + i);
     const dateStr = getLocalDateString(d);
     const daySec = (data.daily && data.daily[dateStr] && data.daily[dateStr].total) || 0;
     weeklyTotalSec += daySec;
     weekData.push({
       dateStr,
-      dayNum: d.getDate(),
+      dayNum: d.getUTCDate(),
       dayLabel: dayLabels[i],
       seconds: daySec,
       minutes: Math.round(daySec / 60),
@@ -5972,7 +4607,7 @@ function renderDashboardView() {
   if (chartEl) {
     const maxMinutes = Math.max(5, ...weekData.map(w => w.minutes));
     chartEl.innerHTML = weekData.map(w => {
-      const heightPct = Math.max(8, Math.round((w.minutes / maxMinutes) * 100));
+      const heightPct = w.seconds ? Math.max(3, Math.round((w.minutes / maxMinutes) * 80)) : 0;
       const barColor = w.isToday 
         ? 'bg-gradient-to-t from-[#5648ee] to-[#7b6dfc] shadow-sm shadow-indigo-500/20' 
         : (w.minutes > 0 ? 'bg-gradient-to-t from-slate-400 to-slate-300' : 'bg-slate-100');
@@ -6037,86 +4672,11 @@ function renderDashboardView() {
     }).join('');
   }
 
-  // 6. Leaderboard (Bảng xếp hạng)
-  const boardEl = document.getElementById('db-leaderboard-list');
-  if (boardEl) {
-    const userMinutesFormatted = formatStudyTime(data.totalSeconds);
-
-    boardEl.innerHTML = `
-      <!-- User's Highlighted Rank (Exact Match to Screenshot) -->
-      <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between gap-3 shadow-2xs">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xs font-black text-slate-500 w-8">#1010</span>
-          ${currentAuthUser ? `
-            <div class="w-8 h-8 rounded-full overflow-hidden shadow-xs ring-2 ring-indigo-100 flex-shrink-0">
-              <img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">
-            </div>
-          ` : `
-            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#5648ee] to-purple-600 text-white font-black text-xs flex items-center justify-center shadow-xs flex-shrink-0">
-              B
-            </div>
-          `}
-          <div>
-            <div class="text-xs font-black text-slate-900">${currentAuthUser ? `Bạn (${currentAuthUser.fullName})` : 'Bạn (Khách)'}</div>
-            <div class="text-[10px] text-amber-700 font-bold">Chăm chỉ mỗi ngày</div>
-          </div>
-        </div>
-        <div class="px-2.5 py-1 rounded-full bg-white text-emerald-700 font-black text-xs border border-amber-200/70 shadow-2xs">
-          ${userMinutesFormatted}
-        </div>
-      </div>
-
-      <!-- Rank 1 -->
-      <div class="p-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xs font-black text-amber-500 w-8 flex items-center gap-1">🥇 #1</span>
-          <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm">
-            🕶️
-          </div>
-          <div>
-            <div class="text-xs font-bold text-slate-800">N.N</div>
-            <div class="text-[10px] text-slate-400">🔥 2d</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-slate-600">26h 22m</span>
-      </div>
-
-      <!-- Rank 2 -->
-      <div class="p-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xs font-black text-slate-400 w-8 flex items-center gap-1">🥈 #2</span>
-          <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm">
-            👤
-          </div>
-          <div>
-            <div class="text-xs font-bold text-slate-800">dat phat</div>
-            <div class="text-[10px] text-slate-400">🔥 8d</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-slate-600">25h 18m</span>
-      </div>
-
-      <!-- Rank 3 -->
-      <div class="p-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between gap-3 transition">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xs font-black text-amber-700 w-8 flex items-center gap-1">🥉 #3</span>
-          <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm">
-            👩
-          </div>
-          <div>
-            <div class="text-xs font-bold text-slate-800">Trần Thị Ngọc Dung</div>
-            <div class="text-[10px] text-slate-400">🔥 15d</div>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-slate-600">22h 15m</span>
-      </div>
-    `;
-  }
-
   if (window.lucide) lucide.createIcons();
 }
 
-// ================= WRONG VOCABULARY 3-DAY SPACED REPETITION ENGINE =================
+// ================= END DASHBOARD =================
+// ================= WRONG VOCABULARY SPACED REPETITION ENGINE =================
 const WRONG_VOCAB_STORAGE_KEY = 'mihi_wrong_vocab_v1';
 let wrongVocabList = [];
 let isWrongVocabReviewMode = false;
@@ -6151,6 +4711,7 @@ async function loadWrongVocab() {
     renderHomeWrongVocabSection();
     return;
   }
+  const token = getAuthToken();
   // Render immediately from localStorage so UI never hangs on "Đang tải..."
   wrongVocabList = getLocalWrongVocab();
   renderHomeWrongVocabSection();
@@ -6160,18 +4721,9 @@ async function loadWrongVocab() {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.items)) {
-        // Merge server items with local items if server was empty or behind
-        if (data.items.length > 0 || wrongVocabList.length === 0) {
-          wrongVocabList = data.items;
-          saveLocalWrongVocab(wrongVocabList);
-        } else if (wrongVocabList.length > 0) {
-          // Sync local items up to server
-          fetch('/api/wrong-vocab/add', {
-            method: 'POST',
-            headers: wrongVocabHeaders(),
-            body: JSON.stringify({ cards: wrongVocabList })
-          }).catch(() => {});
-        }
+        if (token !== getAuthToken()) return;
+        wrongVocabList = data.items;
+        saveLocalWrongVocab(wrongVocabList);
         renderHomeWrongVocabSection(data.today);
       }
     }
@@ -6182,22 +4734,21 @@ async function loadWrongVocab() {
 
 async function recordWrongVocabWord(card) {
   if (!card || !card.word) return;
+  const token = getAuthToken();
   const today = getLocalDateString();
-  const dueDateObj = new Date();
-  dueDateObj.setDate(dueDateObj.getDate() + 3);
-  const dueDate = getLocalDateString(dueDateObj);
+  const dueDate = Study.vnDate(Date.now() + 86400000);
 
   const payloadCard = {
     id: card.id || String(card.word).trim().toLowerCase(),
     word: card.word,
     phonetic: card.phonetic || '',
-    meaningVi: card.meaningVi || '',
+    meaningVi: card.meaningVi || card.meaningEn || '',
     audioUrl: card.audioUrl || '',
     imageUrl: card.imageUrl || '',
     exampleEn: card.exampleEn || '',
     exampleVi: card.exampleVi || '',
-    topicId: currentFlashcardTopicId || '',
-    topicName: currentFlashcardTopicTitle || '',
+    topicId: card.topicId || currentFlashcardTopicId || '',
+    topicName: card.topicName || currentFlashcardTopicTitle || '',
     wrongDate: today,
     reviewDueDate: dueDate,
     notified: false
@@ -6221,7 +4772,7 @@ async function recordWrongVocabWord(card) {
     });
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data.items)) {
+      if (token === getAuthToken() && Array.isArray(data.items)) {
         wrongVocabList = data.items;
         saveLocalWrongVocab(wrongVocabList);
         renderHomeWrongVocabSection(data.today);
@@ -6232,7 +4783,25 @@ async function recordWrongVocabWord(card) {
   }
 }
 
+async function advanceVocabReview(id) {
+  const token = getAuthToken();
+  try {
+    const res = await fetch('/api/wrong-vocab/review', {
+      method:'POST',headers:wrongVocabHeaders(),body:JSON.stringify({id})
+    });
+    if (!res.ok) throw Error();
+    const data = await res.json();
+    if (token !== getAuthToken()) return;
+    wrongVocabList = data.items;
+    saveLocalWrongVocab(wrongVocabList);
+    renderHomeWrongVocabSection(data.today);
+  } catch {
+    if (token === getAuthToken()) alert('Chưa lưu được lịch ôn từ. Hãy kiểm tra kết nối.');
+  }
+}
+
 async function markWrongVocabMastered(id, word, silent = false) {
+  const token = getAuthToken();
   const wordKey = word ? String(word).trim().toLowerCase() : '';
   wrongVocabList = getLocalWrongVocab().filter(x => {
     if (id && x.id === id) return false;
@@ -6250,7 +4819,7 @@ async function markWrongVocabMastered(id, word, silent = false) {
     });
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data.items)) {
+      if (token === getAuthToken() && Array.isArray(data.items)) {
         wrongVocabList = data.items;
         saveLocalWrongVocab(wrongVocabList);
         if (!silent) renderHomeWrongVocabSection();
@@ -6270,6 +4839,7 @@ function renderHomeWrongVocabSection(todayStr = null) {
   const today = todayStr || getLocalDateString();
   const total = wrongVocabList.length;
   const dueItems = wrongVocabList.filter(w => w.reviewDueDate && today >= w.reviewDueDate);
+  document.getElementById('vocab-due-button')?.classList.toggle('hidden',!dueItems.length);
 
   if (badgeEl) {
     if (dueItems.length > 0) {
@@ -6289,7 +4859,7 @@ function renderHomeWrongVocabSection(todayStr = null) {
     }
     bodyEl.innerHTML = `
       <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-slate-600 text-xs font-semibold flex flex-col sm:flex-row items-center justify-between gap-2">
-        <span>🔒 Vui lòng đăng nhập tài khoản để lưu từ sai và nhận nhắc nhở ôn tập sau 3 ngày.</span>
+        <span>🔒 Vui lòng đăng nhập tài khoản để lưu từ sai và nhận lịch ôn tập cá nhân.</span>
         <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-black text-xs transition cursor-pointer flex-shrink-0">Đăng nhập ngay</button>
       </div>
     `;
@@ -6300,7 +4870,7 @@ function renderHomeWrongVocabSection(todayStr = null) {
     if (actionsEl) actionsEl.classList.add('hidden');
     bodyEl.innerHTML = `
       <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-slate-500 text-xs font-medium text-center">
-        🎉 Tuyệt vời! Hiện tại bạn chưa có từ vựng nào làm sai cần ôn lại. Khi làm <b>Kiểm tra từ mới</b> bị sai, từ đó sẽ tự động lưu vào đây và hẹn nhắc sau 3 ngày.
+        🎉 Tuyệt vời! Hiện tại bạn chưa có từ vựng nào làm sai cần ôn lại. Khi làm <b>Kiểm tra từ mới</b> bị sai, từ đó sẽ tự động lưu vào đây và hẹn ôn vào ngày mai.
       </div>
     `;
     return;
@@ -6308,7 +4878,7 @@ function renderHomeWrongVocabSection(todayStr = null) {
 
   if (actionsEl) actionsEl.classList.remove('hidden');
 
-  const cardsHtml = wrongVocabList.slice(0, 8).map(w => {
+  const cardsHtml = wrongVocabList.slice(0, 8).map((w,index) => {
     const isDue = w.reviewDueDate && today >= w.reviewDueDate;
     let dueLabel = 'Đến hạn ôn!';
     let dueClass = 'bg-rose-600 text-white';
@@ -6321,13 +4891,13 @@ function renderHomeWrongVocabSection(todayStr = null) {
       <div class="flex items-center justify-between gap-2 p-2.5 px-3 rounded-2xl bg-slate-50 hover:bg-rose-50/40 border border-slate-200/70 transition">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="font-black text-slate-900 text-xs">${w.word}</span>
-            <span class="text-[11px] font-mono text-slate-400">${w.phonetic || ''}</span>
+            <span class="font-black text-slate-900 text-xs">${escapeAnswer(w.word)}</span>
+            <span class="text-[11px] font-mono text-slate-400">${escapeAnswer(w.phonetic || '')}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${dueClass}">${dueLabel}</span>
           </div>
-          <div class="text-[11px] text-slate-600 truncate mt-0.5">${w.meaningVi || ''}</div>
+          <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeAnswer(w.meaningVi || '')} · Mốc ${(w.stage||0)+1}/5</div>
         </div>
-        <button onclick="markWrongVocabMastered('${w.id}', '${String(w.word).replace(/'/g, "\\'")}')" class="w-7 h-7 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-400 hover:text-emerald-600 flex items-center justify-center flex-shrink-0 transition cursor-pointer" title="Đánh dấu đã thuộc & xóa khỏi danh sách">
+        <button onclick="markWrongVocabMastered(wrongVocabList[${index}].id,wrongVocabList[${index}].word)" class="w-7 h-7 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-400 hover:text-emerald-600 flex items-center justify-center flex-shrink-0 transition cursor-pointer" title="Đánh dấu đã thuộc & xóa khỏi danh sách">
           ✓
         </button>
       </div>
@@ -6347,19 +4917,23 @@ function renderHomeWrongVocabSection(todayStr = null) {
   if (window.lucide) lucide.createIcons();
 }
 
-function startWrongVocabReview(mode = 'quiz') {
+function startWrongVocabReview(mode = 'quiz', dueOnly = false, subset=null) {
   if (!requireAuth('🔒 Vui lòng đăng nhập để ôn tập từ vựng sai!')) return;
   if (!wrongVocabList || wrongVocabList.length === 0) {
     alert('Hiện tại chưa có từ vựng sai nào để ôn tập!');
     return;
   }
 
+  flashcardLoad++;
+  const cards = subset || (dueOnly ? wrongVocabList.filter(w => w.reviewDueDate && w.reviewDueDate <= Study.vnDate()) : wrongVocabList);
+  if (!cards.length) return alert('Bạn đã ôn hết từ đến hạn.');
   isWrongVocabReviewMode = true;
   currentFlashcardTopicId = 'wrong_vocab_review';
-  currentFlashcardTopicTitle = 'Ôn lại từ sai (Sau 3 ngày)';
+  currentFlashcardTopicTitle = dueOnly ? 'Từ đến hạn hôm nay' : 'Ôn lại từ sai';
 
-  currentFlashcards = wrongVocabList.map(w => ({
+  currentFlashcards = cards.map(w => ({
     id: w.id || w.word,
+    topicId:w.topicId,topicName:w.topicName,
     word: w.word,
     phonetic: w.phonetic || '',
     meaningVi: w.meaningVi || '',
@@ -6390,24 +4964,55 @@ const AUTH_USER_KEY = 'mihi_auth_user_v1';
 let currentAuthUser = null;
 
 function getAuthToken() {
-  try { return localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch (e) { return ''; }
+  try {
+    const ownerId = localStorage.getItem('mihi_progress_owner_v1');
+    if (currentAuthUser && ownerId && ownerId !== currentAuthUser.id) return '';
+    return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+  } catch { return ''; }
 }
+
+window.addEventListener?.('storage', event => {
+  if (event.key !== AUTH_TOKEN_KEY && event.key !== null) return;
+  Drafts.leave();
+  location.reload();
+});
 
 function setAuthSession(token, user) {
   try {
     // Local progress cache belongs to exactly one account; clear it when the account changes
     const OWNER_KEY = 'mihi_progress_owner_v1';
-    if (user && user.id) {
-      if (localStorage.getItem(OWNER_KEY) !== user.id) {
-        localStorage.removeItem(STREAK_STORAGE_KEY);
-        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
-        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
-        wrongVocabList = [];
-        studyHistoryList = [];
-        localStorage.setItem(OWNER_KEY, user.id);
+    migrateReminderSettings();
+    if (!user || localStorage.getItem(OWNER_KEY) !== user.id) {
+      localStorage.removeItem(STREAK_STORAGE_KEY);
+      localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
+      localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key.startsWith('mihi_fc_') || key.startsWith('mihi_flashcard_')) localStorage.removeItem(key);
       }
-    } else if (!user) {
-      localStorage.removeItem(OWNER_KEY);
+      flashcardLoad++;
+      Preferences.leave();
+      lastResult=null;
+      currentReviewFilter='all';
+
+      currentFlashcards=[];
+      currentFlashcardTopicId=null;
+      flashcardStatus={};
+      flashcardFlags=new Set();
+      quizQuestions=[];
+      quizAnswers={};
+      clearTimeout(quizAdvanceTimer);
+      Notebook.reset();
+      Studio.close();
+      const issue=document.getElementById('issue-dialog');
+      if(issue?.open) issue.close();
+      Tutor.reset();
+      Learning.reset();
+      wrongVocabList = [];
+      Journal.reset();
+      lastStudyTimeSync = 0;
+      if (user) localStorage.setItem(OWNER_KEY, user.id);
+      else localStorage.removeItem(OWNER_KEY);
     }
 
     if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
@@ -6416,7 +5021,18 @@ function setAuthSession(token, user) {
     if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
     else localStorage.removeItem(AUTH_USER_KEY);
   } catch (e) {}
+  if(currentAuthUser?.id !== user?.id) webPushSubscribed=false;
   currentAuthUser = user || null;
+  FocusTimer.restore();
+  updateReminderBellUI();
+  if (user && window.Notification?.permission==='granted') updatePushPreferences();
+  Notebook.remind();
+  const dashboard=document.getElementById('view-dashboard');
+  if (dashboard && !dashboard.classList.contains('hidden')) {
+    renderDashboardView();
+    Learning.load(true);
+  } else if (document.getElementById('tab-btn-learning-path')?.classList.contains('active')) Learning.load();
+  Drafts.refresh();
   updateAuthUI();
   if (typeof updateStreakUI === 'function') {
     updateStreakUI();
@@ -6431,6 +5047,7 @@ async function initAuth() {
     const cachedUser = localStorage.getItem(AUTH_USER_KEY);
     if (cachedUser) {
       currentAuthUser = JSON.parse(cachedUser);
+      if (currentAuthUser.avatar === '/mihi.jpg') currentAuthUser.avatar = '/avatar.jpg';
       updateAuthUI();
     }
   } catch (e) {}
@@ -6447,6 +5064,7 @@ async function initAuth() {
     });
     if (res.ok) {
       const data = await res.json();
+      if (getAuthToken() !== token) return;
       if (data.authenticated && data.user) {
         setAuthSession(token, data.user);
         syncAccountProgress(true);
@@ -6476,23 +5094,23 @@ function updateAuthUI() {
       const img = avatarEl.querySelector('img');
       if (img) {
         img.referrerPolicy = 'no-referrer';
-        img.onerror = function() { this.onerror = null; this.src = '/mihi.jpg'; };
-        img.src = currentAuthUser.avatar || '/mihi.jpg';
+        img.onerror = function() { this.onerror = null; this.src = '/avatar.jpg'; };
+        img.src = currentAuthUser.avatar || '/avatar.jpg';
       }
     }
     if (dbGreetingEl) {
-      dbGreetingEl.textContent = currentAuthUser.fullName || 'Phan Minh Hiếu';
+      dbGreetingEl.textContent = Study.learnerName(currentAuthUser);
     }
     if (dbAvatarEl) {
-      dbAvatarEl.innerHTML = `<img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">`;
+      dbAvatarEl.innerHTML = `<img src="${escapeAnswer(currentAuthUser.avatar || '/avatar.jpg')}" alt="${escapeAnswer(currentAuthUser.fullName)}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/avatar.jpg';" class="w-full h-full object-cover">`;
     }
     otherAvatars.forEach(el => {
       el.classList.remove('hidden');
       const img = el.querySelector('img');
       if (img) {
         img.referrerPolicy = 'no-referrer';
-        img.onerror = function() { this.onerror = null; this.src = '/mihi.jpg'; };
-        img.src = currentAuthUser.avatar || '/mihi.jpg';
+        img.onerror = function() { this.onerror = null; this.src = '/avatar.jpg'; };
+        img.src = currentAuthUser.avatar || '/avatar.jpg';
       }
     });
   } else {
@@ -6575,6 +5193,7 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
               <button type="button" onclick="toggleAuthPasswordVisibility('auth-login-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer">👁️</button>
             </div>
           </div>
+          <button type="button" onclick="Recovery.open()" class="block ml-auto text-sm font-bold text-indigo-600 hover:underline">Quên mật khẩu?</button>
           <button type="submit" id="auth-login-submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#5648ee] to-[#4335df] hover:brightness-105 text-white font-black text-sm shadow-lg shadow-indigo-500/25 transition cursor-pointer">
             Đăng nhập ngay
           </button>
@@ -6584,7 +5203,7 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
         <form id="auth-register-form" onsubmit="submitAuthRegister(event)" class="space-y-3 hidden">
           <div>
             <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên</label>
-            <input id="auth-reg-name" type="text" required placeholder="VD: Phan Minh Hiếu" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+            <input id="auth-reg-name" type="text" required placeholder="VD: Nguyễn Minh An" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -6592,7 +5211,7 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
               <input id="auth-reg-user" type="text" required minlength="3" placeholder="minhhieu" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
             </div>
             <div>
-              <label class="block text-xs font-extrabold text-slate-700 mb-1">Email (tuỳ chọn)</label>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Email (để khôi phục mật khẩu)</label>
               <input id="auth-reg-email" type="email" placeholder="email@gmail.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
             </div>
           </div>
@@ -6653,13 +5272,16 @@ async function initGoogleSignInButton(tab = 'login', retryCount = 0) {
       window.google.accounts.id.renderButton(container, {
         theme: document.body.classList.contains('dark-mode') ? 'filled_black' : 'outline',
         size: 'large',
-        width: 360,
+        width: Math.max(200,Math.min(360,container.clientWidth||320)),
         text: tab === 'register' ? 'signup_with' : 'signin_with',
         shape: 'pill',
         locale: 'vi'
       });
-    } else if (retryCount < 15) {
+    } else if (retryCount < 24) {
       setTimeout(() => initGoogleSignInButton(window._currentAuthTab || tab, retryCount + 1), 250);
+    } else {
+      container.innerHTML='<button type="button" class="pref-action">Chưa tải được Google · Thử lại</button>';
+      container.firstChild.onclick=()=>initGoogleSignInButton(tab);
     }
   } else {
     const label = tab === 'register' ? 'Đăng ký bằng tài khoản Google' : 'Đăng nhập bằng tài khoản Google';
@@ -6695,13 +5317,6 @@ async function handleGoogleCredentialResponse(response) {
       return;
     }
     setAuthSession(data.token, data.user);
-    if (true) { // always start from clean local cache; server holds per-account progress
-      try {
-        localStorage.removeItem(STREAK_STORAGE_KEY);
-        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
-        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
-      } catch (e) {}
-    }
     await syncAccountProgress(true);
     closeModal('auth-modal');
   } catch (err) {
@@ -6765,13 +5380,6 @@ async function submitAuthLogin(e) {
       return;
     }
     setAuthSession(data.token, data.user);
-    if (true) { // always start from clean local cache; server holds per-account progress
-      try {
-        localStorage.removeItem(STREAK_STORAGE_KEY);
-        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
-        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
-      } catch (e) {}
-    }
     await syncAccountProgress(true);
     closeModal('auth-modal');
   } catch (err) {
@@ -6809,13 +5417,6 @@ async function submitAuthRegister(e) {
       return;
     }
     setAuthSession(data.token, data.user);
-    if (true) { // always start from clean local cache; server holds per-account progress
-      try {
-        localStorage.removeItem(STREAK_STORAGE_KEY);
-        localStorage.removeItem(STUDY_TIME_STORAGE_KEY);
-        localStorage.removeItem(WRONG_VOCAB_STORAGE_KEY);
-      } catch (e) {}
-    }
     await syncAccountProgress(true);
     closeModal('auth-modal');
   } catch (err) {
@@ -6838,10 +5439,10 @@ function openAccountModal() {
 
         <div class="text-center mb-5">
           <div class="w-16 h-16 mx-auto rounded-full overflow-hidden ring-4 ring-indigo-100 shadow-md mb-3">
-            <img src="${currentAuthUser.avatar || '/mihi.jpg'}" alt="${currentAuthUser.fullName}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">
+            <img src="${escapeAnswer(currentAuthUser.avatar || '/avatar.jpg')}" alt="${escapeAnswer(currentAuthUser.fullName)}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/avatar.jpg';" class="w-full h-full object-cover">
           </div>
-          <h3 class="text-lg font-black text-slate-900">${currentAuthUser.fullName}</h3>
-          <div class="text-xs text-slate-500 font-semibold">@${currentAuthUser.username}${currentAuthUser.email ? ` • ${currentAuthUser.email}` : ''}</div>
+          <h3 class="text-lg font-black text-slate-900">${escapeAnswer(currentAuthUser.fullName)}</h3>
+          <div class="text-xs text-slate-500 font-semibold">@${escapeAnswer(currentAuthUser.username)}${currentAuthUser.email ? ` • ${escapeAnswer(currentAuthUser.email)}` : ''}</div>
         </div>
 
         <form onsubmit="submitUpdateProfile(event)" class="space-y-3 mb-4">
@@ -6861,6 +5462,7 @@ function openAccountModal() {
           <button onclick="closeModal('account-modal'); showView('dashboard')" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#5648ee] font-black text-xs transition cursor-pointer">
             📊 Xem Dashboard Cá Nhân
           </button>
+          ${currentAuthUser.admin?'<a class="pref-primary block text-center" href="/admin.html">Quản trị website</a>':''}
           <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-xs transition cursor-pointer">
             🚪 Đăng xuất
           </button>
@@ -6910,11 +5512,10 @@ async function syncAccountProgress(restoreToUi = false) {
     const payload = {
       streak: getStreakData(),
       studyTime: getStudyTimeData(),
-      wrongVocab: getLocalWrongVocab(),
       flashcardProgress: fcProgress
     };
 
-    const res = await fetch('/api/auth/progress', {
+    const res = await fetch(restoreToUi ? '/api/auth/progress' : '/api/auth/progress?brief=1', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -6925,12 +5526,13 @@ async function syncAccountProgress(restoreToUi = false) {
 
     if (res.ok) {
       const data = await res.json();
+      if (token !== getAuthToken()) return;
       const merged = data.progress;
       if (merged) {
         if (merged.streak) {
           localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(merged.streak));
         }
-        if (merged.studyTime) {
+        if (merged.studyTime && merged.studyTime.totalSeconds >= getStudyTimeData().totalSeconds) {
           localStorage.setItem(STUDY_TIME_STORAGE_KEY, JSON.stringify(merged.studyTime));
         }
         if (Array.isArray(merged.wrongVocab)) {
@@ -6939,13 +5541,11 @@ async function syncAccountProgress(restoreToUi = false) {
         }
         if (merged.flashcardProgress && typeof merged.flashcardProgress === 'object') {
           Object.keys(merged.flashcardProgress).forEach(k => {
-            if (merged.flashcardProgress[k] !== undefined) {
-              localStorage.setItem(k, merged.flashcardProgress[k]);
+            if ((k.startsWith('mihi_fc_') || k.startsWith('mihi_flashcard_')) && merged.flashcardProgress[k] !== undefined) {
+              if (localStorage.getItem(k)===fcProgress[k] || (!Object.hasOwn(fcProgress,k) && localStorage.getItem(k)===null))
+                localStorage.setItem(k, merged.flashcardProgress[k]);
             }
           });
-        }
-        if (Array.isArray(merged.history)) {
-          studyHistoryList = merged.history;
         }
         if (restoreToUi) {
           updateStreakUI();
@@ -6963,14 +5563,14 @@ async function logoutUser() {
   const token = getAuthToken();
   if (token) {
     // Save latest progress to server BEFORE logging out
-    await syncAccountProgress(false);
+    await Promise.all([syncAccountProgress(false),unlinkPush()]);
     fetch('/api/auth/logout', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}` }
     }).catch(() => {});
   }
   setAuthSession('', null);
-  studyHistoryList = [];
+  Journal.reset();
   closeModal('account-modal');
 
   // Clear local progress cache for guest mode (account progress stays safely on server)
@@ -6984,7 +5584,7 @@ async function logoutUser() {
   initStreak();
   renderHomeWrongVocabSection();
   showView('home');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: Motion.behavior() });
 }
 
 
@@ -6995,7 +5595,7 @@ async function logoutUser() {
 // ================= SETTINGS PAGE (PROFILE / PASSWORD / LEARNING PREFERENCES) =================
 function settingsToggleHtml(label, desc, icon, isOn, onclickFn) {
   return `
-    <div onclick="${onclickFn}" class="p-3 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 cursor-pointer select-none transition">
+    <div role="switch" aria-checked="${isOn}" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="${onclickFn}" class="p-3 px-4 rounded-2xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-4 cursor-pointer select-none transition">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-full bg-[#5648ee] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
           <i data-lucide="${icon}" class="w-4 h-4"></i>
@@ -7023,28 +5623,22 @@ function renderSettingsView() {
   const u = currentAuthUser;
   const vs = getVocabSettings();
   const es = getExamSettings();
-  const safeName = String(u.fullName || '').replace(/"/g, '&quot;');
+  const safeName = escapeAnswer(u.fullName);
 
   container.innerHTML = `
-    <div class="flex items-center justify-between mb-6">
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Cài đặt</h1>
-        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Quản lý tài khoản và tuỳ chỉnh cách học của bạn.</p>
-      </div>
-      <button onclick="showView('home')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-black text-slate-700 transition cursor-pointer">← Về trang chủ</button>
-    </div>
-
-    <div id="settings-msg" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
-
+    ${Preferences.header()}
+    <div class="pref-main">
+    <div id="settings-msg" role="status" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
+    <div data-page="account">
     <!-- PROFILE -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
       <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Hồ sơ</h2>
       <div class="flex flex-col sm:flex-row sm:items-center gap-5">
         <div class="w-24 h-24 rounded-full overflow-hidden ring-4 ring-indigo-100 shadow-md flex-shrink-0">
-          <img src="${u.avatar || '/mihi.jpg'}" alt="Avatar" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/mihi.jpg';" class="w-full h-full object-cover">
+          <img src="${escapeAnswer(u.avatar || '/avatar.jpg')}" alt="Avatar" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/avatar.jpg';" class="w-full h-full object-cover">
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-xs text-slate-500 font-semibold mb-2">@${u.username}${u.email ? ` • ${u.email}` : ''}</div>
+          <div class="text-xs text-slate-500 font-semibold mb-2">@${escapeAnswer(u.username)}${u.email ? ` • ${escapeAnswer(u.email)}` : ''}</div>
           <div class="flex flex-wrap gap-2">
             <label class="px-3.5 py-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white text-xs font-black transition cursor-pointer">
               📷 Đổi ảnh đại diện
@@ -7064,6 +5658,14 @@ function renderSettingsView() {
       </form>
     </section>
 
+    <section class="pref-card" id="profile-progress"></section>
+    <section class="pref-card op-tools"><h2>Ứng dụng MiHi TOEIC</h2>
+      <button class="pref-action" onclick="Portal.install()">Cài ứng dụng</button>
+      ${u.admin?'<a class="pref-primary" href="/admin.html">Quản trị website →</a>':''}
+      <p id="install-help" role="status"></p></section>
+    <button onclick="logoutUser()" class="pref-signout">Đăng xuất khỏi thiết bị này</button>
+    </div>
+    <div data-page="security">
     <!-- PASSWORD -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
       <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Đổi mật khẩu</h2>
@@ -7086,6 +5688,9 @@ function renderSettingsView() {
       </form>
     </section>
 
+    <div id="backup-panel"></div>
+    </div>
+    <div data-page="study">
     <!-- VOCAB SETTINGS -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
       <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Học từ vựng</h2>
@@ -7104,38 +5709,26 @@ function renderSettingsView() {
       </div>
     </section>
 
-    <!-- OTHER -->
-    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 mb-5">
-      <h2 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-4">Khác</h2>
-      <div class="space-y-3">
-        <div class="p-3 px-4 rounded-2xl bg-slate-50 flex items-center justify-between gap-4">
-          <div>
-            <div class="text-sm font-bold text-slate-900">Giao diện sáng / tối</div>
-            <div class="text-[11px] text-slate-500 font-medium">Đổi nền sáng hoặc tối cho toàn bộ trang web.</div>
-          </div>
-          <button onclick="toggleDarkMode()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black text-slate-700 transition cursor-pointer flex-shrink-0">Đổi giao diện</button>
-        </div>
-        <div class="p-3 px-4 rounded-2xl bg-slate-50 flex items-center justify-between gap-4">
-          <div>
-            <div class="text-sm font-bold text-slate-900">Nhắc nhở học tập (Telegram)</div>
-            <div class="text-[11px] text-slate-500 font-medium">Cài giờ nhắc học và kết nối bot Telegram.</div>
-          </div>
-          <button onclick="openReminderSettingsModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black text-slate-700 transition cursor-pointer flex-shrink-0">Mở cài đặt</button>
-        </div>
-      </div>
+    <section class="pref-card"><h2>Giao diện và trợ giúp</h2>
+      <div class="pref-row"><span>Nền tối</span><button class="pref-action" onclick="toggleDarkMode();renderSettingsView()">${document.body.classList.contains('dark-mode')?'Chuyển sang nền sáng':'Chuyển sang nền tối'}</button></div>
+      <div class="pref-row"><div>Gia sư TOEIC<p id="tutor-state">Kiểm tra cấu hình…</p></div><button class="pref-action" onclick="Tutor.open()">Mở gia sư</button></div>
+      <div id="tutor-probe" hidden><p>Gửi một câu mẫu đến gia sư AI để thử kết nối. Không gửi dữ liệu cá nhân. Có thể phát sinh phí API.</p>
+        <button class="pref-action mt-3" type="button">Thử AI với câu mẫu</button><p role="status"></p></div>
     </section>
-
-    <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-sm transition cursor-pointer">🚪 Đăng xuất</button>
+    </div>
+    <div data-page="alerts"></div>
+    </div></div>
   `;
+  Preferences.mount(container,u);
+  Portal.profile();
   if (window.lucide) lucide.createIcons();
 }
-
 function showSettingsMessage(msg, ok = true) {
   const el = document.getElementById('settings-msg');
   if (!el) return;
   el.textContent = msg;
   el.className = `mb-4 p-3 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-rose-50 border border-rose-200 text-rose-700'}`;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: Motion.behavior() });
 }
 
 function toggleSettingsVocabAuto() {
@@ -7277,7 +5870,8 @@ async function submitChangePassword(e) {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
-      showSettingsMessage('✅ Đã đổi mật khẩu thành công.');
+      renderSettingsView();
+      showSettingsMessage('Đã đổi mật khẩu. Hãy tạo mã dự phòng mới nếu cần.');
     } else {
       showSettingsMessage(data.error || 'Không thể đổi mật khẩu.', false);
     }

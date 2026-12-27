@@ -706,8 +706,8 @@
             "isCorrect": true
           },
           {
-            "letter": "A",
-            "text": "m going",
+            "letter": "C",
+            "text": "am going",
             "raw": "am going",
             "isCorrect": false
           }
@@ -729,13 +729,13 @@
         "choices": [
           {
             "letter": "A",
-            "text": "m going to",
+            "text": "am going to",
             "raw": "  am going to",
             "isCorrect": false
           },
           {
-            "letter": "A",
-            "text": "m",
+            "letter": "B",
+            "text": "am",
             "raw": "   am",
             "isCorrect": false
           },
