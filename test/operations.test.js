@@ -89,10 +89,15 @@ test('Admin, publication, reports, restored backups and AI caps',async t=>{
   const folder=path.join(dir,'backups');
   const verified=await fs.readdir(folder);
   const manager=require('../lib/backups').manager(dir);
-  const badDb={transaction:async()=>({mihi_users:[]})};
+  let reads=0;
+  const badDb={transaction:work=>reads++===0?{mihi_users:[]}:db.transaction(work)};
   await assert.rejects(manager.run(badDb,true),/Missing table/);
   assert.deepEqual(await fs.readdir(folder),verified);
   const bytes=await fs.readFile(path.join(folder,(await fs.readdir(folder))[0]));
+  await db.update('student',{fullName:'Updated after backup'});
+  await require('../lib/backups').verify(bytes,db);
+  assert.equal((await db.user('student')).fullName,'Updated after backup');
+  assert.equal((await db.query("SELECT to_regclass('pg_temp.mihi_users') AS tmp")).rows[0].tmp,null);
   const {PGlite}=require('@electric-sql/pglite');
   const target=new PGlite('memory://');
   try {
