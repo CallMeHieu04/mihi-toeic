@@ -989,9 +989,10 @@ app.all('/api/telegram/cron', async (req, res) => {
   }
 });
 
+const checkWeeklyReports=community.weeklyScheduler(app.locals.weeklyReports,telegram);
 // Internal Background Scheduler (runs every 60 seconds)
 if (require.main === module) setInterval(() => {
-  app.locals.weeklyReports().catch(()=>console.error('Không gửi được báo cáo tuần.'));
+  checkWeeklyReports().catch(()=>console.error('Không gửi được báo cáo tuần.'));
   telegram.checkTelegramScheduler().catch(err => {
     console.error('[Telegram Scheduler Error]:', err.message);
   });

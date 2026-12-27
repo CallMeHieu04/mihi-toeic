@@ -5,6 +5,19 @@ const path=require('node:path');
 const os=require('node:os');
 const express=require('express');
 
+test('Weekly checks let Postgres sleep without missing Monday or queued reports',async()=>{
+  const {weeklyScheduler}=require('../lib/community');
+  const calls=[],env={};
+  const check=weeklyScheduler(async now=>{calls.push(now);return calls.length===2?20:0;},
+    {getTelegramConfig:()=>({enabled:false})},env);
+  const monday=Date.parse('2026-12-28T08:00:00+07:00');
+  await check(monday-120000);
+  assert.deepEqual(calls,[]);
+  Object.assign(env,{RESEND_API_KEY:'mock',MIHI_MAIL_FROM:'test@example.test'});
+  for(const minutes of [-1,0,1,2,15,30,31]) await check(monday+minutes*60000);
+  assert.deepEqual(calls,[-1,0,1,31].map(n=>monday+n*60000));
+});
+
 
 test('Admin, publication, reports, restored backups and AI caps',async t=>{
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'mihi-backup-'));
