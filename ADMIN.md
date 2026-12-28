@@ -36,4 +36,10 @@ Mở Cài đặt → Hồ sơ → Cài ứng dụng trên HTTPS hoặc localhost
 - Giới hạn yêu cầu chạy trong bộ nhớ mỗi tiến trình. Khi RENDER=true ứng dụng tin một chặng proxy gần nhất. Kiểm tra lại số chặng khi thay đổi hạ tầng.
 - Hỗ trợ tài khoản qua mihi@minhhieu04.com. Xác minh chủ tài khoản trước khi xử lý yêu cầu xóa, bao gồm việc quản lý các bản sao lưu.
 
-Để tự động sao lưu ngoài Render, trên máy riêng đang bật, đặt DATABASE_URL bằng kết nối Neon qua TLS có quyền đọc và MIHI_BACKUP_DIR bằng đường dẫn thư mục riêng dành cho đúng cơ sở dữ liệu. Chạy node scripts/backup-offsite.js theo lịch hằng ngày sau khi nâng cấp. Công cụ chỉ đọc Neon, thử phục hồi bằng PGlite trong bộ nhớ tại máy riêng và giữ 7 ngày sao lưu gần nhất. Không ghi chuỗi kết nối vào Git hoặc tham số dòng lệnh. Lịch này cần được cấu hình riêng trên máy có thông tin kết nối.
+## Sao lưu ngoài Render trên Windows
+
+Tác vụ `MiHi TOEIC - Daily Neon Backup` chạy lúc 20 giờ theo đồng hồ máy và kiểm tra khi đăng nhập. Máy cần bật, có mạng, đăng nhập đúng tài khoản và giữ nguyên đường dẫn dự án cùng Node.js. Nếu hôm qua thiếu bản sao, lần đăng nhập trước 20 giờ sẽ lấy dữ liệu hiện tại cho hôm nay. Mỗi ngày chỉ tạo một bản. Khi lỗi, Windows thử lại tối đa 3 lần, cách nhau 30 phút.
+
+Xem tệp ở `%LOCALAPPDATA%\MiHi-TOEIC\backups` và kết quả ở `status.log` trong thư mục cha. Lần bỏ qua vì đã có bản sao không ghi thêm nhật ký. Windows DPAPI bảo vệ kết nối trong `neon.dpapi`. Tệp gzip chứa dữ liệu riêng và khóa VAPID, cần bảo vệ riêng. Không đưa vào Git.
+
+Chạy `scripts\daily-backup.ps1` để kiểm tra thủ công trên máy đã cấu hình. Tham số `-Install` đăng ký lịch khi chưa có tác vụ. Công cụ đọc Neon trong giao dịch chỉ đọc, thử khôi phục vào PGlite trong bộ nhớ rồi giữ 7 ngày có bản sao gần nhất. Trên máy khác có thể chạy `node scripts/backup-offsite.js` với DATABASE_URL qua TLS và MIHI_BACKUP_DIR dành riêng cho cơ sở dữ liệu này. Không ghi chuỗi kết nối vào tham số dòng lệnh.

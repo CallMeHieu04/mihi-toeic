@@ -496,7 +496,10 @@ body.dark-mode #nb-form label:has(input:checked) {background:var(--soft)!importa
 #tab-tests-overview .group>span.absolute{background:#9b410d;color:white}
 #tab-tests-overview .group>div>div:last-child{font-size:13px;color:var(--muted)}
 .exam-brand {flex:none;white-space:nowrap;margin-inline:8px}
-.exam-brand img {object-fit:contain;max-width:none}
+.exam-brand img {
+  object-fit:contain;max-width:none;
+  clip-path:polygon(50% 5%,91% 27%,91% 73%,50% 95%,9% 73%,9% 27%)
+}
 @media(max-width:900px){.exam-brand{margin:0}}
 
 /* Use the width of the explanation panel, including when the exam sidebar is open. */
@@ -517,6 +520,7 @@ body.dark-mode #nb-form label:has(input:checked) {background:var(--soft)!importa
 .acc-content .reading-cell p+p {margin-top:.65em}
 .reading-cell p:empty,.reading-cell br:last-child {display:none}
 .reading-label {font-size:12px;line-height:1.5;letter-spacing:.055em;text-transform:uppercase;color:var(--cue);font-weight:750;margin-bottom:8px}
+body.dark-mode .acc-content .reading-cell :is(.reading-label,.reading-marker){color:var(--cue)!important}
 .reading-marker {
   display:inline-block;background:var(--tint);color:var(--cue);border-radius:6px;
   padding:1px 7px;font-size:.85em;line-height:1.55;font-weight:750;vertical-align:.05em

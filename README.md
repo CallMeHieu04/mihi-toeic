@@ -4,6 +4,99 @@
 
 Ứng dụng luyện nghe, đọc, ngữ pháp và từ vựng TOEIC. Máy chủ dùng Node.js và Express. Giao diện dùng JavaScript và Tailwind CSS. Kho câu hỏi nằm trong dự án. Một số tệp âm thanh, hình ảnh, thư viện giao diện, dịch vụ từ điển và đăng nhập Google cần kết nối mạng.
 
+[Chạy trên máy](#chạy-trên-máy) · [Sao lưu](#kiểm-tra-sao-lưu-hằng-ngày) · [Khôi phục](#thử-khôi-phục-khi-có-sự-cố) · [Cập nhật web](#khi-cập-nhật-website) · [OTP](#khôi-phục-mật-khẩu) · [Dữ liệu](#postgresql-và-dữ-liệu-tài-khoản)
+
+## Bàn giao ngày 28/12/2026
+
+**Đã hoàn thành đến giai đoạn 8 và cài thêm lịch sao lưu ngoài Render.** Khi quay lại dự án, hãy kiểm tra [trạng thái máy chủ](https://toeic.minhhieu04.com/api/health), ngày của bản sao gần nhất và nhánh Git đang dùng trước khi sửa dữ liệu.
+
+| Cần tìm | Mở ở đâu | Ghi chú |
+| --- | --- | --- |
+| Website | [toeic.minhhieu04.com](https://toeic.minhhieu04.com) · [Quản trị](https://toeic.minhhieu04.com/admin.html) | Đăng nhập tài khoản có quyền quản trị. Xem [hướng dẫn quản trị](ADMIN.md). |
+| Mã nguồn | [CallMeHieu04/mihi-toeic](https://github.com/CallMeHieu04/mihi-toeic) · nhánh `main` | Mốc Git giai đoạn 8 là `ae2206f`. Cài lịch Windows riêng trên máy sao lưu. |
+| Máy chủ | [Render](https://dashboard.render.com/) | Xem Events để biết mã commit đang chạy, Logs để tìm lỗi và Environment để quản lý biến. |
+| Tài khoản và tiến độ thật | [Neon](https://console.neon.tech/) · PostgreSQL · `neondb` | Đối chiếu máy chủ và nhánh với `DATABASE_URL` trên Render. Dữ liệu thử ở localhost có thể khác. |
+| Email OTP | [Resend](https://resend.com/emails) · `mihi@minhhieu04.com` | Tên miền `minhhieu04.com` quản lý DNS tại IONOS. Đổi địa chỉ mặc định trong Lark Mail không đổi người gửi OTP trên web. |
+| Bản sao ngoài Render | Windows · `%LOCALAPPDATA%\MiHi-TOEIC\backups` | Dán đường dẫn vào thanh địa chỉ File Explorer. Thư mục này nằm ngoài Git. |
+
+**Kết quả kiểm tra ngày bàn giao.** Đã chạy `npm test` thành công 55/55 bài kiểm thử trên máy. Bản sao Neon đầu tiên có 16 bảng. Đã thử phục hồi vào bộ nhớ, chạy tác vụ Windows với mã kết quả 0 và kiểm tra giữ 7 bản bằng dữ liệu giả. Đây là mốc kiểm tra cục bộ. Khi cần biết tình trạng dịch vụ bên ngoài, kiểm tra trực tiếp trên từng trang quản lý.
+
+### Cập nhật phòng thi và lời giải song ngữ
+
+Thanh tiêu đề dùng logo lục giác [MiHi TOEIC](public/app-192.png). Trong [app.js](public/app.js), hàm `renderReadings` dàn transcript và bản dịch theo lượt nói, số câu hoặc lựa chọn khi các mốc hai bên trùng nhau. Nếu lệch mốc, mỗi bên giữ nguyên cả đoạn. [theme.css](public/theme.css) chuyển từ hai cột sang từng cặp Anh–Việt khi khung lời giải hẹp hơn 570 px.
+
+Đã đối chiếu văn bản trong DOM mô phỏng của 1.232 cặp HTML với dữ liệu gốc. Phần 4 – Test 1, đoạn “Amy”, có 3 hàng Q1–Q3. Bản giao diện bắt đầu ở commit `4abffaa`. Đã kiểm tra bản xem thử trên Chrome với nền sáng, nền tối và khung hẹp 335 px. Khi phát hành, đối chiếu các tệp trên Render với nhánh main và kiểm tra lại cả khi làm bài và xem đáp án.
+
+### Tìm chức năng cần sửa
+
+| Chức năng đã có | Tệp nên mở trước |
+| --- | --- |
+| Tài khoản, đăng nhập Google, OTP, giới hạn yêu cầu | [server.js](server.js), [recovery.js](lib/recovery.js), [auth-limit.js](lib/auth-limit.js) |
+| Thi, chấm điểm, tiếp tục bài, lịch sử và so sánh từng Part | [exams.js](lib/exams.js), [drafts.js](lib/drafts.js), [history.js](public/history.js), [studio.js](public/studio.js) |
+| Lộ trình, sổ tay câu sai, bộ đề cá nhân, ghi chú và sổ từ | [learning.js](lib/learning.js), [notebook.js](lib/notebook.js), [studio.js](lib/studio.js) |
+| Gia sư AI, giải thích đáp án, tạo bài luyện và kế hoạch | [tutor.js](lib/tutor.js), [coach.js](lib/coach.js) |
+| Huy hiệu, bạn bè, bảng xếp hạng, báo cáo tuần và nhắc học | [achievements.js](lib/achievements.js), [community.js](lib/community.js), [push.js](push.js), [telegram.js](telegram.js) |
+| Quản trị, báo lỗi câu hỏi, sửa đề, khóa tài khoản, sao lưu | [admin.js](public/admin.js), [operations.js](lib/operations.js), [database.js](lib/database.js), [backups.js](lib/backups.js) |
+| Giao diện sáng/tối, chuyển động, cài ứng dụng trên điện thoại | [theme.css](public/theme.css), [motion.js](public/motion.js), [manifest.json](public/manifest.json), [sw.js](public/sw.js) |
+
+### Kiểm tra sao lưu hằng ngày
+
+Windows Task Scheduler chạy **MiHi TOEIC - Daily Neon Backup** lúc **20 giờ Việt Nam** theo múi giờ hiện tại của máy và kiểm tra thêm khi đăng nhập. Máy phải bật, có mạng và đăng nhập đúng người dùng Windows. Nếu bỏ lỡ hôm qua, lần chạy bù lấy dữ liệu hiện tại. Không thể tạo lại trạng thái của những ngày máy tắt. Khi đã có bản hôm nay, tác vụ bỏ qua, kể cả lúc 20 giờ. Khi lỗi, Windows thử lại tối đa 3 lần cách nhau 30 phút.
+
+Chạy trong PowerShell để kiểm tra lịch, xem 7 tệp mới nhất và nhật ký. Kết quả tác vụ bằng 0 cũng có thể là lần bỏ qua hợp lệ, nên luôn xem ngày của tệp.
+
+~~~powershell
+$name = 'MiHi TOEIC - Daily Neon Backup'
+$root = Join-Path $env:LOCALAPPDATA 'MiHi-TOEIC'
+Get-ScheduledTaskInfo -TaskName $name | Select-Object LastRunTime, LastTaskResult, NextRunTime
+Get-ChildItem "$root\backups\mihi-*.json.gz" | Sort-Object Name -Descending | Select-Object -First 7 Name, Length, LastWriteTime
+Get-Content "$root\status.log" -Tail 10
+~~~
+
+- **Chạy thủ công** từ thư mục dự án bằng `powershell.exe -NoProfile -File .\scripts\daily-backup.ps1`. [Tác vụ Windows](scripts/daily-backup.ps1) gọi [công cụ sao lưu](scripts/backup-offsite.js) để đọc Neon qua TLS, thử phục hồi bằng PGlite và đếm số dòng từng bảng trước khi giữ lại bản mới nhất của 7 ngày có sao lưu.
+- **Phân biệt hai nơi lưu.** Máy chủ còn tạo bản riêng ở `MIHI_STATE_DIR/backups`. Tệp trên ổ tạm của Render có thể mất sau khi triển khai lại. Nếu cần bản ngay trước khi nâng cấp, vào **Quản trị → Sao lưu → Tạo và kiểm tra bản sao → Tải bản đã kiểm tra** rồi lưu ở nơi riêng.
+- **Phạm vi.** Bản nén có hồ sơ, mật khẩu đã băm, lịch sử và tiến độ trong `mihi_users`, bài dở, sổ tay, chỉnh sửa đề, khóa VAPID và thiết bị. Không có phiên đăng nhập, OTP, mã dự phòng, biến môi trường hay kho đề gốc dạng tệp. Giữ mã nguồn, kho đề và cấu hình dịch vụ riêng. Tệp gzip **chưa mã hóa**, không chia sẻ hoặc đưa lên Git.
+- **Nếu đổi máy hoặc đổi mật khẩu Neon**, cần tạo lại `neon.dpapi` cho đúng người dùng Windows. Sao chép dự án không mang theo lịch, thông tin kết nối hoặc các bản sao. Kiểm tra đường dẫn Node.js trong script. Nếu chuyển thư mục dự án, sửa đường dẫn trong Actions của tác vụ hiện có.
+
+### Cài lại lịch trên máy Windows mới
+
+Dùng Windows PowerShell trong thư mục dự án sau khi chạy `npm ci`. Lấy chuỗi kết nối PostgreSQL trực tiếp qua TLS của đúng nhánh từ Neon, ưu tiên tài khoản chỉ có quyền đọc các bảng cần sao lưu. Nhập vào lời nhắc ẩn bên dưới. Không dán vào dòng lệnh, README hoặc tin nhắn. Đoạn này chỉ tạo cấu hình khi chưa có tệp.
+
+~~~powershell
+$root = Join-Path $env:LOCALAPPDATA 'MiHi-TOEIC'
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$file = Join-Path $root 'neon.dpapi'
+if (Test-Path $file) { throw 'Đã có cấu hình. Kiểm tra trước khi thay thế.' }
+Read-Host 'Kết nối Neon' -AsSecureString | ConvertFrom-SecureString | Set-Content -LiteralPath $file -Encoding ASCII -NoNewline
+powershell.exe -NoProfile -File .\scripts\daily-backup.ps1
+if ($LASTEXITCODE -ne 0) { throw 'Cần kiểm tra lại kết nối và nhật ký.' }
+powershell.exe -NoProfile -File .\scripts\daily-backup.ps1 -Install
+~~~
+
+### Thử khôi phục khi có sự cố
+
+Dừng các thay đổi dữ liệu nếu đang có sự cố. Giữ nguyên bản gốc và chọn bản sao **trước thời điểm lỗi**. Ví dụ dưới đây mặc định lấy tệp mới nhất và chỉ tạo PostgreSQL cục bộ trong một thư mục mới. Có thể thay `$copy` bằng `Get-Item` với đường dẫn tệp cụ thể.
+
+~~~powershell
+$copy = Get-ChildItem "$env:LOCALAPPDATA\MiHi-TOEIC\backups\mihi-*.json.gz" | Sort-Object Name -Descending | Select-Object -First 1
+if (!$copy) { throw 'Không tìm thấy bản sao.' }
+New-Item -ItemType Directory -Path .state -Force | Out-Null
+$target = '.state\restore-' + (Get-Date -Format yyyyMMdd-HHmmss)
+node scripts/restore-backup.js $copy.FullName $target
+~~~
+
+Lệnh thành công in `Restored` kèm thời gian UTC. [Công cụ phục hồi](scripts/restore-backup.js) không ghi vào Neon. Trước khi chạy web với bản phục hồi, dùng môi trường thử cô lập, kiểm tra cả `.env` và biến hệ thống, bỏ `DATABASE_URL`, tắt kết nối gửi thông báo ra ngoài và đặt `MIHI_STATE_DIR` thành đường dẫn tuyệt đối của thư mục vừa tạo. Đối chiếu tài khoản, lịch sử, bài dở và sổ tay. Muốn chuyển lại lên website thật cần bước nhập vào PostgreSQL trống và kiểm tra riêng trước khi đổi kết nối Render. Xem [quy trình khôi phục](ADMIN.md#sao-lưu-và-khôi-phục).
+
+### Khi cập nhật website
+
+1. Chạy `git status --short` và `git log -1 --oneline`. Nếu đang có thay đổi cục bộ, lưu lại trước khi đồng bộ với GitHub. Tạo bản sao ngoài Render trước mọi thay đổi dữ liệu.
+2. Kiểm tra `.env` và biến môi trường trước khi chạy thử. Để thử độc lập trên máy, bỏ `DATABASE_URL` và dùng một `MIHI_STATE_DIR` riêng. Khi thêm lớp Tailwind, chạy `npm run build:css` và đưa cả `public/utilities.css` vào commit. Chạy `npm test`.
+3. Xem lại `git diff`, chọn đúng tệp, commit và đẩy lên `main` khi sẵn sàng phát hành. Kiểm tra commit ở Render → Events. Nếu chưa tự triển khai, dùng Manual Deploy sau khi xác nhận đúng commit. Lịch Windows không cần triển khai Render.
+4. Kiểm tra `/api/health` trả về `status: ok` và Logs có `PostgreSQL connected`. Đăng nhập tài khoản thử, mở lại bài đang làm, nộp bài và kiểm tra lịch sử, sổ tay. Nếu thấy thiếu tài khoản, kiểm tra nhánh Neon và kết nối trước khi nhập lại bất kỳ dữ liệu nào.
+5. Ghi vào README ngày cập nhật, tính năng, commit đã triển khai, cấu hình mới, kết quả kiểm thử và phần còn phải làm. Chỉ ghi tên biến, tuyệt đối không ghi giá trị bí mật.
+
+**Giới hạn khi dùng gói miễn phí.** Render ngủ có thể làm chậm lần truy cập đầu hoặc bỏ lỡ nhắc học. Lịch sao lưu Windows đọc trực tiếp Neon nên không cần Render thức. Đặt `MIHI_TUTOR_MODE=free` để loại OpenAI khỏi danh sách dự phòng. Vẫn cần theo dõi hạn mức ở Neon, Render, Resend, Gemini và Groq. Ứng dụng không tự kiểm soát hóa đơn của nhà cung cấp.
+
 ## Chạy trên máy
 
 Dùng Node.js 22 trở lên và npm. Chạy các lệnh sau ở thư mục chứa `package.json`.
@@ -73,7 +166,7 @@ Nếu đã bật gửi thư, vào **Đăng nhập → Quên mật khẩu? → Em
 | --- | --- |
 | `RESEND_API_KEY` | Khóa gửi email của Resend |
 | `MIHI_MAIL_FROM` | Địa chỉ người gửi đã xác minh |
-| `MIHI_PUBLIC_URL` | Địa chỉ gốc của ứng dụng, ví dụ `https://mihi-toeic.onrender.com` hoặc `http://localhost:3000` để thử trên máy |
+| `MIHI_PUBLIC_URL` | `https://toeic.minhhieu04.com` trên Render hoặc `http://localhost:3000` để thử trên máy |
 
 Nếu chưa xác minh tên miền, có thể dùng `MiHi TOEIC <onboarding@resend.dev>` làm `MIHI_MAIL_FROM` và đặt `MIHI_RESEND_TEST_EMAIL` đúng bằng email tài khoản Resend. Ứng dụng chỉ gửi đến địa chỉ này khi dùng tên miền thử. Khi triển khai cho học viên, hãy đổi sang địa chỉ thuộc tên miền đã xác minh, đặt `MIHI_PUBLIC_URL` thành địa chỉ HTTPS của website và khởi động lại máy chủ.
 
@@ -103,12 +196,12 @@ Mặc định dùng PGlite, bản PostgreSQL nhúng trên máy, tại `data/post
 
 Lần đầu tạo database cục bộ, ứng dụng tự nhập `users.json`, `sessions.json` và `user_progress_*.json` từ thư mục trạng thái. Việc nhập chạy trong một giao dịch, giữ nguyên JSON gốc và không lặp lại ở các lần khởi động sau. Các tệp JSON cũ không chứa thay đổi mới. Dữ liệu chính nằm trong `mihi_users`, `mihi_sessions`, `mihi_errors` và `mihi_reviews`. Bảng `mihi_imports` ghi nhận lần nhập cũ.
 
-### Kết nối PostgreSQL trên Render hoặc Supabase
+### Kết nối Render với PostgreSQL trên Neon
 
 1. Trước khi thay đổi cấu hình hoặc triển khai, sao lưu dữ liệu trên máy chủ đang chạy ra nơi riêng. Dữ liệu trên máy cá nhân có thể khác dữ liệu trên Render. Tạm dừng ghi trong lúc chuyển đổi.
 2. Đặt `DATABASE_URL` trong biến môi trường của dịch vụ, trỏ đến PostgreSQL riêng có quyền tạo bảng và kết nối theo cấu hình TLS của nhà cung cấp. Khi có biến này, máy chủ dùng `pg` và không tự chuyển về PGlite nếu kết nối lỗi.
 3. Để nhập từ bản JSON cũ vào PostgreSQL trống, đặt bản sao các tệp ở `MIHI_STATE_DIR` và bật `MIHI_IMPORT_JSON=1` cho lần khởi động đầu. Bỏ biến nhập sau khi xác nhận tài khoản và lịch sử. Nếu đã dùng PGlite, cần di chuyển bản database hiện tại để giữ tiến độ mới. Chỉ đổi `DATABASE_URL` sẽ không chuyển các dữ liệu đó.
-4. Bật sao lưu database trên máy chủ. Giữ `MIHI_STATE_DIR` trên ổ bền vững riêng cho `telegram_config.json`, `push_subscriptions.json`, `vapid.json` và bản sao nhắc học của tài khoản chủ (`history.json`, `streak.json`, `study_time.json`, `wrong_vocab.json`). Không đặt trong `public/` hoặc gắn ổ đè lên kho đề.
+4. Từ giai đoạn 8, khóa Web Push và thiết bị nằm trong `mihi_push_config` và `mihi_devices`. Các tệp Push cũ chỉ dùng để nhập ban đầu. Giữ cấu hình Telegram và các tệp trạng thái riêng ngoài `public/`. Dùng biến môi trường cho thông tin bot trên Render và duy trì bản sao ngoài máy chủ.
 5. Kiểm tra đăng nhập, lịch sử, sổ tay, từ vựng và tiến độ sau khi khởi động lại. Duy trì bản sao lưu cho đến khi đối chiếu xong.
 
 Không đưa dữ liệu cá nhân, bản sao lưu, token hoặc khóa riêng vào Git. Việc bỏ theo dõi tệp không xóa bản đã có trong lịch sử Git. Nếu khóa hoặc token từng bị lộ, hãy thay chúng. Google Sign-In đọc Client ID công khai từ `GOOGLE_CLIENT_ID` hoặc `data/google_auth_config.json`.

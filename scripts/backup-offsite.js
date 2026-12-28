@@ -5,7 +5,9 @@ const {manager}=require('../lib/backups');
 async function main(){
   if(!process.env.DATABASE_URL || !process.env.MIHI_BACKUP_DIR) throw Error('configuration');
   const store=manager(path.resolve(process.env.MIHI_BACKUP_DIR));
-  const client=new Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:15000});
+  const url=new URL(process.env.DATABASE_URL);
+  if(url.hostname.endsWith('.neon.tech')) url.searchParams.set('sslmode','verify-full');
+  const client=new Client({connectionString:url.href,connectionTimeoutMillis:15000,statement_timeout:120000});
   await client.connect();
   try {
     await store.run({transaction:async work=>{
