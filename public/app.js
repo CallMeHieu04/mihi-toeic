@@ -1231,6 +1231,67 @@ function updateFloatingNextButton() {
   if (window.lucide) lucide.createIcons();
 }
 
+// Keep the original markup and text. Only align unambiguous, matching sequences.
+function readingColumn(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const root = template.content;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const pattern = /\bQ\d{1,3}\b|\([A-D]\)|\b[MW]\d?:/g;
+    for (const match of [...node.data.matchAll(pattern)].reverse()) {
+      const marker = node.splitText(match.index);
+      marker.splitText(match[0].length);
+      const span = document.createElement('span');
+      span.className = 'reading-marker';
+      marker.replaceWith(span);
+      span.append(marker);
+    }
+  }
+  const marks = [...root.querySelectorAll('.reading-marker')];
+  return {root, marks, html:template.innerHTML};
+}
+
+function alignedReadings(en, vi) {
+  const whole = [[en.html, vi.html]];
+  if ([en,vi].some(col => col.root.querySelector('table,ul,ol,pre,img,video,[id]'))) return whole;
+  // Prefer whole speaker turns to splitting a conversation mid-sentence.
+  for (const pattern of [/^[MW]/, /^Q/, /^\(/]) {
+    const [left,right] = [en,vi].map(col => col.marks.filter(m => pattern.test(m.textContent)));
+    if (left.length < 2 && right.length < 2) continue;
+    if (left.length !== right.length || left.some((m,i) => m.textContent !== right[i].textContent)) return whole;
+    function segments(root, marks) {
+      // Keep any introduction with the first cue.
+      const range = document.createRange();
+      const parts = [];
+      for (let i = marks.length - 1; i >= 0; i--) {
+        range.selectNodeContents(root);
+        if (i) range.setStartBefore(marks[i]);
+        const box = document.createElement('div');
+        box.append(range.extractContents());
+        parts.unshift(box.innerHTML);
+      }
+      return parts;
+    }
+    const a = segments(en.root,left), b = segments(vi.root,right);
+    return a.map((html,i) => [html,b[i]]);
+  }
+  return whole;
+}
+
+function renderReadings(en, vi, listening = true) {
+  const left = listening ? 'Transcript' : 'Giải thích (Tiếng Anh)';
+  const right = listening ? 'Bản dịch' : 'Giải thích (Tiếng Việt)';
+  const rows = alignedReadings(readingColumn(en),readingColumn(vi));
+  return '<div class="reading-pairs">' + rows.map(([a,b]) => `
+    <div class="reading-row">
+      <div class="reading-cell" lang="en"><div class="reading-label" lang="vi">${left}</div>${a}</div>
+      <div class="reading-cell" lang="vi"><div class="reading-label">${right}</div>${b}</div>
+    </div>`).join('') + '</div>';
+}
+
 function parseExplanationSections(q, group) {
   const rawVi = typeof (q.explanationViHtml || q.transcriptViHtml || (group && group.transcriptViHtml) || '') === 'string'
     ? (q.explanationViHtml || q.transcriptViHtml || (group && group.transcriptViHtml) || '').trim() : '';
@@ -1276,22 +1337,7 @@ function parseExplanationSections(q, group) {
           sections.push({
             num: index++,
             title: 'Bản Dịch & Transcript Song Ngữ',
-            content: `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
-                <div class="prose max-w-none text-xs sm:text-sm text-slate-800 border-b md:border-b-0 md:border-r border-slate-200/90 pb-3 md:pb-0 md:pr-4">
-                  <div class="font-extrabold text-xs uppercase tracking-wider text-[#5648ee] mb-2 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-[#5648ee]"></span> Transcript:
-                  </div>
-                  <div class="leading-relaxed text-slate-800">${enTrans}</div>
-                </div>
-                <div class="prose max-w-none text-xs sm:text-sm text-slate-700">
-                  <div class="font-extrabold text-xs uppercase tracking-wider text-emerald-600 mb-2 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Bản dịch:
-                  </div>
-                  <div class="leading-relaxed text-slate-700">${viTrans}</div>
-                </div>
-              </div>
-            `
+            content: renderReadings(enTrans, viTrans)
           });
           continue;
         } else if (viTrans || enTrans) {
@@ -1334,28 +1380,11 @@ function parseExplanationSections(q, group) {
       const cleanVi = rawVi.replace(/^(<p[^>]*>)?\s*(<br\s*\/?>)?\s*(<b>|<strong>)?\s*(Bản dịch|Giải thích chi tiết)\s*:?\s*(<\/b>|<\/strong>)?\s*(<br\s*\/?>)?\s*/i, '$1').trim();
 
       const isListening = rawEn.toLowerCase().includes('transcript') || rawVi.toLowerCase().includes('bản dịch') || rawEn.includes('(A)') || !!(q.audioUrl || (group && group.audioUrl));
-      const leftHeading = isListening ? 'Transcript:' : 'Giải thích (Tiếng Anh):';
-      const rightHeading = isListening ? 'Bản dịch:' : 'Giải thích (Tiếng Việt):';
 
       sections.push({
         num: 1,
         title: isListening ? 'Transcript & Bản dịch Song Ngữ' : 'Giải thích chi tiết & Bản dịch Song Ngữ',
-        content: `
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
-            <div class="prose max-w-none text-xs sm:text-sm text-slate-800 border-b md:border-b-0 md:border-r border-slate-200/90 pb-3 md:pb-0 md:pr-4">
-              <div class="font-extrabold text-xs uppercase tracking-wider text-[#5648ee] mb-2 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#5648ee]"></span> ${leftHeading}
-              </div>
-              <div class="leading-relaxed text-slate-800">${cleanEn}</div>
-            </div>
-            <div class="prose max-w-none text-xs sm:text-sm text-slate-700">
-              <div class="font-extrabold text-xs uppercase tracking-wider text-emerald-600 mb-2 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${rightHeading}
-              </div>
-              <div class="leading-relaxed text-slate-700">${cleanVi}</div>
-            </div>
-          </div>
-        `
+        content: renderReadings(cleanEn, cleanVi, isListening)
       });
     } else if (rawVi) {
       sections.push({

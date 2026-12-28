@@ -282,7 +282,8 @@ body.dark-mode #fc-header button.bg-white {background:#35345c!important;color:#e
   #fc-header>div:first-child,#fc-header>div:last-child,#view-exam>.sticky>div {gap:6px}
   #fc-topic-title {font-size:15px}
   #view-exam>.sticky {padding:10px 12px;gap:8px}
-  #view-exam>.sticky>div:nth-child(2){display:none}
+  #view-exam>.sticky .exam-brand span{display:none}
+  #view-exam>.sticky .exam-brand img{width:30px;height:30px}
   #view-exam>.sticky>div:last-child {flex-shrink:0}
   #exam-dock-single>div:first-child {gap:10px}
   #quiz-bottom-dock {padding-inline:12px;gap:6px}
@@ -494,4 +495,39 @@ body.dark-mode #nb-form label:has(input:checked) {background:var(--soft)!importa
 #tab-tests-overview .group>button:focus-visible,.policy-links a:focus-visible,.media-warning button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 #tab-tests-overview .group>span.absolute{background:#9b410d;color:white}
 #tab-tests-overview .group>div>div:last-child{font-size:13px;color:var(--muted)}
+.exam-brand {flex:none;white-space:nowrap;margin-inline:8px}
+.exam-brand img {object-fit:contain;max-width:none}
+@media(max-width:900px){.exam-brand{margin:0}}
+
+/* Use the width of the explanation panel, including when the exam sidebar is open. */
+.acc-content:has(>.reading-pairs){padding:0}
+.reading-pairs {container-type:inline-size;color:var(--ink);background:var(--surface)}
+.reading-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.reading-row+.reading-row {border-top:1px solid var(--edge)}
+.reading-cell {
+  min-width:0;padding:16px 20px;font-size:15px;line-height:1.78;font-weight:400;
+  overflow-wrap:anywhere;letter-spacing:normal;--cue:var(--accent);--tint:var(--soft)
+}
+.reading-cell[lang=vi] {
+  --cue:var(--mint);--tint:var(--green-tint);background:color-mix(in srgb,var(--tint) 20%,var(--surface));
+  border-left:1px solid var(--edge)
+}
+.reading-cell :is(b,strong){font-weight:550}
+.acc-content .reading-cell p {margin:0}
+.acc-content .reading-cell p+p {margin-top:.65em}
+.reading-cell p:empty,.reading-cell br:last-child {display:none}
+.reading-label {font-size:12px;line-height:1.5;letter-spacing:.055em;text-transform:uppercase;color:var(--cue);font-weight:750;margin-bottom:8px}
+.reading-marker {
+  display:inline-block;background:var(--tint);color:var(--cue);border-radius:6px;
+  padding:1px 7px;font-size:.85em;line-height:1.55;font-weight:750;vertical-align:.05em
+}
+@container (min-width: 570px) {
+  .reading-row+.reading-row .reading-label {display:none}
+}
+@container (width < 570px) {
+  .reading-row {grid-template-columns:minmax(0,1fr)}
+  .reading-cell {padding:12px 15px;line-height:1.7}
+  .reading-cell[lang=vi] {border-left:0}
+  .reading-label {margin-bottom:5px}
+}
 @media(max-width:500px){#tab-tests-overview .group{padding:20px}#tab-tests-overview .group>div>div:first-child{float:left;margin:0 14px 12px 0}#tab-tests-overview .group p{clear:both;padding-top:6px}}
