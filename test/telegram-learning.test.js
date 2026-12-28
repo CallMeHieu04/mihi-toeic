@@ -49,3 +49,18 @@ test('Telegram keeps long questions intact and splits escaped explanations safel
  assert.equal(sent.slice(2).map(m=>m.text.replaceAll('&amp;','&')).join(''),q.explanationViHtml);
 });
 
+
+test('Telegram AI renders the provider answer object as escaped text',async t=>{
+ const db=await openDatabase('',null,true);t.after(()=>db.close());
+ await db.addUser({id:'ai',username:'ai'});
+ const previous=process.env.GROQ_API_KEY;process.env.GROQ_API_KEY='test-only';
+ t.after(()=>{if(previous===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=previous;});
+ const answer='Since <2020> & for three years. '.repeat(35);
+ t.mock.method(global,'fetch',async()=>({ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:answer}}]})}));
+ const messages=[],bot={sendTelegramMessage:async text=>messages.push(text)};
+ await create(()=>db,bot,async()=>{}).handle({message:{text:'/ai Explain since and for',chat:{id:11}}},{user_id:'ai'});
+ assert(!messages.join('').includes('[object Object]'));
+ assert.equal(messages.join('').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'),answer.trim());
+ assert(messages.every(m=>m.length<4096));
+ assert.equal((await db.query("SELECT requests FROM mihi_ai_usage WHERE user_id='ai'")).rows[0].requests,1);
+});
