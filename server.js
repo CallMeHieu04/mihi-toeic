@@ -702,6 +702,7 @@ app.post('/api/auth/change-password', async (req, res) => {
     await tx.query('SELECT id FROM mihi_users WHERE id=$1 FOR UPDATE',[user.id]);
     await tx.query('DELETE FROM mihi_backup_codes WHERE user_id=$1',[user.id]);
     await tx.query('DELETE FROM mihi_resets WHERE user_id=$1',[user.id]);
+    await tx.query('DELETE FROM mihi_reset_codes WHERE user_id=$1',[user.id]);
     await tx.query('UPDATE mihi_users SET profile=profile || $2::jsonb WHERE id=$1',
       [user.id,JSON.stringify({salt,passwordHash:hash})]);
   });

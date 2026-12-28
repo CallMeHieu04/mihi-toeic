@@ -258,7 +258,7 @@ test('Vocabulary early practice does not graduate a word and mistakes restart it
   assert.equal(again.items[0].stage,0);
 });
 
-test('Recovery uses a one-time link and revokes sessions without losing progress', async () => {
+test('Recovery verifies an OTP then revokes sessions without losing progress', async () => {
   const email = 'learner@example.invalid';
   const username = 'recover-user';
   const first = await api('auth/register',{email,username,password:'previous',fullName:'Local'});
@@ -271,10 +271,14 @@ test('Recovery uses a one-time link and revokes sessions without losing progress
   app.locals.sendRecovery = async (address,token)=>delivered({address,token});
   const unknown = await api('auth/forgot-password',{email:'other@example.invalid'});
   const known = await api('auth/forgot-password',{email});
-  assert.deepEqual(unknown,known);
+  assert.equal(unknown.success,known.success);
+  assert.match(unknown.challenge,/^[a-f0-9]{64}$/);
   const link = await mail;
   assert.equal(link.address,email);
-  const body = {token:link.token,newPassword:'updated-password'};
+  assert.match(link.token,/^\d{6}$/);
+  const verified=await api('auth/verify-reset-code',{challenge:known.challenge,code:link.token});
+  await api('auth/verify-reset-code',{challenge:known.challenge,code:link.token},null,400);
+  const body = {token:verified.token,newPassword:'updated-password'};
   await api('auth/reset-password',{...body,newPassword:'short'},null,400);
   await api('auth/reset-password',body);
   await api('auth/reset-password',body,null,400);

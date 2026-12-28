@@ -65,7 +65,7 @@ Khi đăng nhập, trang chủ hiển thị **Bài đang làm**. Chọn **Tiếp
 
 Khi còn đăng nhập, vào **Cài đặt → Bảo mật** và nhập mật khẩu hiện tại để tạo mã dự phòng. Hãy lưu mã ở nơi riêng tư ngay khi tạo. Máy chủ chỉ lưu giá trị băm trong `mihi_backup_codes`. Mỗi mã chỉ dùng được một lần và bị vô hiệu khi tạo mã mới hoặc đổi mật khẩu. Muốn khôi phục, vào **Đăng nhập → Quên mật khẩu? → Mã dự phòng** rồi nhập mã và mật khẩu mới. Cách này hoạt động khi chưa cấu hình email.
 
-Nếu đã bật gửi thư, vào **Đăng nhập → Quên mật khẩu? → Email** và nhập email đã đăng ký. Liên kết dùng một lần trong 15 phút. Đổi thành công sẽ đăng xuất tất cả phiên của tài khoản đó và giữ nguyên tiến độ. Tài khoản chỉ dùng Google tiếp tục đăng nhập qua Google.
+Nếu đã bật gửi thư, vào **Đăng nhập → Quên mật khẩu? → Email** và nhập email đã đăng ký. Nhận mã OTP 6 số có hiệu lực 10 phút. Nhập đúng mã trên website sẽ mở bước đặt mật khẩu mới. Mã dùng một lần, tối đa 5 lần nhập sai. Có thể gửi mã mới sau một phút. Đổi thành công sẽ đăng xuất tất cả phiên của tài khoản đó và giữ nguyên tiến độ. Tài khoản chỉ dùng Google tiếp tục đăng nhập qua Google.
 
 Để bật gửi thư qua Resend, đặt ba biến môi trường sau trên máy chủ rồi khởi động lại. Không đưa khóa vào mã nguồn hoặc Git.
 

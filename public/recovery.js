@@ -23,7 +23,8 @@ const Recovery = (() => {
     const form=panel.querySelector('form'), status=form.querySelector('[role=status]');
     const submit=form.querySelector('[type=submit]'), fields=form.querySelector('#recovery-fields');
     const tabs=form.querySelectorAll('[data-mode]');
-    let mail=null,testOnly=false,mode,waiting=false,nextMail=0;
+    let mail=null,testOnly=false,mode,waiting=false,nextMail=0,challenge,emailAddress='',lastCode='';
+    const nav=form.querySelector('.pref-nav');
     function back(){
       resetToken=null;
       panel.remove();
@@ -34,17 +35,34 @@ const Recovery = (() => {
     function choose(next){
       if(waiting) return;
       mode=next;
+      if(nav) nav.hidden=mode==='otp'||mode==='link';
+      form.querySelector('h2').textContent=mode==='otp'?'Nhập mã xác nhận':mode==='link'?'Đặt mật khẩu mới':'Khôi phục tài khoản';
       status.textContent='';
       for(const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
       const email=mode==='email';
       submit.hidden=email && !mail;
       submit.disabled=submit.hidden || (email && Date.now()<nextMail);
-      submit.textContent=email?'Gửi liên kết khôi phục':'Lưu mật khẩu mới';
+      submit.textContent=email?'Gửi mã xác nhận':mode==='otp'?'Xác nhận mã':'Lưu mật khẩu mới';
+      if(mode==='otp'){
+        fields.innerHTML='<p>Nếu email khớp tài khoản, mã xác nhận đã được gửi. Kiểm tra cả thư rác. Mã có hiệu lực 10 phút.</p><label class="pref-field">Mã xác nhận 6 số<input class="recovery-otp" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label><p class="recovery-email"></p><button class="recovery-resend" type="button"></button>';
+        fields.querySelector('.recovery-email').textContent=emailAddress;
+        const resend=fields.querySelector('.recovery-resend');
+        const tick=()=>{const seconds=Math.max(0,Math.ceil((nextMail-Date.now())/1000));resend.disabled=waiting||seconds>0;resend.textContent=seconds?'Gửi mã mới sau '+seconds+' giây':'Gửi mã mới / Đổi email';};
+        tick();
+        const clock=setInterval(()=>{if(!resend.isConnected){clearInterval(clock);return;}tick();},1000);
+        resend.onclick=()=>{if(!waiting){lastCode='';choose('email');}};
+        form.elements.code.oninput=()=>{
+          const input=form.elements.code;
+          input.value=input.value.replace(/[^0-9]/g,'').slice(0,6);
+          if(input.value.length===6&&!waiting&&input.value!==lastCode){lastCode=input.value;form.requestSubmit();}
+        };
+      }else
       if(email) {
-        fields.innerHTML=mail?`<p>${testOnly?'Chế độ thử chỉ gửi đến email của chủ tài khoản Resend. Các tài khoản khác vui lòng dùng mã dự phòng hoặc Google.':'Liên kết có hiệu lực trong 15 phút. Nếu đã dùng Google, hãy đăng nhập bằng Google.'}</p>
+        fields.innerHTML=mail?`<p>${testOnly?'Chế độ thử chỉ gửi đến email của chủ tài khoản Resend. Các tài khoản khác vui lòng dùng mã dự phòng hoặc Google.':'Nhận mã xác nhận qua email để đặt mật khẩu mới. Nếu đã dùng Google, hãy đăng nhập bằng Google.'}</p>
           <label class="pref-field">Email đã đăng ký<input type="email" name="email" autocomplete="email" maxlength="254" required></label>`:
           '<p>Máy chủ chưa bật gửi thư. Hãy dùng mã dự phòng đã lưu, đăng nhập bằng Google nếu đã liên kết hoặc liên hệ quản trị viên.</p>';
         if(form.elements.email && prev.includes('@')) form.elements.email.value=prev;
+        if(form.elements.email && emailAddress) form.elements.email.value=emailAddress;
       }else{
         fields.innerHTML=`${mode==='backup'?`<p>Nhập mã dùng một lần đã lưu trong Cài đặt → Bảo mật. Nếu không có mã, chọn Email để xem cách khác.</p>
           <label class="pref-field">Mã dự phòng<input type="password" name="backup" autocomplete="one-time-code" placeholder="8 nhóm, mỗi nhóm 4 ký tự" required maxlength="48"></label>`:'<p>Liên kết chỉ dùng được một lần.</p>'}
@@ -66,22 +84,28 @@ const Recovery = (() => {
     form.onsubmit=async event=>{
       event.preventDefault();
       if(waiting||submit.disabled||submit.hidden) return;
-      const email=mode==='email';
+      const email=mode==='email',otp=mode==='otp';
       status.className='pref-error';
-      if(!email && form.elements.password.value!==form.elements.repeat.value){
+      if(!email && !otp && form.elements.password.value!==form.elements.repeat.value){
         status.textContent='Hai mật khẩu chưa khớp.';return;
       }
-      const payload=email?{email:form.elements.email.value.trim()}:{
+      const payload=email?{email:form.elements.email.value.trim()}:otp?{challenge,code:form.elements.code.value}:{
         newPassword:form.elements.password.value,...(mode==='link'?{token:resetToken}:{backup:form.elements.backup.value})
       };
       waiting=submit.disabled=true;
       status.textContent='Đang xử lý…';
       try{
-        const response=await fetch('/api/auth/'+(email?'forgot-password':'reset-password'),{
+        const response=await fetch('/api/auth/'+(email?'forgot-password':otp?'verify-reset-code':'reset-password'),{
           method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
         });
         const data=await response.json();
+        if(!panel.isConnected) return;
         if(!response.ok) throw Error(data.error);
+        if(email){
+          emailAddress=payload.email;challenge=data.challenge;nextMail=Date.now()+60000;
+          waiting=false;lastCode='';choose('otp');return;
+        }
+        if(otp){resetToken=data.token;waiting=false;choose('link');return;}
         if(!email){
           resetToken=null;
           panel.remove();
@@ -90,12 +114,8 @@ const Recovery = (() => {
           openAuthModal('login','Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.');
           return;
         }
-        status.className='pref-ok';
-        status.textContent='Nếu email khớp tài khoản, hãy kiểm tra hộp thư và thư rác. Có thể yêu cầu lại sau một phút.';
-        nextMail=Date.now()+60000;
-        setTimeout(()=>{if(mode==='email'&&!waiting)submit.disabled=false;},60000);
       }catch(e){status.textContent=e.message||'Không kết nối được với máy chủ.';}
-      finally{waiting=false;submit.disabled=email && Date.now()<nextMail;}
+      finally{waiting=false;submit.disabled=mode==='email' && Date.now()<nextMail;}
     };
   }
   return {open};
