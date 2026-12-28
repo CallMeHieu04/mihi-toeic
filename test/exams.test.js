@@ -7,6 +7,24 @@ const { normalizeQuestion } = require('../lib/choices');
 const { prepareExam, gradeExam } = require('../lib/exams');
 const Study = require('../public/study');
 
+test('Review preserves the shared transcript separately from each answer explanation', () => {
+  const group = {
+    type: 'group', transcriptHtml: '<p>M: Hello.</p>', transcriptViHtml: '<p>Nam: Xin chào.</p>',
+    questions: [1, 2].map(questionNumber => ({
+      questionNumber, part: 3, section: 'listening', choices: [{letter:'A'}, {letter:'B'}],
+      correctAnswer: 'A', explanationHtml: 'Reason ' + questionNumber,
+      transcriptHtml: 'Reason ' + questionNumber, explanationViHtml: 'Lý do ' + questionNumber
+    }))
+  };
+  const result = gradeExam({kind:'part', data:[group]});
+  for (const row of result.detailedResults) {
+    assert.equal(row.transcriptHtml, group.transcriptHtml);
+    assert.equal(row.transcriptViHtml, group.transcriptViHtml);
+    assert.equal(row.explanationHtml, 'Reason ' + row.questionNumber);
+    assert.equal(row.explanationViHtml, 'Lý do ' + row.questionNumber);
+  }
+});
+
 test('All published exercises have unique choices, correct keys, durations and sections', () => {
   let count = 0;
   let readingOnly = 0;

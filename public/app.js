@@ -980,16 +980,16 @@ function renderActiveCluster() {
       } else {
         accordionsHtml = sections.map((sec, idx) => `
           <div class="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
-            <button type="button" onclick="toggleAccordion('acc-q-${qNum}-${idx}')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer">
+            <button type="button" aria-expanded="${!sec.collapsed}" onclick="toggleAccordion('acc-q-${qNum}-${idx}')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer">
               <div class="flex items-center gap-3">
                 <span class="w-6 h-6 rounded-full bg-[#5648ee] text-white flex items-center justify-center text-xs font-black flex-shrink-0">
                   ${sec.num}
                 </span>
                 <span class="text-sm font-black text-slate-900">${sec.title}</span>
               </div>
-              <i id="acc-icon-acc-q-${qNum}-${idx}" data-lucide="chevron-up" class="w-4 h-4 text-slate-400 transition-transform"></i>
+              <i id="acc-icon-acc-q-${qNum}-${idx}" data-lucide="${sec.collapsed ? 'chevron-down' : 'chevron-up'}" class="w-4 h-4 text-slate-400 transition-transform"></i>
             </button>
-            <div id="acc-body-acc-q-${qNum}-${idx}" class="acc-content px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed border-t border-slate-100/60 overflow-x-auto">
+            <div id="acc-body-acc-q-${qNum}-${idx}" class="${sec.collapsed ? 'hidden ' : ''}acc-content px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed border-t border-slate-100/60 overflow-x-auto">
               ${sec.content}
             </div>
           </div>
@@ -1232,46 +1232,117 @@ function updateFloatingNextButton() {
 }
 
 // Keep the original markup and text. Only align unambiguous, matching sequences.
-function readingColumn(html) {
+function readingColumn(html, listening) {
   const template = document.createElement('template');
   template.innerHTML = html;
   const root = template.content;
+  // Imported translator IDs repeat across questions. Do not clone those IDs into rows.
+  root.querySelectorAll('[id="tw-target-text"]').forEach(el => el.removeAttribute('id'));
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
+  const heading = nodes.find(n => n.data.trim());
+  if (heading && /^(?:Transcript|Bản dịch|Detailed Explanation|Giải thích chi tiết|Explanation|Giải thích|Bản giải thích tiếng Việt)\s*:?$/i.test(heading.data.trim())) {
+    const label = document.createElement('span');
+    label.className = 'reading-label reading-original';
+    heading.replaceWith(label);
+    label.append(heading);
+  }
+  // CSS :first-child and :last-child ignore text nodes around a line break.
+  // Preserve internal breaks in addresses, dialogue and multi-line passages.
+  for (const br of root.querySelectorAll('br')) {
+    let prev = br.previousSibling;
+    while (prev?.nodeType === 3 && !prev.textContent.trim()) prev = prev.previousSibling;
+    if (!prev || prev.matches?.('.reading-original') ||
+        (heading && prev.contains(heading) && prev.textContent.trim() === heading.data.trim() && heading.parentElement?.classList.contains('reading-original'))) {
+      br.classList.add('reading-edge-break');
+    }
+  }
   for (const node of nodes) {
-    const pattern = /\bQ\d{1,3}\b|\([A-D]\)|\b[MW]\d?:/g;
+    if (node.parentElement?.closest('pre,code,script,style')) continue;
+    // Add visual breaks only between sentences in long runs of text.
+    if (node.length > 430 && typeof Intl.Segmenter === 'function') {
+      let start = 0;
+      const breaks = [];
+      for (const {index} of new Intl.Segmenter('vi',{granularity:'sentence'}).segment(node.data)) {
+        if (index - start >= 200 && node.length - index > 90) {
+          breaks.push(index);
+          start = index;
+        }
+      }
+      for (const index of breaks.reverse()) {
+        const rest = node.splitText(index);
+        const gap = document.createElement('span');
+        gap.className = 'reading-break';
+        rest.before(gap);
+        nodes.push(rest);
+      }
+    }
+    const pattern = listening
+      ? /\bQ\d{1,3}\b|\(\d{1,3}\)|\([A-D]\)|^\s*[A-D]\.(?=\s|$)|(?<!\p{L})(?:[MW]|Man|Woman|Nam|Nữ)\d?\s*:/gu
+      : /\([A-D]\)|^\s*[A-D]\.(?=\s|$)/g;
     for (const match of [...node.data.matchAll(pattern)].reverse()) {
       const marker = node.splitText(match.index);
       marker.splitText(match[0].length);
       const span = document.createElement('span');
       span.className = 'reading-marker';
+      const cue = match[0].trim().replace(/\s/g,'');
+      if (cue.endsWith(':')) span.dataset.turn = cue.replace(/^(Nam|Man)/,'M').replace(/^(Nữ|Woman)/,'W');
+      else if (/^Q/.test(cue)) span.dataset.question = cue;
+      else if (/[A-D]/.test(cue)) span.dataset.choice = cue.match(/[A-D]/)[0];
       marker.replaceWith(span);
       span.append(marker);
     }
   }
   const marks = [...root.querySelectorAll('.reading-marker')];
-  return {root, marks, html:template.innerHTML};
+  return {root, marks, listening, html:template.innerHTML};
 }
 
 function alignedReadings(en, vi) {
   const whole = [[en.html, vi.html]];
   if ([en,vi].some(col => col.root.querySelector('table,ul,ol,pre,img,video,[id]'))) return whole;
   // Prefer whole speaker turns to splitting a conversation mid-sentence.
-  for (const pattern of [/^[MW]/, /^Q/, /^\(/]) {
-    const [left,right] = [en,vi].map(col => col.marks.filter(m => pattern.test(m.textContent)));
+  for (const key of ['turn','question','choice']) {
+    const [left,right] = [en,vi].map(col => col.marks.filter(m => m.dataset[key]));
     if (left.length < 2 && right.length < 2) continue;
-    if (left.length !== right.length || left.some((m,i) => m.textContent !== right[i].textContent)) return whole;
+    if (left.length !== right.length || left.some((m,i) => m.dataset[key] !== right[i].dataset[key])) return whole;
+    if (key === 'choice' && !/^ABC(D)?$/.test(left.map(m=>m.dataset.choice).join(''))) return whole;
+    // In reading explanations (A)–(D) may be inline references, not a list.
+    if (key === 'choice' && !en.listening) {
+      const startsLine = marker => {
+        for (let node = marker; node.parentElement; node = node.parentElement) {
+          let prev = node.previousSibling;
+          while (prev?.nodeType === 3 && !prev.textContent.trim()) prev = prev.previousSibling;
+          if (prev) return prev.nodeName === 'BR';
+          if (node.parentElement.matches('p,div,li')) return true;
+        }
+        return true;
+      };
+      if (![...left,...right].every(startsLine)) return whole;
+    }
+    // Separate the Part 2 prompt only when both columns have a real lead-in.
+    const hasPrompt = (col,mark) => {
+      const range = document.createRange();
+      range.selectNodeContents(col.root);
+      range.setEndBefore(mark);
+      return range.toString().replace(/Transcript|Bản dịch|[:\s]/gi,'').length > 0;
+    };
+    const prompt = key === 'choice' && hasPrompt(en,left[0]) && hasPrompt(vi,right[0]);
     function segments(root, marks) {
       // Keep any introduction with the first cue.
       const range = document.createRange();
       const parts = [];
       for (let i = marks.length - 1; i >= 0; i--) {
         range.selectNodeContents(root);
-        if (i) range.setStartBefore(marks[i]);
+        if (i || prompt) range.setStartBefore(marks[i]);
         const box = document.createElement('div');
         box.append(range.extractContents());
         parts.unshift(box.innerHTML);
+      }
+      if (prompt) {
+        const lead = document.createElement('div');
+        lead.append(root);
+        parts.unshift(lead.innerHTML);
       }
       return parts;
     }
@@ -1284,11 +1355,16 @@ function alignedReadings(en, vi) {
 function renderReadings(en, vi, listening = true) {
   const left = listening ? 'Transcript' : 'Giải thích (Tiếng Anh)';
   const right = listening ? 'Bản dịch' : 'Giải thích (Tiếng Việt)';
-  const rows = alignedReadings(readingColumn(en),readingColumn(vi));
+  if (!en || !vi) {
+    const lang = en ? 'en' : 'vi';
+    return `<div class="reading-pairs"><div class="reading-cell" lang="${lang}">${readingColumn(en || vi,listening).html}</div></div>`;
+  }
+  const rows = alignedReadings(readingColumn(en,listening),readingColumn(vi,listening));
+  const label = (html,title) => html.includes('reading-original') ? '' : `<div class="reading-label" lang="vi">${title}</div>`;
   return '<div class="reading-pairs">' + rows.map(([a,b]) => `
     <div class="reading-row">
-      <div class="reading-cell" lang="en"><div class="reading-label" lang="vi">${left}</div>${a}</div>
-      <div class="reading-cell" lang="vi"><div class="reading-label">${right}</div>${b}</div>
+      <div class="reading-cell" lang="en">${label(a,left)}${a}</div>
+      <div class="reading-cell" lang="vi">${label(b,right)}${b}</div>
     </div>`).join('') + '</div>';
 }
 
@@ -1372,32 +1448,25 @@ function parseExplanationSections(q, group) {
     }
   }
 
-  // If no json-mode was found, fallback to raw HTML
-  if (sections.length === 0) {
-    if (rawVi && rawEn) {
-      // Both English Transcript and Vietnamese Translation are present
-      const cleanEn = rawEn.replace(/^(<p[^>]*>)?\s*(<br\s*\/?>)?\s*(<b>|<strong>)?\s*(Transcript|Detailed Explanation)\s*:?\s*(<\/b>|<\/strong>)?\s*(<br\s*\/?>)?\s*/i, '$1').trim();
-      const cleanVi = rawVi.replace(/^(<p[^>]*>)?\s*(<br\s*\/?>)?\s*(<b>|<strong>)?\s*(Bản dịch|Giải thích chi tiết)\s*:?\s*(<\/b>|<\/strong>)?\s*(<br\s*\/?>)?\s*/i, '$1').trim();
-
-      const isListening = rawEn.toLowerCase().includes('transcript') || rawVi.toLowerCase().includes('bản dịch') || rawEn.includes('(A)') || !!(q.audioUrl || (group && group.audioUrl));
-
-      sections.push({
-        num: 1,
-        title: isListening ? 'Transcript & Bản dịch Song Ngữ' : 'Giải thích chi tiết & Bản dịch Song Ngữ',
-        content: renderReadings(cleanEn, cleanVi, isListening)
-      });
-    } else if (rawVi) {
-      sections.push({
-        num: 1,
-        title: 'Giải thích chi tiết & Bản dịch',
-        content: rawVi
-      });
-    } else if (rawEn) {
-      sections.push({
-        num: 1,
-        title: 'Transcript & Giải thích',
-        content: rawEn
-      });
+  if (!sections.length) {
+    const sharedAudio = q.part === 3 || q.part === 4;
+    const shared = group || q;
+    const speech = sharedAudio ? (shared.transcriptHtml || '').trim() : '';
+    const translated = sharedAudio || q.part === 6 ? (shared.transcriptViHtml || '').trim() : '';
+    const add = (title, en, vi, listening, collapsed = false) => {
+      if (!en && !vi) return;
+      sections.push({num:sections.length + 1, title, collapsed, content:renderReadings(en,vi,listening)});
+    };
+    const explanation = (en,vi) => add(en && vi ? 'Giải thích song ngữ' : en ? 'Giải thích tiếng Anh' : 'Giải thích tiếng Việt', en,vi,false);
+    if (speech || translated) {
+      // A question may have a separate explanation, a copy of the passage, or both.
+      explanation(rawEn === speech ? '' : rawEn, rawVi === translated ? '' : rawVi);
+      const title = speech ? (translated ? 'Transcript & Bản dịch' : 'Transcript') : 'Bản dịch đoạn văn';
+      add(title, speech, translated, sharedAudio, sections.length > 0);
+    } else if (q.part === 1 || q.part === 2 || sharedAudio || (!q.part && (q.audioUrl || group?.audioUrl))) {
+      add(rawEn && rawVi ? 'Transcript & Bản dịch' : rawEn ? 'Transcript' : 'Bản dịch', rawEn, rawVi, true);
+    } else {
+      explanation(rawEn,rawVi);
     }
   }
 
@@ -1410,6 +1479,7 @@ function toggleAccordion(id) {
   if (!body) return;
 
   const isHidden = body.classList.contains('hidden');
+  body.previousElementSibling?.setAttribute('aria-expanded',String(isHidden));
   if (isHidden) {
     body.classList.remove('hidden');
     if (icon) icon.setAttribute('data-lucide', 'chevron-up');
@@ -2171,16 +2241,16 @@ function renderReviewList(container = document.getElementById('review-list-conta
           <div id="review-accordions-group-${prefix}${q.questionNumber}" class="review-accordions-group flex flex-col gap-3">
             ${sections.map((sec, idx) => `
               <div class="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
-                <button type="button" onclick="toggleAccordion('rev-${prefix}${q.questionNumber}-${idx}')" class="w-full p-3.5 sm:p-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer">
+                <button type="button" aria-expanded="${!sec.collapsed}" onclick="toggleAccordion('rev-${prefix}${q.questionNumber}-${idx}')" class="w-full p-3.5 sm:p-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer">
                   <div class="flex items-center gap-3">
                     <span class="w-6 h-6 rounded-full bg-[#5648ee] text-white flex items-center justify-center text-xs font-black flex-shrink-0">
                       ${sec.num}
                     </span>
                     <span class="text-sm font-black text-slate-900">${sec.title}</span>
                   </div>
-                  <i id="acc-icon-rev-${prefix}${q.questionNumber}-${idx}" data-lucide="chevron-up" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                  <i id="acc-icon-rev-${prefix}${q.questionNumber}-${idx}" data-lucide="${sec.collapsed ? 'chevron-down' : 'chevron-up'}" class="w-4 h-4 text-slate-400 transition-transform"></i>
                 </button>
-                <div id="acc-body-rev-${prefix}${q.questionNumber}-${idx}" class="acc-content px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed border-t border-slate-100/60 overflow-x-auto">
+                <div id="acc-body-rev-${prefix}${q.questionNumber}-${idx}" class="${sec.collapsed ? 'hidden ' : ''}acc-content px-5 pb-5 pt-1 text-sm text-slate-700 leading-relaxed border-t border-slate-100/60 overflow-x-auto">
                   ${sec.content}
                 </div>
               </div>

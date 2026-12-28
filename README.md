@@ -23,6 +23,10 @@
 
 ### Cập nhật phòng thi và lời giải song ngữ
 
+Đợt rà soát 28/12/2026 bao gồm 226 đề theo Part, 20 Mini Test và 21 Full Test. Part 1–2 căn đáp án và câu hỏi theo hàng. Part 3–4 tách lời giải riêng khỏi transcript chung. Part 6 có thể mở thêm bản dịch đoạn văn khi đề cung cấp. Với Part 5–7, chỉ tách lựa chọn thành hàng nếu các mốc trùng và nằm ở đầu dòng. Các phần dùng chung có thể thu gọn. Giữ nguyên nội dung và ngắt dòng trong thư.
+
+Đã kiểm tra mẫu cả 7 Part trên Chrome, gồm thử nền tối và khung hẹp 335 px. Đối chiếu văn bản Anh–Việt và kết quả hiển thị khi luyện tập với khi xem lại cho 11.003 câu. Full Test 6, câu 141 vốn thiếu lời giải trong kho đề. Không tự bổ sung nội dung còn thiếu. Khi sửa [dữ liệu trả về sau khi chấm](lib/exams.js), chạy `npm test` để kiểm tra cả trường hợp lời giải riêng trùng với trường transcript của từng câu.
+
 Thanh tiêu đề dùng logo lục giác [MiHi TOEIC](public/app-192.png). Trong [app.js](public/app.js), hàm `renderReadings` dàn transcript và bản dịch theo lượt nói, số câu hoặc lựa chọn khi các mốc hai bên trùng nhau. Nếu lệch mốc, mỗi bên giữ nguyên cả đoạn. [theme.css](public/theme.css) chuyển từ hai cột sang từng cặp Anh–Việt khi khung lời giải hẹp hơn 570 px.
 
 Đã đối chiếu văn bản trong DOM mô phỏng của 1.232 cặp HTML với dữ liệu gốc. Phần 4 – Test 1, đoạn “Amy”, có 3 hàng Q1–Q3. Bản giao diện bắt đầu ở commit `4abffaa`. Đã kiểm tra bản xem thử trên Chrome với nền sáng, nền tối và khung hẹp 335 px. Khi phát hành, đối chiếu các tệp trên Render với nhánh main và kiểm tra lại cả khi làm bài và xem đáp án.
