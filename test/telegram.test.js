@@ -162,4 +162,11 @@ test('Webhook registration requires Render opt-in and preserves pending updates'
   assert.equal(requests[0].secret_token,env.TELEGRAM_WEBHOOK_SECRET);
   assert.equal(requests[0].drop_pending_updates,false);
   assert.deepEqual(requests[0].allowed_updates,['message','callback_query']);
+  let attempts=0;
+  t.mock.method(global,'fetch',async()=>{
+    if(++attempts===1)throw TypeError('temporary network failure');
+    return {ok:true,json:async()=>({ok:true})};
+  });
+  await createService(null,{}).registerWebhook();
+  assert.equal(attempts,2);
 });

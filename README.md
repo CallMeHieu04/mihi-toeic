@@ -265,3 +265,5 @@ Cài đặt → Nhắc học → Telegram có nút Xem trước lời nhắc bu�
 Trước phát hành đã tạo bản sao Neon riêng trong thư mục .state/before-telegram-release và thử khôi phục. Bản sao chứa 4 tài khoản và 4 bài làm dở. Không đưa thư mục này, khóa bot hoặc tệp env vào Git. Đã chuẩn bị các biến Telegram trong Render bằng Save only, giữ nguyên dịch vụ Free và DATABASE_URL Neon hiện có. Kiểm tra phần cập nhật bên dưới để biết kết quả triển khai thực tế.
 
 Kiểm thử trước phát hành giai đoạn 9–11 đạt 62/62 bài trên máy, gồm câu hỏi dài, lời giải chứa ký tự HTML, cập nhật Telegram lặp qua lần khởi động lại, liên kết riêng, hết hạn và sao lưu tương thích. Trạng thái triển khai sẽ được ghi sau khi kiểm tra máy chủ thật.
+
+Bản phát hành đầu 59c3b5c đã lên Render Free. Kiểm tra máy chủ thật phát hiện đăng ký webhook lúc khởi động có thể thất bại. Đã thêm tối đa 3 lần thử cho thao tác đăng ký có thể lặp an toàn và mã lỗi không chứa khóa bí mật. Không tự thử lại thao tác gửi tin khi kết quả mạng chưa rõ.

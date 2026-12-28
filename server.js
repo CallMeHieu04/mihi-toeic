@@ -1079,7 +1079,7 @@ module.exports = app;
 
 if (require.main === module) ready.then(() => {
   const server = app.listen(PORT, () => {
-    telegramService.registerWebhook().catch(()=>console.warn('Telegram webhook setup failed. Check Render settings and restart.'));
+    telegramService.registerWebhook().catch(error=>console.warn('Telegram webhook setup failed',error.code||'UNKNOWN','Check Render settings and restart.'));
     console.log(`MiHi TOEIC http://localhost:${PORT}`);
     console.log(process.env.DATABASE_URL ? 'PostgreSQL connected' : 'PGlite local database ready');
   });
