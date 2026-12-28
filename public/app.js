@@ -95,13 +95,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (window.lucide) lucide.createIcons();
   initThemeMode();
   Motion.bindSwipe(document.querySelector('.flashcard-scene'));
-  initAuth();
+  const authReady=initAuth();
   initStreak();
   initDailyReminders();
   initStudyTimeTracker();
   loadWrongVocab();
   await loadInitialData();
   setupKeyboardShortcuts();
+  await authReady;
+  openStudyLink();
 });
 
 // ================= VIEW SWITCHER =================
@@ -5083,6 +5085,23 @@ window.addEventListener?.('storage', event => {
   location.reload();
 });
 
+function openStudyLink() {
+  const url=new URL(location.href);
+  const page=url.searchParams.get('study');
+  if(!['alerts','plan','words','dashboard','vocabulary'].includes(page)) return;
+  if(page!=='vocabulary' && !requireAuth('Đăng nhập để mở mục học tập từ Telegram.')) return;
+  url.searchParams.delete('study');
+  history.replaceState(history.state,'',url);
+  if(page==='alerts') { Preferences.select('alerts');showView('settings'); }
+  if(page==='dashboard') showView('dashboard');
+  if(page==='plan') switchTab('learning-path',true);
+  if(page==='vocabulary') switchTab('vocabulary',true);
+  if(page==='words') {
+    showView('home');
+    loadWrongVocab().then(()=>document.getElementById('home-wrong-vocab-section')?.scrollIntoView({block:'center'}));
+  }
+}
+
 function setAuthSession(token, user) {
   try {
     // Local progress cache belongs to exactly one account; clear it when the account changes
@@ -5430,6 +5449,7 @@ async function handleGoogleCredentialResponse(response) {
     setAuthSession(data.token, data.user);
     await syncAccountProgress(true);
     closeModal('auth-modal');
+    openStudyLink();
   } catch (err) {
     showAuthError('Lỗi kết nối máy chủ khi đăng nhập Google.');
   }
@@ -5493,6 +5513,7 @@ async function submitAuthLogin(e) {
     setAuthSession(data.token, data.user);
     await syncAccountProgress(true);
     closeModal('auth-modal');
+    openStudyLink();
   } catch (err) {
     showAuthError('Lỗi kết nối máy chủ.');
     if (btn) btn.disabled = false;
@@ -5530,6 +5551,7 @@ async function submitAuthRegister(e) {
     setAuthSession(data.token, data.user);
     await syncAccountProgress(true);
     closeModal('auth-modal');
+    openStudyLink();
   } catch (err) {
     showAuthError('Lỗi kết nối máy chủ.');
     if (btn) btn.disabled = false;

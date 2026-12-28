@@ -406,21 +406,11 @@ test('Telegram settings never echo credentials, preserve saved secrets, and sepa
   assert.equal(send.mock.callCount(),1);
   assert.equal(telegram.getTelegramConfig().chatId,'123456789');
   assert.equal(telegram.getTelegramConfig().botToken,key);
-  const messages=[];
-  t.mock.method(global,'fetch',async (url,opts)=>{
-    messages.push(JSON.parse(opts.body));
-    return {json:async()=>({ok:true})};
-  });
-  await telegram.sendMorningReminder();
-  assert.match(messages[0].text,/Chào buổi sáng, Local test!/);
-  const other={chat:{id:42},from:{first_name:'An & <Mai>'}};
-  await telegram.handleIncomingTelegramMessage({...other,text:'/start'});
-  assert.match(messages[1].text,/An &amp; &lt;Mai&gt;/);
-  for(const text of ['/time','/streak']){
-    await telegram.handleIncomingTelegramMessage({...other,text});
-    assert.match(messages.at(-1).text,/đăng nhập/);
-    assert.equal(messages.at(-1).chat_id,42);
-  }
+  const linked=await api('telegram/me',undefined,owner);
+  assert.equal(linked.linked,true);
+  assert.equal(linked.morningTime,'08:30');
+  assert.equal(linked.chatId,undefined);
+  assert.equal(send.mock.calls[0].arguments[2],'123456789');
 });
 
 test('Notebook tracks only errors, survives retries, schedules reviews and isolates learners', async () => {
@@ -647,7 +637,7 @@ test('Weekly report channels respect Resend sandbox and Telegram owner',()=>{
   const env={MIHI_MAIL_FROM:'MiHi <test@resend.dev>',RESEND_API_KEY:'test',MIHI_RESEND_TEST_EMAIL:'only@example.test'};
   const bot={getTelegramConfig:()=>({enabled:true,chatId:'test',botToken:'test'})};
   assert.deepEqual(channels({username:'other',email:'student@example.test'},bot,env),{email:false,telegram:false});
-  assert.deepEqual(channels({username:'hieumihi04',email:'only@example.test'},bot,env),{email:true,telegram:true});
+  assert.deepEqual(channels({username:'hieumihi04',email:'only@example.test'},bot,env,true),{email:true,telegram:true});
 });
 
 test('Concurrent learners keep separate sessions, profiles and histories',async()=>{

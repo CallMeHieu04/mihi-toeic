@@ -80,6 +80,7 @@ test('Admin, publication, reports, restored backups and AI caps',async t=>{
   const bot={getTelegramConfig:()=>({enabled:true,chatId:'demo',botToken:'demo'})};
   community.routes(app,()=>db,req=>db.session(req.headers.authorization),bot);
   await db.update('student',{username:'hieumihi04'});
+  await db.query("INSERT INTO mihi_telegram(user_id,chat_id) VALUES('student','10001')");
   const subscription={action:'channel',channel:'telegram'};
   await request('community',subscription,'student');
   await db.query("UPDATE mihi_social SET subscribed='2025-01-01' WHERE user_id='student'");
@@ -119,6 +120,11 @@ test('Admin, publication, reports, restored backups and AI caps',async t=>{
   const {PGlite}=require('@electric-sql/pglite');
   const zlib=require('node:zlib');
   const legacy=JSON.parse(zlib.gunzipSync(bytes));
+  assert.equal(legacy.format,3);
+  assert.equal(legacy.data.mihi_telegram_links,undefined);
+  legacy.format=2;
+  delete legacy.data.mihi_telegram;
+  await require('../lib/backups').verify(zlib.gzipSync(JSON.stringify(legacy)),db);
   legacy.format=1;
   delete legacy.data.mihi_push_config;
   delete legacy.data.mihi_devices;
@@ -126,6 +132,7 @@ test('Admin, publication, reports, restored backups and AI caps',async t=>{
   const target=new PGlite('memory://');
   try {
     await require('../lib/backups').restore(bytes,target);
+    assert.equal((await target.query("SELECT chat_id FROM mihi_telegram WHERE user_id='student'")).rows[0].chat_id,'10001');
     assert.equal((await target.query('SELECT id FROM mihi_users')).rows.length,2);
     assert.equal((await target.query('SELECT * FROM mihi_sessions')).rows.length,0);
     assert.equal((await target.query('SELECT * FROM mihi_content')).rows[0].title,'Set 1');

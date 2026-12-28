@@ -106,3 +106,42 @@ body.dark-mode .pref-switch input:checked{background:#786cf7!important}
   .pref-times input[type=time]{max-width:120px;padding:8px}
   .pref-main section{padding:16px}
 }
+
+.tg-head,.tg-goal,.tg-name {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tg-head,.tg-goal {justify-content:space-between}
+.tg-head {margin-bottom:14px}
+.tg-name>span {display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--tint);color:var(--brand)}
+.tg-name svg {width:21px;height:21px}
+.tg-goal,.tg-code {margin-top:16px;padding:16px;border-radius:16px;background:var(--soft)}
+.tg-goal small {display:block;margin-top:3px;color:var(--hint);font-size:13px}
+.tg-steps {display:grid;gap:12px;margin:20px 0;counter-reset:step;list-style:none;padding:0}
+.tg-steps li {display:flex;gap:12px;align-items:center;counter-increment:step}
+.tg-steps li:before {content:counter(step);flex:none;border-radius:50%;background:var(--tint);color:var(--brand);width:25px;text-align:center;font-weight:750;line-height:25px}
+.tg-code a {display:inline-flex;align-items:center;margin-bottom:6px}
+.tg-code input[name=code] {background:var(--paper);font-size:22px;letter-spacing:.24em;text-align:center;font-variant-numeric:tabular-nums}
+.tg-check {color:var(--brand);margin-top:14px;padding:8px 0;font-size:13px;font-weight:700}
+.tg-card .tg-warning {padding:12px;background:var(--soft);border-left:3px solid var(--brand);border-radius:8px}
+.tg-card .pref-signout {margin-top:12px}
+.tg-card [role=status]:not(:empty) {margin-top:14px}
+@media(max-width:520px) {
+  .tg-card .pref-actions button,.tg-code .pref-primary {width:100%;text-align:center;justify-content:center}
+  .tg-card .pref-times>div {gap:8px}
+  .tg-card .pref-times input[type=time] {padding:8px;min-height:44px}
+  .tg-card .pref-switch {min-width:130px}
+}
+
+.tg-card button:disabled {cursor:not-allowed;opacity:.65;box-shadow:none}
+.tg-card :is(button,a,input,summary):focus-visible {outline:3px solid var(--brand);outline-offset:3px}
+.tg-card .tg-code[hidden] {display:none}
+.tg-card .tg-code a {text-decoration:none}
+
+.tg-commands {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0;color:var(--ink)}
+.tg-commands span {display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.tg-commands code {padding:3px 7px;border-radius:6px;background:var(--paper);color:var(--brand);font-size:12px}
+.tg-classroom summary {cursor:pointer;font-weight:650}
+
+.tg-preview {margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.tg-preview p {color:var(--hint);font-size:13px;margin:10px 0}
+.tg-preview pre {white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:14px;line-height:1.85;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0 0;max-height:480px;overflow:auto}
+.tg-preview pre[hidden] {display:none}
+@media(max-width:520px){.tg-preview button{width:100%}.tg-preview pre{padding:13px;font-size:13px}}

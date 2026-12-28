@@ -11,8 +11,7 @@ function getVietnamDate() {
   return new Date(utc + (3600000 * 7));
 }
 
-const { vnDate: getVietnamDateStr } = require('./public/study');
-const { dailyProgress, getTodayStudyTimeSeconds } = require('./lib/reminders');
+const escapeHtml = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
 const Study = require('./public/study');
 let lookupOwner = async () => null;
@@ -30,7 +29,7 @@ function getTelegramConfig() {
     try {
       fileConfig = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
     } catch (e) {
-      console.error('Error reading telegram_config.json:', e);
+      console.error('Không đọc được cấu hình Telegram.');
     }
   }
 
@@ -101,315 +100,30 @@ async function sendTelegramMessage(text, replyMarkup = null, targetChatId = null
     payload.reply_markup = replyMarkup;
   }
 
-  let res;
-  let lastErr;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(15000)
-      });
-      lastErr = null;
-      break;
-    } catch (err) {
-      lastErr = err;
-      console.warn(`[Telegram] sendMessage attempt ${attempt}/3 failed: ${err.message}`);
-      if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 3000));
-    }
+  const res=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),
+    signal:AbortSignal.timeout(15000)
+  });
+  const data=await res.json();
+  if(!data.ok) {
+    const error=Error('Telegram từ chối tin nhắn.');
+    if(res.status===429 || res.status>=500) error.retryAfter=Number(data.parameters?.retry_after)||300;
+    throw error;
   }
-  if (lastErr) throw lastErr;
-
-  const data = await res.json();
-  if (!data.ok) {
-    throw new Error(data.description || 'Gửi tin nhắn Telegram thất bại');
-  }
-
   return data.result;
 }
 
-function getReminderGoal() {
-  const goal = dailyProgress();
-  const stageNames = {
-    15: 'Giai đoạn 1 (2 tuần đầu): 15 phút/ngày',
-    30: 'Giai đoạn 2 (Tuần 3 - 4): 30 phút/ngày',
-    60: 'Giai đoạn 3 (Duy trì): 60 phút/ngày'
-  };
-  return { ...goal, stageName: stageNames[goal.requiredMinutes] };
-}
-
-async function sendNightTargetReminder(baseUrl = 'https://mihi-toeic.onrender.com') {
-  if (!baseUrl || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) baseUrl = 'https://mihi-toeic.onrender.com';
-  const totalSec = getTodayStudyTimeSeconds();
-  const TARGET_SECONDS = 3600; // 1 hour (60 minutes)
-
-  // If already reached 1 hour or more, DO NOT send!
-  if (totalSec >= TARGET_SECONDS) {
-    const mins = Math.floor(totalSec / 60);
-    console.log(`[Telegram] User already studied ${mins} mins (>= 60 mins). Night nag skipped.`);
-    return { skipped: true, reason: `Đã học ${mins} phút (đạt mục tiêu >= 1 tiếng)` };
-  }
-
-  const studiedMins = Math.floor(totalSec / 60);
-  const missingMins = Math.max(1, 60 - studiedMins);
-
-  const text = `⏰ <b>${await ownerName()} ơi! MỤC TIÊU 1 TIẾNG HỌC MỖI NGÀY!</b>
-
-Bây giờ đã là <b>21:00 tối</b> rồi! 🌙
-Hôm nay bạn học trên web chưa đủ 1 tiếng:
-
-📊 <b>Tiến độ học hôm nay của bạn:</b>
-• Đã học: <b>${studiedMins} phút</b> / 60 phút mục tiêu
-• Còn thiếu: <b>${missingMins} phút</b> nữa để hoàn thành mục tiêu ngày!
-
-🔥 Đừng để ngày hôm nay trôi qua dang dở nhé! Hãy dành ra <b>${missingMins} phút</b> vào lướt nhanh bộ thẻ Flashcard hoặc luyện 1 bài ngắn trước khi ngủ nào!`;
-
-  const replyMarkup = {
-    inline_keyboard: [
-      [
-        { text: `🚀 Vào Học ${missingMins} Phút Nữa Ngay`, url: `${baseUrl}` }
-      ]
-    ]
-  };
-
-  return sendTelegramMessage(text, replyMarkup);
-}
-
-async function sendMorningReminder(baseUrl = 'https://mihi-toeic.onrender.com') {
-  if (!baseUrl || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) baseUrl = 'https://mihi-toeic.onrender.com';
-  const text = `🌅 <b>Chào buổi sáng, ${await ownerName()}!</b>
-
-Hôm nay bạn đã sẵn sàng tiếp tục hành trình bứt phá mục tiêu TOEIC 600+ chưa?
-
-🎯 <b>Lịch trình khởi động buổi sáng (20 - 30 phút):</b>
-• Mở Flashcard học <b>1 chủ đề từ vựng mới</b> (20 từ)
-• Ôn lại nhanh các từ vựng đã học hôm qua
-
-🔥 <i>Bền bỉ mỗi ngày là chìa khóa chinh phục TOEIC đỉnh cao!</i>`;
-
-  const replyMarkup = {
-    inline_keyboard: [
-      [
-        { text: '📚 Mở Flashcard Từ Vựng Ngay', url: `${baseUrl}` }
-      ]
-    ]
-  };
-
-  return sendTelegramMessage(text, replyMarkup);
-}
-
-async function sendEveningStreakReminder(baseUrl = 'https://mihi-toeic.onrender.com') {
-  if (!baseUrl || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) baseUrl = 'https://mihi-toeic.onrender.com';
-  const dayOfWeek = getVietnamDate().getDay();
-  const goalInfo = getReminderGoal();
-  const { studied, studiedMinutes: studiedMins } = goalInfo;
-  const missingMins = Math.max(1, goalInfo.requiredMinutes - studiedMins);
-
-  if (studied) {
-    console.log('[Telegram Bot] User already reached daily streak goal. Evening streak is safe!');
-    return { skipped: true, reason: 'Already reached daily streak goal' };
-  }
-
-  let scheduleFocus = '• <b>Thứ 3, 5, 7 (Reading):</b> Đọc 1 chuyên đề Ngữ pháp + Luyện 1 bài Part 5 & 1 bài Part 7 đoạn đơn.';
-  if (dayOfWeek === 0) {
-    scheduleFocus = '• <b>Chủ Nhật (Luyện Đề):</b> Làm 1 đề Mini Test hoặc Full Test 200 câu + Dành 45 phút chữa bài cặn kẽ.';
-  } else if (dayOfWeek === 1 || dayOfWeek === 3 || dayOfWeek === 5) {
-    scheduleFocus = '• <b>Thứ 2, 4, 6 (Listening):</b> Luyện 2-3 bài Part 1/2 hoặc Part 3/4 + Nghe lại transcript.';
-  }
-
-  const text = `🔥 <b>${await ownerName()} ơi! CẢNH BÁO NGUY CƠ MẤT CHUỖI STREAK!</b>
-
-Hôm nay bạn mới học <b>${studiedMins}/${goalInfo.requiredMinutes} phút</b> (${goalInfo.stageName})!
-⏳ Bạn cần học thêm ít nhất <b>${missingMins} phút</b> nữa để thắp sáng chuỗi Streak hôm nay!
-
-📚 <b>Trọng tâm bài học tối nay:</b>
-${scheduleFocus}
-
-👉 Vào web học thêm ${missingMins} phút ngay để giữ vững ngọn lửa Streak trước nửa đêm nhé!`;
-
-  const replyMarkup = {
-    inline_keyboard: [
-      [
-        { text: '🔥 Vào Học Giữ Chuỗi Streak Ngay', url: `${baseUrl}` }
-      ]
-    ]
-  };
-
-  return sendTelegramMessage(text, replyMarkup);
-}
-
-async function checkWrongVocabReminders(baseUrl = 'https://mihi-toeic.onrender.com', force = false) {
-  if (!baseUrl || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) baseUrl = 'https://mihi-toeic.onrender.com';
-  const wrongPath = path.join(DATA_DIR, 'wrong_vocab.json');
-  if (!fs.existsSync(wrongPath)) return { skipped: true, reason: 'No wrong vocab file' };
-
-  let list = [];
-  try {
-    list = JSON.parse(fs.readFileSync(wrongPath, 'utf-8'));
-    if (!Array.isArray(list)) return { skipped: true, reason: 'Invalid wrong vocab data' };
-  } catch (e) {
-    return { skipped: true, reason: e.message };
-  }
-
-  const today = getVietnamDateStr();
-  const dueItems = list.filter(item => {
-    if (force) return true;
-    return item.reviewDueDate && today >= item.reviewDueDate && !item.notified;
+async function answerCallback(id,text) {
+  const token=getTelegramConfig().botToken;
+  const res=await fetch('https://api.telegram.org/bot'+token+'/answerCallbackQuery',{
+    method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
+    body:JSON.stringify({callback_query_id:id,text})
   });
-
-  if (dueItems.length === 0) {
-    return { skipped: true, reason: 'No due wrong vocab today' };
-  }
-
-  const previewLines = dueItems.slice(0, 12).map(w => {
-    const ph = w.phonetic ? ` <code>${w.phonetic}</code>` : '';
-    return `• <b>${w.word}</b>${ph} — ${w.meaningVi || ''}`;
-  }).join('\n');
-  const moreText = dueItems.length > 12 ? `\n<i>...và ${dueItems.length - 12} từ khác</i>` : '';
-
-  const text = `🔁 <b>${await ownerName()} ơi! ĐẾN HẠN ÔN TẬP TỪ VỰNG!</b>
-
-Hôm nay có <b>${dueItems.length} từ vựng</b> bạn từng làm sai cần kiểm tra lại để ghi nhớ sâu hơn:
-
-${previewLines}${moreText}
-
-👉 Vào mục <b>Từ vựng làm sai</b> trên trang chủ để kiểm tra lại ngay nhé!`;
-
-  const replyMarkup = {
-    inline_keyboard: [
-      [
-        { text: '🎯 Vào Kiểm Tra Lại Ngay', url: `${baseUrl}` }
-      ]
-    ]
-  };
-
-  await sendTelegramMessage(text, replyMarkup);
-
-  if (!force) {
-    dueItems.forEach(d => { d.notified = true; });
-    writeJson(wrongPath, list);
-  }
-
-  return { sent: true, count: dueItems.length };
+  if(!res.ok) throw Error('Telegram callback failed');
 }
 
-let checking=false;
-async function checkTelegramScheduler(...args) {
-  if(checking) return {status:'busy'};
-  checking=true;
-  try {return await runScheduler(...args);}
-  finally {checking=false;}
-}
-async function runScheduler(baseUrl = 'https://mihi-toeic.onrender.com', forceType = null) {
-  const config = getTelegramConfig();
-  if (!config.enabled && !forceType) {
-    return { status: 'disabled' };
-  }
-
-  if (!config.botToken || !config.chatId) {
-    return { status: 'not_configured' };
-  }
-
-  const today = getVietnamDateStr();
-  const vnDate = getVietnamDate();
-  const currentHours = String(vnDate.getHours()).padStart(2, '0');
-  const currentMins = String(vnDate.getMinutes()).padStart(2, '0');
-  const currentTimeStr = `${currentHours}:${currentMins}`;
-
-  const results = [];
-
-  // Check Morning (08:00)
-  const isMorningHours = currentTimeStr >= (config.morningTime || '08:00') && currentTimeStr < '12:00';
-  if (forceType === 'morning' || (config.morningEnabled && config.lastMorningNotifiedDate !== today && isMorningHours)) {
-    try {
-      await sendMorningReminder(baseUrl);
-      if (isMorningHours) {
-        saveTelegramConfig({ lastMorningNotifiedDate: today });
-      }
-      results.push('Morning reminder sent');
-    } catch (err) {
-      console.error('[Telegram] Morning reminder error:', err);
-      results.push('Morning reminder error: ' + err.message);
-    }
-  }
-
-  // Check Evening (20:00)
-  const isEveningHours = currentTimeStr >= (config.eveningTime || '20:00') && currentTimeStr <= '23:59';
-  if (forceType === 'evening' || (config.eveningEnabled && config.lastEveningNotifiedDate !== today && isEveningHours)) {
-    try {
-      const res = await sendEveningStreakReminder(baseUrl);
-      if (res && res.skipped) {
-        results.push('Evening skipped (Already studied)');
-      } else {
-        if (isEveningHours) {
-          saveTelegramConfig({ lastEveningNotifiedDate: today });
-        }
-        results.push('Evening streak alert sent');
-      }
-    } catch (err) {
-      console.error('[Telegram] Evening reminder error:', err);
-      results.push('Evening reminder error: ' + err.message);
-    }
-  }
-
-  // Check 9h Tối (21:00) - Chưa học đủ 1 tiếng (Night Target)
-  const isNightHours = currentTimeStr >= (config.nightTargetTime || '21:00') && currentTimeStr <= '23:59';
-  if (forceType === 'night_target' || forceType === '21h' || (config.nightTargetEnabled && config.lastNightNotifiedDate !== today && isNightHours)) {
-    try {
-      const res = await sendNightTargetReminder(baseUrl);
-      if (res && res.skipped) {
-        results.push(res.reason || 'Night target skipped (Goal reached)');
-      } else {
-        if (isNightHours) {
-          saveTelegramConfig({ lastNightNotifiedDate: today });
-        }
-        results.push('Night 1-hour target alert sent');
-      }
-    } catch (err) {
-      console.error('[Telegram] Night target reminder error:', err);
-      results.push('Night target error: ' + err.message);
-    }
-  }
-
-  // Check 3-day Spaced Repetition Wrong Vocabulary Reminder (>= 08:00)
-  if (forceType === 'wrong_vocab' || (config.morningEnabled && currentTimeStr >= (config.morningTime || '08:00'))) {
-    try {
-      const wRes = await checkWrongVocabReminders(baseUrl, forceType === 'wrong_vocab');
-      if (wRes && wRes.sent) {
-        results.push(`Wrong vocab 3-day reminder sent (${wRes.count} words)`);
-      }
-    } catch (err) {
-      console.error('[Telegram] Wrong vocab reminder error:', err);
-      results.push('Wrong vocab error: ' + err.message);
-    }
-  }
-
-  return {
-    status: 'ok',
-    currentTime: currentTimeStr,
-    date: today,
-    results
-  };
-}
-
-module.exports = {
-  setOwnerLookup, ownerName,
-  getTelegramConfig,
-  saveTelegramConfig,
-  verifyBot,
-  sendTelegramMessage,
-  sendVoiceMessage,
-  handleIncomingTelegramMessage,
-  sendWordCardResponse,
-  sendMorningReminder,
-  sendEveningStreakReminder,
-  sendNightTargetReminder,
-  getTodayStudyTimeSeconds,
-  checkTelegramScheduler,
-  getVietnamDateStr,
-  getVietnamDate
-};
+module.exports={setOwnerLookup,ownerName,getTelegramConfig,saveTelegramConfig,verifyBot,sendTelegramMessage,
+  handleIncomingTelegramMessage,sendWordCardResponse,answerCallback,getVietnamDate};
 
 async function sendVoiceMessage(voiceUrl, caption = '', targetChatId = null) {
   const config = getTelegramConfig();
@@ -425,7 +139,7 @@ async function sendVoiceMessage(voiceUrl, caption = '', targetChatId = null) {
         chat_id: chatId,
         voice: voiceUrl,
         caption: caption
-      })
+      }),signal:AbortSignal.timeout(10000)
     });
     return await res.json();
   } catch (err) {
@@ -439,42 +153,8 @@ async function handleIncomingTelegramMessage(msg) {
   const rawText = msg.text.trim();
   const lower = rawText.toLowerCase();
 
-  const isOwner = String(chatId) === String(getTelegramConfig().chatId);
-  if (!isOwner && (lower === '/time' || lower === '/streak')) {
-    return sendTelegramMessage('Hãy đăng nhập MiHi TOEIC để xem tiến độ cá nhân của bạn.', null, chatId);
-  }
-
-  // 1. Welcome / Help
-  if (lower === '/start' || lower === '/help') {
-    const text = `👋 <b>Xin chào, ${isOwner ? await ownerName() : telegramName({fullName:msg.from?.first_name,username:msg.from?.username})}!</b>
-
-Chào mừng bạn đến với <b>MiHi TOEIC Bot</b> 🤖!
-
-🔍 <b>TRA CỨU TỪ ĐIỂN TOEIC SIÊU TỐC:</b>
-Bạn chỉ cần <b>nhắn bất kỳ từ tiếng Anh nào</b> vào đây (ví dụ: <code>abide by</code>, <code>contract</code>, <code>provision</code>, <code>marketing</code>...):
-Bot sẽ gửi ngay:
-• Nghĩa tiếng Việt & giải thích ngữ cảnh
-• Phiên âm IPA chuẩn
-• Câu ví dụ thực tế trong đề thi TOEIC
-• 🔊 <b>Phát âm giọng bản xứ</b> để bạn luyện nghe & nói theo!
-
-🎯 <b>CÁC LỆNH NHANH:</b>
-• <code>/random</code>: Bốc ngẫu nhiên 1 từ vựng TOEIC kèm phát âm
-• <code>/time</code>: Xem tổng thời gian học hôm nay trên web
-• <code>/streak</code>: Xem chuỗi Streak hiện tại
-• <code>/help</code>: Hướng dẫn sử dụng`;
-
-    const replyMarkup = {
-      inline_keyboard: [
-        [
-          { text: '📚 Mở Web MiHi TOEIC', url: 'https://mihi-toeic.onrender.com' }
-        ]
-      ]
-    };
-    return sendTelegramMessage(text, replyMarkup, chatId);
-  }
-
-  // 2. Random word
+  if(lower.startsWith('/') && lower!=='/random') return;
+  // Random word
   if (lower === '/random') {
     const entry = dictionary.getRandomToeicWord();
     if (!entry) {
@@ -483,64 +163,12 @@ Bot sẽ gửi ngay:
     return sendWordCardResponse(chatId, entry);
   }
 
-  // 3. Time check
-  if (lower === '/time') {
-    const sec = getTodayStudyTimeSeconds();
-    const mins = Math.floor(sec / 60);
-    const missing = Math.max(0, 60 - mins);
-    const text = `⏱️ <b>TIẾN ĐỘ HỌC HÔM NAY CỦA BẠN:</b>
-
-• Thời gian đã học: <b>${mins} phút</b>
-• Mục tiêu mỗi ngày: <b>60 phút (1 tiếng)</b>
-${missing > 0 ? `• Còn thiếu: <b>${missing} phút</b> nữa để hoàn thành mục tiêu ngày!` : '🎉 <b>Chúc mừng! Bạn đã hoàn thành xuất sắc mục tiêu 1 tiếng hôm nay!</b>'}
-
-🔥 <i>Bền bỉ mỗi ngày cùng MiHi TOEIC nhé!</i>`;
-    return sendTelegramMessage(text, null, chatId);
-  }
-
-  // 4. Streak check
-  if (lower === '/streak') {
-    const goalInfo = getReminderGoal();
-    const { studied, studiedMinutes: studyMins, currentStreak: streakCount } = goalInfo;
-    const missingMins = Math.max(0, goalInfo.requiredMinutes - studyMins);
-
-    let text = '';
-    if (studied) {
-      text = `🔥 <b>TRẠNG THÁI CHUỖI STREAK HÔM NAY:</b>
-
-🎉 <b>Chuỗi hiện tại: ${streakCount} ngày liên tiếp!</b> 🔥
-📌 <b>Mức hiện tại:</b> ${goalInfo.stageName}
-✅ <b>Tiến độ hôm nay:</b> Đã học <b>${studyMins}/${goalInfo.requiredMinutes} phút</b>!
-🛡️ Ngọn lửa Streak hôm nay đã được thắp sáng an toàn!
-
-👉 Hãy tiếp tục duy trì phong độ rực rỡ này vào ngày mai nhé!`;
-    } else {
-      text = `🔥 <b>TRẠNG THÁI CHUỖI STREAK HÔM NAY:</b>
-
-⏳ <b>Chuỗi hiện tại: ${streakCount} ngày</b> (Chưa thắp lửa hôm nay)
-📌 <b>Mức hiện tại:</b> ${goalInfo.stageName}
-📊 <b>Tiến độ hôm nay:</b> Mới học <b>${studyMins}/${goalInfo.requiredMinutes} phút</b>
-⚠️ Cần học thêm <b>${missingMins} phút</b> nữa trước nửa đêm để thắp chuỗi Streak!
-
-👉 Hãy vào web lướt thẻ Flashcard hoặc luyện bài ngay để đủ ${goalInfo.requiredMinutes} phút nhé!`;
-    }
-
-    const replyMarkup = {
-      inline_keyboard: [
-        [
-          { text: '🚀 Mở Web MiHi TOEIC Học Tiếp', url: 'https://mihi-toeic.onrender.com' }
-        ]
-      ]
-    };
-    return sendTelegramMessage(text, replyMarkup, chatId);
-  }
-
-  // 5. Look up word in dictionary!
+  // Look up word in dictionary!
   const entry = await dictionary.lookupWord(rawText);
   if (entry) {
     return sendWordCardResponse(chatId, entry);
   } else {
-    const notFoundText = `🔍 Không tìm thấy từ "<b>${rawText}</b>".
+    const notFoundText = `🔍 Không tìm thấy từ "<b>${escapeHtml(rawText)}</b>".
 
 💡 <b>Mẹo tra cứu:</b>
 • Bạn hãy kiểm tra lại chính tả từ tiếng Anh nhé (Ví dụ: <code>school</code>, <code>contract</code>, <code>opportunity</code>...).
@@ -550,8 +178,13 @@ ${missing > 0 ? `• Còn thiếu: <b>${missing} phút</b> nữa để hoàn th�
 }
 
 async function sendWordCardResponse(chatId, entry) {
+  const raw=entry;
+  entry={...raw};
+  for(const key of ['word','phonetic','meaningVi','meaningEn','exampleEn','exampleVi','topicName','example']) {
+    if(entry[key]) entry[key]=escapeHtml(entry[key]);
+  }
   if (entry.isToeic) {
-    let msg = `📖 <b>TỪ VỰNG TOEIC: ${entry.word.toUpperCase()}</b>\n`;
+    let msg = `📖 <b>TỪ VỰNG TOEIC: ${escapeHtml(raw.word.toUpperCase())}</b>\n`;
     if (entry.topicName) {
       msg += `🎯 <i>Chủ đề: ${entry.topicName}</i>\n\n`;
     }
@@ -575,7 +208,7 @@ async function sendWordCardResponse(chatId, entry) {
     const replyMarkup = {
       inline_keyboard: [
         [
-          { text: '📚 Mở Bộ Thẻ Flashcard Trên Web', url: 'https://mihi-toeic.onrender.com' }
+          { text: '📚 Mở Bộ Thẻ Flashcard Trên Web', url: 'https://toeic.minhhieu04.com/?study=vocabulary' }
         ]
       ]
     };
@@ -584,11 +217,11 @@ async function sendWordCardResponse(chatId, entry) {
 
     // Send audio pronunciation if available!
     if (entry.audioUrl) {
-      await sendVoiceMessage(entry.audioUrl, `🔊 Phát âm Anh - Mỹ (US): ${entry.word}`, chatId);
+      await sendVoiceMessage(entry.audioUrl, `🔊 Phát âm Anh - Mỹ (US): ${raw.word}`, chatId);
     }
   } else {
     // Universal English - Vietnamese dictionary entry (Strictly US English)
-    let msg = `📖 <b>TỪ ĐIỂN ANH - MỸ: ${entry.word.toUpperCase()}</b>\n`;
+    let msg = `📖 <b>TỪ ĐIỂN ANH - MỸ: ${escapeHtml(raw.word.toUpperCase())}</b>\n`;
     if (entry.phonetic) {
       msg += `🗣️ <b>Phiên âm (Anh - Mỹ / US):</b> <code>${entry.phonetic}</code>\n`;
     } else {
@@ -599,7 +232,7 @@ async function sendWordCardResponse(chatId, entry) {
     if (Array.isArray(entry.partsOfSpeech) && entry.partsOfSpeech.length > 0) {
       msg += `📚 <b>Từ loại & Các nghĩa phổ biến:</b>\n`;
       entry.partsOfSpeech.forEach(p => {
-        msg += `• [<i>${p.pos}</i>]: ${p.meanings}\n`;
+        msg += `• [<i>${escapeHtml(p.pos)}</i>]: ${escapeHtml(p.meanings)}\n`;
       });
       msg += `\n`;
     }
@@ -613,7 +246,7 @@ async function sendWordCardResponse(chatId, entry) {
     const replyMarkup = {
       inline_keyboard: [
         [
-          { text: '📚 Mở Web MiHi TOEIC Học Bài', url: 'https://mihi-toeic.onrender.com' }
+          { text: '📚 Mở Web MiHi TOEIC Học Bài', url: 'https://toeic.minhhieu04.com/?study=vocabulary' }
         ]
       ]
     };
@@ -621,7 +254,7 @@ async function sendWordCardResponse(chatId, entry) {
     await sendTelegramMessage(msg, replyMarkup, chatId);
 
     if (entry.audioUrl) {
-      await sendVoiceMessage(entry.audioUrl, `🔊 Phát âm Anh - Mỹ (US): ${entry.word}`, chatId);
+      await sendVoiceMessage(entry.audioUrl, `🔊 Phát âm Anh - Mỹ (US): ${raw.word}`, chatId);
     }
   }
 }

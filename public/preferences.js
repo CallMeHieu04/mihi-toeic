@@ -74,7 +74,7 @@ const Preferences=(()=>{
       finally{form.reset();submit.disabled=false;}
     };
   }
-  const slots=[['morning','Buổi sáng','Ôn từ và xem nhiệm vụ'],['evening','Buổi tối','Nhắc khi chưa đủ thời gian giữ chuỗi'],['nightTarget','Cuối ngày','Nhắc khi học chưa đủ 60 phút']];
+  const slots=[['morning','Buổi sáng','Ôn từ và xem nhiệm vụ'],['evening','Buổi tối','Nhắc khi chưa đủ thời gian giữ chuỗi'],['nightTarget','Cuối ngày','Nhắc khi chưa đạt mục tiêu lộ trình']];
   function toggle(key,label,desc,on){
     return `<label class="pref-switch"><span>${label}<small>${desc}</small></span>
       <input name="${key}" type="checkbox" ${on?'checked':''}></label>`;
@@ -141,46 +141,108 @@ const Preferences=(()=>{
       finally{button.disabled=false;}
     };
   }
-  async function telegram(host,state) {
+  async function telegram(host,user,state) {
+    const owner=user.username==='hieumihi04';
     if(!state) {
-      host.textContent='Đang tải cài đặt Telegram…';
-      try{state=await request('telegram/status');}
-      catch{host.textContent='Không tải được cấu hình Telegram.';return;}
+      host.textContent='Đang tải lịch Telegram…';
+      try {state=await request('telegram/me');}
+      catch {
+        host.innerHTML='<section class="pref-card"><p>Không tải được lịch Telegram.</p><button class="pref-action">Thử lại</button></section>';
+        host.querySelector('button').onclick=()=>telegram(host,user);
+        return;
+      }
     }
     if(!host.isConnected) return;
-    host.innerHTML=`<form class="pref-card"><div class="pref-row"><h2>Telegram</h2><span class="pref-pill" data-on="${state.configured}">${state.configured?'Đã cấu hình':'Chưa cấu hình'}</span></div>
-      <details ${state.configured?'':'open'}><summary>Thông tin kết nối ${escapeAnswer(state.chatHint)}</summary>
-        <label class="pref-field">Bot token<input name="botToken" type="password" autocomplete="new-password" placeholder="${state.hasToken?'Để trống để giữ token hiện tại':'Nhập token từ BotFather'}" ${state.fixedToken?'disabled':''}></label>
-        <label class="pref-field">Chat ID<input name="chatId" autocomplete="off" placeholder="${state.chatHint?'Để trống để giữ Chat ID hiện tại':'Nhập Chat ID'}" ${state.fixedChat?'disabled':''}></label>
+    const linked=state.linked;
+    const hint=linked?'Đã liên kết '+escapeAnswer(state.hint):'Chưa liên kết';
+    const until=state.until>Date.now()?new Date(state.until).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'}):'';
+    host.innerHTML=`<section class="pref-card tg-card">
+      <div class="pref-row tg-head">
+        <div class="tg-name"><span><i data-lucide="send" aria-hidden="true"></i></span><h2>Telegram</h2></div>
+        <span class="pref-pill" data-on="${linked}">${hint}</span>
+      </div>
+      ${!state.ready?`<p class="tg-warning">${owner?'Cần cấu hình token và webhook trên máy chủ để nhận lệnh.':'Bot chưa sẵn sàng nhận lệnh. Vui lòng thử lại sau.'}</p>`:''}
+      ${linked?`
+        <div class="tg-goal"><div><strong>${escapeAnswer(String(state.goal))} phút mỗi ngày</strong><small>Mục tiêu TOEIC ${escapeAnswer(String(state.target))} · Theo lộ trình</small></div>
+          <button type="button" class="pref-action" data-goal>Đổi mục tiêu</button></div>
+        ${until?`<p>Đã hoãn lời nhắc đến ${until} theo giờ Việt Nam.</p>`:''}
+        <form>${schedule(state,true)}
+          <p>Bot gộp các lời nhắc trùng giờ. Khi nhận tin, bạn có thể hoãn 15 hoặc 30 phút.</p>
+          <div class="pref-actions"><button class="pref-primary">Lưu lịch Telegram</button>
+            <button type="button" class="pref-action" data-action="test">Gửi thử</button></div>
+        </form>
+        <details><summary>Quản lý liên kết</summary>
+          <p>Để nhận báo cáo tuần, chọn Telegram trong mục Báo cáo tuần. Ngắt liên kết sẽ dừng cả lời nhắc và báo cáo qua Telegram. Tiến độ học được giữ nguyên.</p>
+          <button type="button" class="pref-signout" data-action="unlink">Ngắt liên kết</button>
+        </details>`:`
+        <p>Nhận lịch ôn từ, nhắc giữ chuỗi và xem tiến độ học trong cuộc trò chuyện riêng.</p>
+        <ol class="tg-steps"><li>Tạo liên kết và mở bot trên Telegram.</li><li>Nhấn Start để nhận mã 6 số.</li><li>Quay lại đây và nhập mã xác nhận.</li></ol>
+        <div class="pref-actions"><button class="pref-primary" data-action="connect" ${state.ready?'':'disabled'}>Liên kết Telegram</button></div>
+        <form class="tg-code" hidden>
+          <a class="pref-primary" target="_blank" rel="noopener noreferrer">Mở bot Telegram ↗</a>
+          <p>Liên kết và mã chỉ dùng một lần, có hiệu lực 10 phút. Không chia sẻ với người khác.</p>
+          <label class="pref-field">Mã từ bot<input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000"></label>
+          <button class="pref-primary">Xác nhận liên kết</button>
+        </form>`}
+      ${owner?'<button type="button" class="tg-check" data-action="check">Kiểm tra kết nối bot</button>':''}
+      <div class="tg-preview"><button type="button" class="pref-action" data-action="preview">Xem trước lời nhắc buổi sáng</button>
+        <p>Dựa trên tiến độ hiện tại của bạn. Nhiệm vụ sẽ cập nhật khi đến giờ nhắc.</p>
+        <pre hidden aria-label="Nội dung thông báo mẫu" tabindex="0"></pre></div>
+      <details class="tg-classroom"><summary>Học TOEIC ngay trong Telegram</summary>
+        <p>Gõ lệnh trong chat riêng với bot sau khi liên kết tài khoản.</p>
+        <div class="tg-commands">
+          <span><code>/today</code> Nhiệm vụ hôm nay</span><span><code>/quiz</code> Trắc nghiệm A/B/C/D</span>
+          <span><code>/review</code> Ôn câu sai đến hạn</span><span><code>/vocab</code> 5 từ mỗi ngày</span>
+          <span><code>/score</code> Bài thi gần nhất</span><span><code>/progress</code> Tiến độ học</span>
+          <span><code>/weak</code> Part cần tập trung</span><span><code>/plan</code> Lộ trình cá nhân</span>
+          <span><code>/ai câu hỏi</code> Hỏi gia sư TOEIC</span><span><code>/settings</code> Cài đặt nhắc học</span>
+        </div>
+        <p>Câu luyện trong chat được thống kê riêng. Câu trả lời sai xuất hiện trong sổ tay trên web. Gia sư dùng chung hạn mức AI của tài khoản.</p>
       </details>
-      ${schedule(state,true)}
-      <div class="pref-actions"><button class="pref-primary">Lưu Telegram</button>
-        <button type="button" class="pref-action" data-check ${state.hasToken?'':'disabled'}>Kiểm tra bot</button>
-        <button type="button" class="pref-action" data-send ${state.configured?'':'disabled'}>Gửi thử</button></div>
-      <p role="status"></p></form>`;
-    const form=host.querySelector('form'),read=bindSchedule(form);
-    async function run(type){
-      const controls=[...form.querySelectorAll('button')].filter(b=>!b.disabled);
+      <p role="status" aria-live="polite"></p>
+    </section>`;
+    icons();
+    const form=host.querySelector('form');
+    const read=linked?bindSchedule(form):null;
+    if(linked) host.querySelector('[data-goal]').onclick=()=>switchTab('learning-path',true);
+    let busy=false;
+    async function run(action){
+      if(busy || (action==='unlink'&&!confirm('Ngắt liên kết Telegram và dừng báo cáo qua bot?'))) return;
+      busy=true;
+      const controls=[...host.querySelectorAll('button:enabled')];
       controls.forEach(b=>b.disabled=true);
       note(host,'Đang xử lý…');
-      try {
-        if(type==='save'){
-          const data=await request('telegram/config',{...read(),botToken:form.elements.botToken.value,chatId:form.elements.chatId.value});
-          await telegram(host,data);
-          note(host,'Đã lưu cài đặt Telegram.');
-        }else if(type==='check'){
+      try{
+        if(action==='check'){
           const data=await request('telegram/status?verify=1');
           note(host,data.message,!data.botValid);
-        }else{
-          await request('telegram/test',{});
-          note(host,'Đã gửi tin thử đến Chat ID đã lưu.');
+          return;
         }
-      }catch(err){note(host,err.message,true);}
-      finally{controls.forEach(b=>b.disabled=false);}
+        const data=await request('telegram/me',{action,...(action==='save'?read():action==='confirm'?{code:form.elements.code.value}:{})});
+        if(!host.isConnected)return;
+        if(action==='preview'){
+          const box=host.querySelector('.tg-preview pre');
+          box.textContent=data.preview;box.hidden=false;
+          note(host,'Đây là bản xem trước.');
+        }else if(action==='connect'){
+          form.hidden=false;
+          const link=form.querySelector('a');
+          link.href=data.url;
+          const button=host.querySelector('[data-action=connect]');
+          button.textContent='Tạo liên kết mới';
+          button.className='pref-action';
+          link.focus();
+          note(host,'Đã tạo liên kết. Mở bot và nhấn Start để tiếp tục.');
+        }else if(action==='test') note(host,'Đã gửi tin thử đến cuộc trò chuyện đã liên kết.');
+        else{
+          await telegram(host,user,data);
+          note(host,action==='unlink'?'Đã ngắt liên kết.':action==='confirm'?'Liên kết thành công. Kiểm tra giờ nhắc bên dưới.':'Đã lưu lịch Telegram.');
+        }
+      }catch(err){if(host.isConnected)note(host,err.message,true);}
+      finally{busy=false;controls.forEach(b=>b.disabled=false);}
     }
-    form.onsubmit=e=>{e.preventDefault();run('save');};
-    form.querySelector('[data-check]').onclick=()=>run('check');
-    form.querySelector('[data-send]').onclick=()=>run('send');
+    form.onsubmit=e=>{e.preventDefault();run(linked?'save':'confirm');};
+    for(const btn of host.querySelectorAll('[data-action]')) btn.onclick=()=>run(btn.dataset.action);
   }
   function mount(container,user) {
     for(const panel of container.querySelectorAll('[data-page]')) panel.hidden=panel.dataset.page!==page;
@@ -209,7 +271,7 @@ const Preferences=(()=>{
       const panel=container.querySelector('[data-page="alerts"]');
       panel.innerHTML='<div id="device-prefs"></div><div id="bot-prefs"></div>';
       browserAlerts(el('device-prefs'));
-      if(user.username==='hieumihi04') telegram(el('bot-prefs'));
+      telegram(el('bot-prefs'),user);
     }
     icons();
   }

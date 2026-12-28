@@ -1,0 +1,165 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const express=require('express');
+const {openDatabase}=require('../lib/database');
+const {createService,progress,settings,dueSlots,reminder}=require('../lib/telegram-service');
+const community=require('../lib/community');
+
+const at=t=>Date.parse('2026-12-28T'+t+':00+07:00');
+const msg=(id,text)=>({message:{chat:{id,type:'private'},from:{id,first_name:'Loan & <Linh>'},text}});
+test('Personal settings validate times, distinguish goals and stop once finished',()=>{
+  assert.equal(settings({morningTime:'12:00'}),null);
+  assert.equal(settings({nightTargetTime:'25:00'}),null);
+  assert.equal(settings({eveningTime:'11:59'}),null);
+  assert.deepEqual(settings({enabled:true,chatId:'anything',botToken:'anything'}),{enabled:true});
+  const p={studyTime:{daily:{'2026-12-28':{total:1200}}},learningGoal:{minutes:45,target:850}};
+  const s=progress({fullName:'An',createdAt:'2026-12-27'},p,at('21:45'));
+  assert.equal(s.required,15);
+  assert.equal(s.goal,45);
+  assert.equal(reminder(s,['evening'],at('21:45')),null);
+  assert.match(reminder(s,['nightTarget'],at('21:45')),/21:45[\s\S]*850[\s\S]*25 phút/);
+  assert.equal(reminder({...s,minutes:45},['morning','evening','nightTarget'],at('21:45')),null);
+  assert.deepEqual(dueSlots({enabled:false},{},at('21:45')),[]);
+});
+
+test('Telegram private pairing, identity, weekly delivery, persistent schedule and snooze',async t=>{
+  const db=await openDatabase('',null,true);
+  t.after(()=>db.close());
+  for(const id of ['old','a','b']) await db.addUser({id,username:id==='old'?'hieumihi04':id,fullName:id==='a'?'An & <Vy>':id,createdAt:'2026-12-27'});
+  const sent=[],callbacks=[];
+  const bot={
+    getTelegramConfig:()=>({botToken:'fake',chatId:'101',morningTime:'09:10',enabled:false,lastMorningNotifiedDate:'2026-12-27'}),
+    verifyBot:async()=>({ok:true,bot:{username:'MiHiTestBot'}}),
+    sendTelegramMessage:async(text,buttons,chat)=>sent.push({text,buttons,chat}),
+    answerCallback:async(id,text)=>callbacks.push(text)
+  };
+  const service=createService(()=>db,bot);
+  await service.migrate();
+  assert.equal((await service.paired('old')).settings.morningTime,'09:10');
+  assert.equal((await service.paired('old')).delivery.morning,'2026-12-27');
+  const app=express();app.use(express.json());
+  const session=req=>['old','a','b'].includes(req.headers.authorization)?{userId:req.headers.authorization}:null;
+  service.routes(app,session);
+  const server=app.listen(0,'127.0.0.1');
+  await require('node:events').once(server,'listening');
+  t.after(()=>server.close());
+  const url='http://127.0.0.1:'+server.address().port+'/api/telegram/';
+  const secret='z'.repeat(40);
+  process.env.TELEGRAM_WEBHOOK_SECRET=secret;
+  const api=async(id,action,values={},status=200)=>{
+    const r=await fetch(url+'me',{method:action?'POST':'GET',headers:{authorization:id,'content-type':'application/json'},
+      body:action?JSON.stringify({action,...values}):undefined});
+    assert.equal(r.status,status,action||'state');
+    return status===401?r.text():r.json();
+  };
+  await api('unknown',null,{},401);
+  await api('unknown','preview',{},401);
+  const preview=await api('a','preview');
+  assert.match(preview.preview,/An & <Vy>/);
+  assert.equal(sent.length,0);
+  const otherPreview=await api('b','preview');
+  assert(!otherPreview.preview.includes('An & <Vy>'));
+  const hook=(key)=>fetch(url+'webhook',{method:'POST',headers:{'content-type':'application/json','X-Telegram-Bot-Api-Secret-Token':key},body:JSON.stringify(msg(222,'/start'))});
+  assert.equal((await hook('invalid')).status,403);
+  assert.equal(sent.length,0);
+  assert.equal((await hook(secret)).status,200);
+  assert.match(sent.at(-1).text,/Loan &amp; &lt;Linh&gt;/);
+  const repeated={...msg(222,'/help'),update_id:900001};
+  await service.incoming(repeated);
+  const once=sent.length;
+  await createService(()=>db,bot).incoming(repeated);
+  assert.equal(sent.length,once);
+  sent.splice(1);
+  const start=async id=>'/start '+new URL((await api(id,'connect')).url).searchParams.get('start');
+  const link=await start('a');
+  const group=msg(222,link);group.message.chat.type='group';
+  await service.incoming(group);
+  assert.equal(sent.length,1);
+  await service.incoming(msg(222,link));
+  const code=sent.at(-1).text.match(/<code>(\d{6})/)[1];
+  await service.incoming(msg(222,link));
+  assert.doesNotMatch(sent.at(-1).text,/<code>/);
+  await api('b','confirm',{code},400);
+  const paired=await api('a','confirm',{code});
+  assert.ok(paired.linked);
+  assert.equal(paired.chatId,undefined);
+  assert.equal(paired.botToken,undefined);
+  await api('a','confirm',{code},400);
+  await service.incoming(msg(222,await start('b')));
+  assert.doesNotMatch(sent.at(-1).text,/<code>/);
+  const expired=await start('b');
+  await db.query("UPDATE mihi_telegram_links SET expires=0 WHERE user_id='b'");
+  await service.incoming(msg(333,expired));
+  assert.doesNotMatch(sent.at(-1).text,/<code>/);
+  await service.incoming(msg(333,await start('b')));
+  const right=sent.at(-1).text.match(/<code>(\d{6})/)[1];
+  for(let i=0;i<5;i++) await api('b','confirm',{code:'000000'},400);
+  await api('b','confirm',{code:right},400);
+  await service.incoming(msg(333,await start('b')));
+  await api('b','confirm',{code:sent.at(-1).text.match(/<code>(\d{6})/)[1]});
+  await api('b','save',{enabled:false});
+  await api('a','test',{chatId:'333'});
+  assert.equal(sent.at(-1).chat,'222');
+  assert.match(sent.at(-1).text,/An &amp; &lt;Vy&gt;/);
+  await api('a','save',{morningTime:'20:00'},400);
+  await api('a','save',{morningTime:'09:15',eveningTime:'20:30',nightTargetTime:'21:30'});
+  await db.change('a',p=>{p.learningGoal={target:750,minutes:45};p.wrongVocab=[{word:'A&B',meaningVi:'<nghĩa>',reviewDueDate:'2026-12-28'}]});
+  sent.length=0;
+  const second=createService(()=>db,bot);
+  await service.tick(at('09:14'));
+  assert.equal(sent.length,0);
+  await Promise.all([service.tick(at('09:15')),second.tick(at('09:15'))]);
+  assert.equal(sent.length,1);
+  assert.match(sent[0].text,/Ôn 1 từ vựng đến hạn/);
+  await second.tick(at('21:45'));
+  assert.equal(sent.length,2);
+  const last=sent.at(-1);
+  assert.equal(last.chat,'222');
+  assert.match(last.text,/21:45[\s\S]*750/);
+  const restart=createService(()=>db,bot);
+  await restart.tick(at('21:46'));assert.equal(sent.length,2);
+  t.mock.method(Date,'now',()=>at('21:46'));
+  const cb=id=>({callback_query:{id:'test',from:{id},message:msg(id,'').message,data:last.buttons.inline_keyboard[1][0].callback_data}});
+  await restart.incoming(cb(333));await restart.incoming(cb(222));await restart.incoming(cb(222));
+  assert.match(callbacks[0],/hết/);assert.match(callbacks[1],/22:01/);assert.match(callbacks[2],/hết/);
+  await restart.tick(at('22:00'));assert.equal(sent.length,2);
+  await restart.tick(at('22:01'));assert.equal(sent.length,3);
+  await restart.incoming(msg(222,'/time'));assert.match(sent.at(-1).text,/45 phút/);
+  await restart.incoming(msg(444,'/streak'));assert.match(sent.at(-1).text,/đăng nhập/);
+  await db.query("INSERT INTO mihi_social(user_id,code,channel,subscribed) VALUES ('a','abcdef','telegram','2026-12-01')");
+  await community.dispatch(db,bot,at('22:01'));
+  assert.equal(sent.at(-1).chat,'222');
+  assert.match(sent.at(-1).text,/Tổng kết/);
+  await restart.incoming(msg(222,'/stop'));
+  assert.equal((await api('a')).enabled,false);
+  await api('a','unlink');
+  assert.equal((await api('a')).linked,false);
+  assert.equal((await db.query("SELECT channel FROM mihi_social WHERE user_id='a'")).rows[0].channel,'off');
+  await api('old','unlink');await restart.migrate();
+  assert.equal((await api('old')).linked,false);
+  assert.equal((await db.progress('a')).learningGoal.target,750);
+});
+
+test('Webhook registration requires Render opt-in and preserves pending updates',async t=>{
+  const env={RENDER:'true',TELEGRAM_BOT_TOKEN:'test-only',TELEGRAM_WEBHOOK_SECRET:'x'.repeat(40),TELEGRAM_REGISTER_WEBHOOK:'0'};
+  const previous={...process.env};
+  t.after(()=>{for(const key of Object.keys(env)) {
+    if(previous[key]===undefined) delete process.env[key];
+    else process.env[key]=previous[key];
+  }});
+  Object.assign(process.env,env);
+  const requests=[];
+  t.mock.method(global,'fetch',async(url,options)=>{
+    requests.push({url,...JSON.parse(options.body)});
+    return {ok:true,json:async()=>({ok:true})};
+  });
+  await createService(null,{}).registerWebhook();
+  assert.equal(requests.length,0);
+  process.env.TELEGRAM_REGISTER_WEBHOOK='1';
+  await createService(null,{}).registerWebhook();
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].url,'https://toeic.minhhieu04.com/api/telegram/webhook');
+  assert.equal(requests[0].secret_token,env.TELEGRAM_WEBHOOK_SECRET);
+  assert.equal(requests[0].drop_pending_updates,false);
+  assert.deepEqual(requests[0].allowed_updates,['message','callback_query']);
+});

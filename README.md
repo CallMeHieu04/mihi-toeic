@@ -8,7 +8,7 @@
 
 ## Bàn giao ngày 28/12/2026
 
-**Đã hoàn thành đến giai đoạn 8 và cài thêm lịch sao lưu ngoài Render.** Khi quay lại dự án, hãy kiểm tra [trạng thái máy chủ](https://toeic.minhhieu04.com/api/health), ngày của bản sao gần nhất và nhánh Git đang dùng trước khi sửa dữ liệu.
+**Giai đoạn 11 đã có trong mã nguồn. Kiểm tra cấu hình Telegram trên Render trước khi mở cho học viên.** Khi quay lại dự án, hãy kiểm tra [trạng thái máy chủ](https://toeic.minhhieu04.com/api/health), ngày của bản sao gần nhất và nhánh Git đang dùng trước khi sửa dữ liệu.
 
 | Cần tìm | Mở ở đâu | Ghi chú |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Thanh tiêu đề dùng logo lục giác [MiHi TOEIC](public/app-192.png). Trong
 | Thi, chấm điểm, tiếp tục bài, lịch sử và so sánh từng Part | [exams.js](lib/exams.js), [drafts.js](lib/drafts.js), [history.js](public/history.js), [studio.js](public/studio.js) |
 | Lộ trình, sổ tay câu sai, bộ đề cá nhân, ghi chú và sổ từ | [learning.js](lib/learning.js), [notebook.js](lib/notebook.js), [studio.js](lib/studio.js) |
 | Gia sư AI, giải thích đáp án, tạo bài luyện và kế hoạch | [tutor.js](lib/tutor.js), [coach.js](lib/coach.js) |
-| Huy hiệu, bạn bè, bảng xếp hạng, báo cáo tuần và nhắc học | [achievements.js](lib/achievements.js), [community.js](lib/community.js), [push.js](push.js), [telegram.js](telegram.js) |
+| Huy hiệu, bạn bè, bảng xếp hạng, báo cáo tuần và nhắc học | [achievements.js](lib/achievements.js), [community.js](lib/community.js), [push.js](push.js), [telegram.js](telegram.js), [telegram-service.js](lib/telegram-service.js) |
 | Quản trị, báo lỗi câu hỏi, sửa đề, khóa tài khoản, sao lưu | [admin.js](public/admin.js), [operations.js](lib/operations.js), [database.js](lib/database.js), [backups.js](lib/backups.js) |
 | Giao diện sáng/tối, chuyển động, cài ứng dụng trên điện thoại | [theme.css](public/theme.css), [motion.js](public/motion.js), [manifest.json](public/manifest.json), [sw.js](public/sw.js) |
 
@@ -134,9 +134,25 @@ Full Test và Mini Test dùng bảng quy đổi **ước tính** của ứng d�
 
 Thẻ đã thuộc, chưa thuộc và cờ đánh dấu được lưu theo bộ thẻ. Khi hai thiết bị thay đổi cùng một bộ thẻ, bản có thời điểm cập nhật mới hơn được ưu tiên.
 
-Web Push lưu giờ nhắc theo thiết bị và tài khoản, dùng giờ Việt Nam. Các thiết bị đăng ký trước bản cập nhật cần mở lại web khi đã đăng nhập để liên kết với tài khoản. Nút gửi thử chỉ gửi đến thiết bị hiện tại. Khi đăng xuất, trình duyệt yêu cầu máy chủ bỏ liên kết thiết bị. Máy chủ cần chạy vào giờ đã chọn. Tác vụ định kỳ bên ngoài có thể gọi `/api/push/cron` mỗi phút. Tham số `force` và `type` yêu cầu phiên của tài khoản chủ, giống các chức năng quản lý Telegram.
+Web Push lưu giờ nhắc theo thiết bị và tài khoản, dùng giờ Việt Nam. Các thiết bị đăng ký trước bản cập nhật cần mở lại web khi đã đăng nhập để liên kết với tài khoản. Nút gửi thử chỉ gửi đến thiết bị hiện tại. Khi đăng xuất, trình duyệt yêu cầu máy chủ bỏ liên kết thiết bị. Máy chủ cần chạy vào giờ đã chọn. Tác vụ định kỳ bên ngoài có thể gọi `/api/push/cron` mỗi phút. Tham số `force` và `type` yêu cầu phiên của tài khoản chủ.
 
-Tại **Cài đặt → Nhắc học**, mỗi thiết bị có thể chọn giờ sáng và tối theo giờ Việt Nam. **Gửi thử** kiểm tra việc nhận thông báo. Chỉ tài khoản chủ có thêm phần Telegram. **Kiểm tra bot** xác thực token đã lưu mà không gửi tin nhắn. **Gửi thử** dùng Chat ID đã lưu. Chỉ nhập lại token hoặc Chat ID khi cần thay đổi. Biến môi trường `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` được ưu tiên nếu có. Khi tắt nhắc sáng Telegram, lời nhắc ôn từ sai tự động cũng tắt.
+### Giai đoạn 9 · Telegram cho từng học viên
+
+Trong **Cài đặt → Nhắc học**, thông báo trình duyệt có lịch riêng theo thiết bị. Để dùng Telegram, chọn **Liên kết Telegram → Mở bot Telegram → Start**, nhập 6 số từ chat riêng vào website. Liên kết hết hạn sau 10 phút, tạo mới sẽ thay thế mã cũ. Sau 5 lần nhập sai phải tạo lại. Mỗi tài khoản gắn với một chat riêng và ngược lại. Chọn **Gửi thử** sau khi liên kết.
+
+- Theo giờ Việt Nam, mặc định 08:00 nhắc học và ôn từ đến hạn, 20:00 nhắc nếu chưa giữ chuỗi, 21:00 nhắc nếu chưa đạt số phút trong lộ trình. Có thể đổi giờ hoặc tắt từng mục. Mục tiêu giữ chuỗi và số phút trong lộ trình được tính riêng.
+- Bot gộp các mục cùng đến hạn, giới hạn nhắc tự động trong 30 phút và cho phép chủ động hoãn 15 hoặc 30 phút trong ngày. Nhắc sáng chỉ gửi trước 12 giờ. Khi đã đủ thời gian và hết từ cần ôn, bot bỏ qua lời nhắc.
+- Gõ từ tiếng Anh để tra cứu, dùng `/random`, `/time`, `/streak`, `/help`. Lệnh `/stop` tắt nhắc hằng ngày. Báo cáo tuần bật riêng trong **Báo cáo tuần**. Lệnh `/unlink` hoặc nút **Ngắt liên kết** dừng cả hai kênh Telegram và giữ nguyên tiến độ.
+
+**Triển khai trên Render Free**
+
+1. Kiểm tra bản sao gần nhất. Với token từng xuất hiện trong ảnh, cấp lại token cho cùng bot qua [BotFather](https://t.me/BotFather). Đặt `TELEGRAM_BOT_TOKEN` trong Environment của dịch vụ. Không đưa token vào Git hoặc chat.
+2. Đặt `TELEGRAM_WEBHOOK_SECRET` là chuỗi ngẫu nhiên riêng dài 32–256 ký tự gồm chữ cái ASCII, số, dấu gạch dưới hoặc gạch ngang. Đặt `TELEGRAM_REGISTER_WEBHOOK=1` trên duy nhất dịch vụ chính. Khi khởi động trên Render, máy chủ đăng ký [webhook](https://core.telegram.org/bots/api#setwebhook) tại `https://toeic.minhhieu04.com/api/telegram/webhook`, giữ các cập nhật chờ xử lý. Nếu đăng ký thất bại, liên kết mới sẽ bị khóa. Sửa cấu hình và khởi động lại.
+3. Giữ `TELEGRAM_CHAT_ID` cũ nếu đó là chat riêng của tài khoản chủ hieumihi04. Khi chưa có hàng tương ứng, ứng dụng nhập cấu hình cũ nếu có. Sau khi ngắt liên kết, khởi động lại không tự kết nối lại. Học viên tự liên kết, không dùng Chat ID chung.
+4. Sau khi triển khai, kiểm tra log `Telegram webhook ready`, thử `/help`, liên kết tài khoản thử, kiểm tra `/time`, **Gửi thử** và hoãn nhắc. Kiểm tra bot trong giao diện chủ chỉ xác thực token.
+5. Bộ lập lịch chạy mỗi phút khi máy chủ hoạt động. [Render Free](https://render.com/docs/free) có thể ngủ khiến tin đến muộn hoặc qua khung giờ. Nếu có tác vụ ngoài, đặt `TELEGRAM_CRON_SECRET` độc lập theo cùng quy tắc với webhook, gọi `POST /api/telegram/cron` với header `Authorization: Bearer <secret>`. Không truyền khóa trên URL. Không cần đăng ký dịch vụ trả phí.
+
+PostgreSQL lưu liên kết, lịch và trạng thái gửi trong `mihi_telegram`. Bản sao định dạng 3 bao gồm bảng này và vẫn đọc được bản 1, 2. Mã liên kết chờ xác nhận trong `mihi_telegram_links` không được sao lưu. Cập nhật cả mã trên máy sao lưu trước khi triển khai. Khi chưa nâng cấp Neon, tác vụ ngoài máy chủ vẫn đọc được lược đồ cũ.
 
 ## Dashboard và gia sư TOEIC
 
@@ -205,7 +221,7 @@ Lần đầu tạo database cục bộ, ứng dụng tự nhập `users.json`, `
 1. Trước khi thay đổi cấu hình hoặc triển khai, sao lưu dữ liệu trên máy chủ đang chạy ra nơi riêng. Dữ liệu trên máy cá nhân có thể khác dữ liệu trên Render. Tạm dừng ghi trong lúc chuyển đổi.
 2. Đặt `DATABASE_URL` trong biến môi trường của dịch vụ, trỏ đến PostgreSQL riêng có quyền tạo bảng và kết nối theo cấu hình TLS của nhà cung cấp. Khi có biến này, máy chủ dùng `pg` và không tự chuyển về PGlite nếu kết nối lỗi.
 3. Để nhập từ bản JSON cũ vào PostgreSQL trống, đặt bản sao các tệp ở `MIHI_STATE_DIR` và bật `MIHI_IMPORT_JSON=1` cho lần khởi động đầu. Bỏ biến nhập sau khi xác nhận tài khoản và lịch sử. Nếu đã dùng PGlite, cần di chuyển bản database hiện tại để giữ tiến độ mới. Chỉ đổi `DATABASE_URL` sẽ không chuyển các dữ liệu đó.
-4. Từ giai đoạn 8, khóa Web Push và thiết bị nằm trong `mihi_push_config` và `mihi_devices`. Các tệp Push cũ chỉ dùng để nhập ban đầu. Giữ cấu hình Telegram và các tệp trạng thái riêng ngoài `public/`. Dùng biến môi trường cho thông tin bot trên Render và duy trì bản sao ngoài máy chủ.
+4. Từ giai đoạn 8, khóa Web Push và thiết bị nằm trong `mihi_push_config` và `mihi_devices`. Các tệp Push cũ chỉ dùng để nhập ban đầu. Từ giai đoạn 9, lịch Telegram nằm trong PostgreSQL. Dùng biến môi trường cho thông tin bot trên Render và duy trì bản sao ngoài máy chủ.
 5. Kiểm tra đăng nhập, lịch sử, sổ tay, từ vựng và tiến độ sau khi khởi động lại. Duy trì bản sao lưu cho đến khi đối chiếu xong.
 
 Không đưa dữ liệu cá nhân, bản sao lưu, token hoặc khóa riêng vào Git. Việc bỏ theo dõi tệp không xóa bản đã có trong lịch sử Git. Nếu khóa hoặc token từng bị lộ, hãy thay chúng. Google Sign-In đọc Client ID công khai từ `GOOGLE_CLIENT_ID` hoặc `data/google_auth_config.json`.
@@ -215,6 +231,37 @@ Không đưa dữ liệu cá nhân, bản sao lưu, token hoặc khóa riêng v�
 - `server.js` phục vụ giao diện, API tài khoản, tiến độ và nộp bài.
 - `lib/catalog.js` đọc danh mục lúc khởi động. Khởi động lại sau khi cập nhật `data/tests_summary.json` hoặc `data/practice_summary.json`. Nội dung lý thuyết được tải khi mở bài qua `/api/topic/:id`.
 - `lib/choices.js`, `choice_parser.py` chuẩn hóa lựa chọn khi đọc và nhập đề. `lib/exams.js` phân loại câu và tính điểm. Với Mini Test hiện có, bộ phân loại dựa trên nhóm câu có audio và cấu trúc từng nhóm. Khi thêm định dạng mới, hãy kiểm tra lại ranh giới từng Part.
-- `lib/storage.js` quản lý đường dẫn và ghi JSON qua tệp tạm. `telegram.js` và `push.js` đọc dữ liệu nhắc học từ cùng thư mục.
+- `lib/storage.js` quản lý đường dẫn và ghi JSON qua tệp tạm. `telegram.js` và `push.js` vẫn hỗ trợ đọc cấu hình cũ để chuyển đổi.
 - `public/app.js`, `public/library.js` và `public/exam-session.js` xử lý giao diện, danh mục và phiên thi. `public/study.js` dùng chung quy tắc tính chuỗi ngày học và so khớp đáp án với máy chủ.
 - `test/` kiểm tra kho đề, API và hành vi giao diện mô phỏng. Bài kiểm tra điểm dùng khóa đáp án có sẵn trong dữ liệu.
+
+### Giai đoạn 10 · Học trực tiếp trong Telegram
+
+Đã triển khai trong mã nguồn, chưa kiểm thử trên bot thật hoặc triển khai Render ở bước này. Dùng tài khoản đã liên kết ở giai đoạn 9. Các lệnh /today, /plan, /weak dùng chung lộ trình trên web. /score lấy bài thi mới nhất, /progress hiển thị thời gian trên web và số câu luyện trong chat riêng. /settings mở trang cài đặt, /help liệt kê lệnh.
+
+- /quiz gửi một câu Part 5 có bốn lựa chọn, /review lấy câu sai đến hạn đủ nội dung văn bản. Câu có hình, âm thanh hoặc nội dung quá dài tiếp tục làm trên web. Bấm A/B/C/D để chấm và nhận lời giải. Mỗi tài khoản có một lượt đang làm trong bảng mihi_telegram_quiz, hết hạn sau 15 phút, câu mới thay câu cũ. Nút cũ, bấm lặp hoặc tài khoản khác không ghi kết quả. Lượt tạm không nằm trong bản sao lưu.
+- Câu /quiz trả lời sai vào sổ tay hiện có. /review cập nhật lịch ôn và nhiệm vụ ôn như trên web. Thống kê telegramStudy nằm trong progress và được sao lưu cùng tài khoản. Câu chat không được quy đổi thành điểm thi TOEIC hay số phút học.
+- /vocab cố định 5 từ cho tài khoản trong ngày Việt Nam từ từ điển TOEIC có sẵn, lưu telegramVocab trong progress. Gõ một từ riêng để tra và nghe phát âm.
+- /ai theo sau bởi câu hỏi tối đa 800 ký tự, chỉ gọi Gemini/Groq đã cấu hình. Tối đa 6 yêu cầu mỗi giờ trên mỗi tiến trình, dùng chung giới hạn ngày PostgreSQL với website. Không gọi OpenAI, không tự nâng gói. Nhà cung cấp hết hạn mức sẽ báo thử lại. Không gửi email, tên hay lịch sử tài khoản vào yêu cầu AI.
+
+Mã chính ở lib/telegram-learning.js. Giao diện Cài đặt → Nhắc học có bảng lệnh dùng trên điện thoại, nền sáng và nền tối. Khi phát hành, thử các lệnh bằng tài khoản đã liên kết, bấm lặp câu trả lời và đối chiếu sổ tay web. Chưa phát sinh chi phí dịch vụ mới.
+
+Kiểm tra giai đoạn 10 trên máy gồm 60/60 bài kiểm thử toàn dự án. Bài mới dùng đề thật và PostgreSQL mô phỏng trong bộ nhớ để kiểm tra cách ly tài khoản, giữ từ trong ngày, chấm sau khởi động lại, chống bấm lặp, đưa câu sai vào sổ tay và tăng lịch ôn khi trả lời đúng. Chưa gửi tin Telegram thật.
+
+### Giai đoạn 11 · Thông báo thông minh
+
+Nhắc sáng hiển thị tên học viên, mục tiêu TOEIC, chuỗi ngày học, điểm Mini/Full Test hoàn chỉnh gần nhất và ngày thi. Bài luyện thử, bài bỏ câu và lịch sử chưa có điểm phù hợp không được dùng làm điểm tham chiếu. Tài khoản chưa có dữ liệu nhận lời giải thích tương ứng.
+
+Checklist lấy từ cùng bộ lập lộ trình trên web, gồm từ đến hạn, câu sai đến hạn và số câu từng Part còn cần luyện. Không áp dụng các con số minh họa từ mẫu. Part có tỷ lệ đúng thấp nhất được chọn trong các Part dưới ngưỡng mục tiêu, có ít nhất 5 câu trả lời trong 30 ngày. Khi chưa đủ dữ liệu, bot gợi ý tiếp tục luyện.
+
+Các nút mở lộ trình, ôn từ và tiến độ. Hai nút hoãn 15/30 phút vẫn giữ mã dùng một lần, có hiệu lực trong ngày. Khi hoãn sang buổi tối, thông báo kiểm tra lại mục tiêu và thời gian học. Nhắc tối vẫn chỉ gửi khi chưa đủ thời gian tương ứng. Buổi sáng có câu sai đến hạn vẫn nhắc dù đã đủ phút học. Không sử dụng AI để soạn nhắc học, không bổ sung dịch vụ trả phí hoặc đổi cấu trúc dữ liệu.
+
+Cài đặt → Nhắc học → Telegram có nút Xem trước lời nhắc buổi sáng, dùng dữ liệu người đang đăng nhập và không gửi tin. Mẫu xem trước luôn hiện để kiểm tra kể cả khi đã hoàn thành mục tiêu. Tin tự động tuân thủ giờ nhắc và điều kiện hoàn thành. Phần xem trước hỗ trợ nền sáng, tối và điện thoại. Mã ở lib/telegram-notifications.js, tích hợp qua lib/telegram-service.js. Giai đoạn này chưa triển khai Render hoặc gửi tin thật.
+
+### Rà soát phát hành giai đoạn 9–11
+
+Đã bổ sung chặn update_id Telegram lặp trong PostgreSQL, giữ dấu nhận 7 ngày, kể cả khi máy chủ khởi động lại. Bảng mihi_telegram_updates chỉ lưu mã cập nhật và hạn dọn, không lưu nội dung chat, không cần khôi phục từ bản sao. Máy chủ ghi nhận trước khi xử lý để hạn chế gửi trùng. Nếu tiến trình dừng giữa chừng, người dùng có thể cần gửi lại lệnh. Câu luyện dài được gửi nguyên văn trong giới hạn chat, lời giải dài chia nhiều tin, bỏ qua câu có hình, âm thanh hoặc bảng cần xem trên web. /score phân biệt bài luyện với Mini/Full Test. Không sửa kho đề hoặc tài khoản cũ.
+
+Trước phát hành đã tạo bản sao Neon riêng trong thư mục .state/before-telegram-release và thử khôi phục. Bản sao chứa 4 tài khoản và 4 bài làm dở. Không đưa thư mục này, khóa bot hoặc tệp env vào Git. Đã chuẩn bị các biến Telegram trong Render bằng Save only, giữ nguyên dịch vụ Free và DATABASE_URL Neon hiện có. Kiểm tra phần cập nhật bên dưới để biết kết quả triển khai thực tế.
+
+Kiểm thử trước phát hành giai đoạn 9–11 đạt 62/62 bài trên máy, gồm câu hỏi dài, lời giải chứa ký tự HTML, cập nhật Telegram lặp qua lần khởi động lại, liên kết riêng, hết hạn và sao lưu tương thích. Trạng thái triển khai sẽ được ghi sau khi kiểm tra máy chủ thật.

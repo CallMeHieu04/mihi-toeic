@@ -43,3 +43,7 @@ Tác vụ `MiHi TOEIC - Daily Neon Backup` chạy lúc 20 giờ theo đồng h�
 Xem tệp ở `%LOCALAPPDATA%\MiHi-TOEIC\backups` và kết quả ở `status.log` trong thư mục cha. Lần bỏ qua vì đã có bản sao không ghi thêm nhật ký. Windows DPAPI bảo vệ kết nối trong `neon.dpapi`. Tệp gzip chứa dữ liệu riêng và khóa VAPID, cần bảo vệ riêng. Không đưa vào Git.
 
 Chạy `scripts\daily-backup.ps1` để kiểm tra thủ công trên máy đã cấu hình. Tham số `-Install` đăng ký lịch khi chưa có tác vụ. Công cụ đọc Neon trong giao dịch chỉ đọc, thử khôi phục vào PGlite trong bộ nhớ rồi giữ 7 ngày có bản sao gần nhất. Trên máy khác có thể chạy `node scripts/backup-offsite.js` với DATABASE_URL qua TLS và MIHI_BACKUP_DIR dành riêng cho cơ sở dữ liệu này. Không ghi chuỗi kết nối vào tham số dòng lệnh.
+
+## Telegram cho học viên
+
+Xem [hướng dẫn giai đoạn 9](README.md) trước khi cập nhật Render. Chỉ bật TELEGRAM_REGISTER_WEBHOOK=1 trên dịch vụ chính. Khi thay token, cập nhật biến môi trường rồi kiểm tra log Telegram webhook ready và lệnh /help trong chat riêng. Nút kiểm tra bot chỉ kiểm tra token. Không yêu cầu học viên gửi mã liên kết hoặc Chat ID cho quản trị viên.

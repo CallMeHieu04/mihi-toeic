@@ -24,7 +24,7 @@ const { stateDir, readJson: readJsonSafe, writeJson } = require('./lib/storage')
 let db;
 const operations=require('./lib/operations');
 const ready = require('./lib/database').openDatabase(stateDir, process.env.DATABASE_URL,
-  process.env.MIHI_DB_MEMORY === '1').then(async database => { db = database; await operations.init(db); await pushService.init(db); });
+  process.env.MIHI_DB_MEMORY === '1').then(async database => { db = database; await operations.init(db); await pushService.init(db); await telegramService.migrate(); });
 if(require.main===module) ready.then(()=>{
   const backup=()=>operations.backups.run(db).catch(()=>console.error('Không xác minh được bản sao lưu tự động.'));
   setTimeout(backup,20000).unref();
@@ -942,6 +942,8 @@ app.post(['/api/auth/progress', '/api/study-time/sync', '/api/streak/sync'], asy
 
 // ================= TELEGRAM BOT NOTIFICATION APIS =================
 const telegram = require('./telegram');
+const telegramService = require('./lib/telegram-service').createService(()=>db,telegram,loadTopic);
+telegramService.routes(app,getSessionFromReq);
 const community=require('./lib/community');
 community.routes(app,()=>db,getSessionFromReq,telegram);
 app.locals.weeklyReports=(now,send)=>community.dispatch(db,telegram,now,send);
@@ -962,53 +964,24 @@ app.use(['/api/telegram/status','/api/telegram/config','/api/telegram/test'],asy
   const session=await getSessionFromReq(req);
   if (!session) return res.sendStatus(401);
   if (session.username!=='hieumihi04') return res.sendStatus(403);
+  req.sessionOwner=session.userId;
   res.set('Cache-Control','no-store');
   next();
 });
-app.use(['/api/push/cron','/api/telegram/cron'],async(req,res,next)=>{
+app.use(['/api/push/cron'],async(req,res,next)=>{
   if ((req.query.force || req.query.type) && (await getSessionFromReq(req))?.username!=='hieumihi04')
     return res.sendStatus(403);
   next();
 });
 
-require('./lib/telegram-settings')(app,telegram);
-
-// Telegram Webhook receiver for interactive dictionary & bot commands
-app.post('/api/telegram/webhook', async (req, res) => {
-  // Always acknowledge immediately with 200 OK so Telegram doesn't retry
-  res.sendStatus(200);
-
-  try {
-    const update = req.body;
-    if (update && update.message) {
-      await telegram.handleIncomingTelegramMessage(update.message);
-    }
-  } catch (err) {
-    console.error('[Telegram Webhook Error]:', err.message);
-  }
-});
-
-// Trigger Telegram Cron (Can be called by cron-job.org / UptimeRobot / Webhook)
-app.all('/api/telegram/cron', async (req, res) => {
-  try {
-    const forceType = req.query.force || req.query.type || null;
-    let baseUrl = `${req.protocol}://${req.get('host')}`;
-    if (baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) {
-      baseUrl = 'https://mihi-toeic.onrender.com';
-    }
-    const result = await telegram.checkTelegramScheduler(baseUrl, forceType);
-    res.json({ success: true, cron: result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+require('./lib/telegram-settings')(app,telegram,telegramService);
 
 const checkWeeklyReports=community.weeklyScheduler(app.locals.weeklyReports,telegram);
 // Internal Background Scheduler (runs every 60 seconds)
 if (require.main === module) setInterval(() => {
   checkWeeklyReports().catch(()=>console.error('Không gửi được báo cáo tuần.'));
-  telegram.checkTelegramScheduler().catch(err => {
-    console.error('[Telegram Scheduler Error]:', err.message);
+  telegramService.tick().catch(err => {
+    console.error('Không kiểm tra được lịch Telegram.');
   });
 }, 60000);
 
@@ -1106,6 +1079,7 @@ module.exports = app;
 
 if (require.main === module) ready.then(() => {
   const server = app.listen(PORT, () => {
+    telegramService.registerWebhook().catch(()=>console.warn('Telegram webhook setup failed. Check Render settings and restart.'));
     console.log(`MiHi TOEIC http://localhost:${PORT}`);
     console.log(process.env.DATABASE_URL ? 'PostgreSQL connected' : 'PGlite local database ready');
   });
