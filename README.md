@@ -8,7 +8,7 @@
 
 ## Bàn giao ngày 28/12/2026
 
-**Giai đoạn 11 đã có trong mã nguồn. Kiểm tra cấu hình Telegram trên Render trước khi mở cho học viên.** Khi quay lại dự án, hãy kiểm tra [trạng thái máy chủ](https://toeic.minhhieu04.com/api/health), ngày của bản sao gần nhất và nhánh Git đang dùng trước khi sửa dữ liệu.
+**Giai đoạn 9–11 đã triển khai trên Render Free, mã chức năng đang chạy d8ad02b. Webhook Telegram đã đăng ký thành công trên tên miền TOEIC.** Khi quay lại dự án, hãy kiểm tra [trạng thái máy chủ](https://toeic.minhhieu04.com/api/health), ngày của bản sao gần nhất và nhánh Git đang dùng trước khi sửa dữ liệu.
 
 | Cần tìm | Mở ở đâu | Ghi chú |
 | --- | --- | --- |
@@ -267,3 +267,17 @@ Trước phát hành đã tạo bản sao Neon riêng trong thư mục .state/be
 Kiểm thử trước phát hành giai đoạn 9–11 đạt 62/62 bài trên máy, gồm câu hỏi dài, lời giải chứa ký tự HTML, cập nhật Telegram lặp qua lần khởi động lại, liên kết riêng, hết hạn và sao lưu tương thích. Trạng thái triển khai sẽ được ghi sau khi kiểm tra máy chủ thật.
 
 Bản phát hành đầu 59c3b5c đã lên Render Free. Kiểm tra máy chủ thật phát hiện đăng ký webhook lúc khởi động có thể thất bại. Đã thêm tối đa 3 lần thử cho thao tác đăng ký có thể lặp an toàn và mã lỗi không chứa khóa bí mật. Không tự thử lại thao tác gửi tin khi kết quả mạng chưa rõ.
+
+### Kết quả kiểm tra Telegram trên máy chủ thật
+
+Bản mã d8ad02b chạy Live trên dịch vụ mihi-toeic, Render Free. Log xác nhận PostgreSQL connected và Telegram webhook ready. Webhook chính thức là https://toeic.minhhieu04.com/api/telegram/webhook, không còn cập nhật tồn đọng lúc kiểm tra.
+
+Đã gửi 10 lệnh /today, /review, /vocab, /score, /progress, /weak, /plan, /settings, /quiz và /ai qua webhook thật đến chat riêng của chủ bot. Cả 10 yêu cầu trả HTTP 200. Trong lần đổi phiên Render có một phản hồi 502, sau triển khai gọi lại cùng update_id đã thành công. Sau đó đã mở Telegram Web và đọc trực tiếp câu trắc nghiệm, từ vựng, tiến độ, lộ trình, mẫu thông báo và phản hồi AI. Telegram xác nhận gửi thành công một bản thông báo thông minh bằng dữ liệu thật, message_id 224. Đã cập nhật danh sách lệnh trong menu bot. Đã bấm đáp án đúng của câu /quiz sau khi triển khai lại để xác minh lượt đang làm được giữ trong PostgreSQL. Sau kiểm tra đã xóa riêng bộ đếm QA khi giá trị khớp đúng 1 câu/1 đúng, không đụng vào thống kê khác và không tạo lỗi sai hoặc điểm thi giả. Lệnh /vocab bổ sung danh sách từ trong ngày, /ai dùng một lượt hạn mức của tài khoản.
+
+Đã đối chiếu với bản sao trước triển khai, giữ đủ 4 tài khoản với nội dung profile không đổi, 4 bài làm dở, số câu sai và lịch ôn không đổi. Dữ liệu mới chỉ gồm cấu hình liên kết Telegram, dấu xử lý lệnh, câu luyện chờ trả lời và các lượt học được yêu cầu thử. Giao diện thật khi chưa đăng nhập mở đúng hộp đăng nhập từ liên kết nhắc học. Chưa kiểm tra trực quan trang cài đặt đã đăng nhập bằng tài khoản chủ, vì tài khoản này chưa gắn email Google và không có phiên đăng nhập trong Chrome. Giao diện cài đặt đã được kiểm tra bằng DOM mô phỏng, gồm xem trước và thao tác liên kết.
+
+Không bật gói trả phí, giữ nguyên DATABASE_URL Neon hiện có. Render Free vẫn có thể ngủ khi không có truy cập nên nhắc hẹn giờ có thể đến muộn. Token bot hiện có từng xuất hiện trong ảnh trước đây, cần chủ bot cấp lại qua BotFather khi thuận tiện rồi cập nhật TELEGRAM_BOT_TOKEN và triển khai lại. Không lưu token hoặc webhook secret trong Git.
+
+Đọc trực tiếp Telegram Web sau lần thử đã phát hiện /ai hiển thị [object Object] do chưa lấy thuộc tính answer từ kết quả {answer, provider}. Đã sửa luồng này, thêm kiểm thử gọi provider giả trả đúng cấu trúc thật, kiểm tra nội dung dài, ký tự HTML và hạn mức ngày. Kết quả triển khai bản sửa sẽ được xác nhận ở cuối ghi chú.
+
+Kết quả cuối cùng, commit chức năng d8ad02b đã chạy Live, PostgreSQL connected và Telegram webhook ready. Bộ kiểm thử cuối đạt 63/63. Đã đọc phản hồi AI thật giải thích since/for trong Telegram Web, không còn [object Object] ở câu trả lời mới. Một lượt AI báo lỗi tạm thời, thử câu ngắn tiếp theo thành công. Đã bấm D ở câu thử, bot trả Chính xác và Đáp án D cùng lời giải. Lượt này giữ được qua lần triển khai, xác minh lưu phiên trong PostgreSQL hoạt động. Đã đối chiếu lần cuối 4 hồ sơ tài khoản giữ nguyên, 4 bài làm dở, 0 câu sai và 0 lịch ôn như trước thử, và dọn riêng số liệu trắc nghiệm QA. Đã có thêm bản sao sau triển khai được thử khôi phục trong .state/after-telegram-release. Các thư mục .state được bỏ qua bởi Git. Cập nhật README sau cùng chỉ là tài liệu, không thay đổi mã chức năng đang chạy.
