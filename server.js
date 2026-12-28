@@ -24,7 +24,7 @@ const { stateDir, readJson: readJsonSafe, writeJson } = require('./lib/storage')
 let db;
 const operations=require('./lib/operations');
 const ready = require('./lib/database').openDatabase(stateDir, process.env.DATABASE_URL,
-  process.env.MIHI_DB_MEMORY === '1').then(async database => { db = database; await operations.init(db); });
+  process.env.MIHI_DB_MEMORY === '1').then(async database => { db = database; await operations.init(db); await pushService.init(db); });
 if(require.main===module) ready.then(()=>{
   const backup=()=>operations.backups.run(db).catch(()=>console.error('Không xác minh được bản sao lưu tự động.'));
   setTimeout(backup,20000).unref();
@@ -33,8 +33,13 @@ if(require.main===module) ready.then(()=>{
 app.locals.ready = ready;
 app.locals.closeDatabase = async () => { await ready; await db.close(); };
 app.use('/api', async (req, res, next) => { await ready; next(); });
+app.disable('x-powered-by');
+if (process.env.RENDER==='true') app.set('trust proxy',1);
+app.use(require('compression')());
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+require('./lib/auth-limit').protect(app);
+app.get('/icons-0.468.0.js',(req,res)=>res.sendFile(path.join(__dirname,'node_modules/lucide/dist/umd/lucide.min.js'),{maxAge:'365d',immutable:true}));
 app.use(express.static(path.join(__dirname, 'public')));
 
 function parseCard(card, questionNum) {
@@ -509,14 +514,15 @@ app.post('/api/wrong-vocab/mastered', async (req, res) => {
 });
 
 // ================= USER AUTHENTICATION (LOGIN / REGISTER) =================
-function hashPassword(password, salt = null) {
+const scrypt = require('node:util').promisify(crypto.scrypt);
+async function hashPassword(password, salt = null) {
   const s = salt || crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(String(password), s, 64).toString('hex');
+  const hash = (await scrypt(String(password), s, 64)).toString('hex');
   return { salt: s, hash };
 }
 
-function verifyPassword(password, salt, storedHash) {
-  const { hash } = hashPassword(password, salt);
+async function verifyPassword(password, salt, storedHash) {
+  const { hash } = await hashPassword(password, salt);
   const a = Buffer.from(hash, 'hex');
   const b = Buffer.from(storedHash, 'hex');
   if (a.length !== b.length) return false;
@@ -561,15 +567,17 @@ app.post('/api/auth/register', async (req, res) => {
   if (cleanUser.length < 3 || /\s/.test(cleanUser)) {
     return res.status(400).json({ error: 'Tên đăng nhập phải từ 3 ký tự trở lên và không chứa khoảng trắng.' });
   }
-  if (rawPass.length < 6) {
-    return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
+  if (rawPass.length < 8 || rawPass.length > 128) {
+    return res.status(400).json({ error: 'Mật khẩu cần từ 8 đến 128 ký tự.' });
   }
 
+  if(cleanEmail && (cleanEmail.length>254 || !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(cleanEmail)))
+    return res.status(400).json({error:'Địa chỉ email chưa hợp lệ.'});
   const existing = await db.find(cleanUser, cleanEmail);
   if (existing) return res.status(409).json({ error: existing.username.toLowerCase() === cleanUser.toLowerCase()
     ? 'Tên đăng nhập này đã tồn tại.' : 'Email này đã được sử dụng.' });
 
-  const { salt, hash } = hashPassword(rawPass);
+  const { salt, hash } = await hashPassword(rawPass);
   const newUser = {
     id: crypto.randomUUID(),
     username: cleanUser,
@@ -582,7 +590,7 @@ app.post('/api/auth/register', async (req, res) => {
   };
 
   const today = getVnDateOffsetStr(0);
-  await db.addUser(newUser, {
+  const initialProgress = {
     streak: {
       currentStreak: 0,
       bestStreak: 0,
@@ -595,8 +603,13 @@ app.post('/api/auth/register', async (req, res) => {
     wrongVocab: [],
     flashcardProgress: {},
     history: []
-  });
-
+  };
+  try {
+    await db.addUser(newUser,initialProgress);
+  } catch(err) {
+    if(err.code==='23505') return res.status(409).json({error:'Tên đăng nhập hoặc email đã được sử dụng.'});
+    throw err;
+  }
   const token = await createAuthSession(newUser);
   res.json({ success: true, token, user: sanitizeUser(newUser), isNewUser: true });
 });
@@ -617,7 +630,7 @@ app.post('/api/auth/login', async (req, res) => {
   if (!user.passwordHash || !user.salt) {
     return res.status(401).json({ error: 'Tài khoản này đăng ký bằng Google. Vui lòng bấm "Tiếp tục với Google" để đăng nhập.' });
   }
-  if (!verifyPassword(rawPass, user.salt, user.passwordHash)) {
+  if (!await verifyPassword(rawPass, user.salt, user.passwordHash)) {
     return res.status(401).json({ error: 'Sai tên đăng nhập/email hoặc mật khẩu.' });
   }
 
@@ -683,19 +696,19 @@ app.post('/api/auth/change-password', async (req, res) => {
 
   const { currentPassword, newPassword } = req.body || {};
   const newPass = String(newPassword || '');
-  if (newPass.length < 6) {
-    return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+  if (newPass.length < 8 || newPass.length > 128) {
+    return res.status(400).json({ error: 'Mật khẩu mới cần từ 8 đến 128 ký tự.' });
   }
 
   const user = await db.user(session.userId);
   if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
 
   const hasPassword = Boolean(user.passwordHash && user.salt);
-  if (hasPassword && !verifyPassword(String(currentPassword || ''), user.salt, user.passwordHash)) {
+  if (hasPassword && !await verifyPassword(String(currentPassword || ''), user.salt, user.passwordHash)) {
     return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
   }
 
-  const { salt, hash } = hashPassword(newPass);
+  const { salt, hash } = await hashPassword(newPass);
   user.salt = salt;
   user.passwordHash = hash;
   await db.transaction(async tx => {
@@ -1014,16 +1027,16 @@ app.use(['/api/push/subscribe','/api/push/test','/api/push/unsubscribe'],async(r
   req.learner=session.userId;
   next();
 });
-app.post('/api/push/subscribe', (req,res)=>{
+app.post('/api/push/subscribe', async (req,res)=>{
   const {endpoint,keys,settings}=req.body||{};
   if(typeof endpoint!=='string'||!/^https:\/\//.test(endpoint)||!keys?.auth||!keys.p256dh)
     return res.status(400).json({error:'Thiếu thông tin thiết bị.'});
-  pushService.saveSubscription({endpoint,keys,userId:req.learner,settings:pushService.preferences(settings||{})});
+  await pushService.saveSubscription({endpoint,keys,userId:req.learner,settings:pushService.preferences(settings||{})});
   res.json({success:true});
 });
-app.post('/api/push/unsubscribe',(req,res)=>{
+app.post('/api/push/unsubscribe',async(req,res)=>{
   const sub=pushService.getSubscriptions().find(s=>s.endpoint===req.body?.endpoint && s.userId===req.learner);
-  if(sub) pushService.removeSubscription(sub.endpoint);
+  if(sub) await pushService.removeSubscription(sub.endpoint,req.learner);
   res.json({success:true});
 });
 
@@ -1035,8 +1048,8 @@ app.post('/api/push/test', async (req, res) => {
     const testPayload = {
       title: '🔥 Chào '+Study.learnerName(await db.user(req.learner))+'! MiHi TOEIC đã bật thông báo.',
       body: 'Tuyệt vời! Trang web MiHi TOEIC đã được cấp quyền gửi thông báo trực tiếp đến điện thoại/máy tính của bạn ngay cả khi đóng web!',
-      icon: 'https://estudyme.com/images/icon/estudyme/favicon.png',
-      badge: 'https://estudyme.com/images/icon/estudyme/favicon.png',
+      icon: '/app-192.png',
+      badge: '/app-192.png',
       tag: 'mihi-test-webpush',
       data: { url: '/' }
     };

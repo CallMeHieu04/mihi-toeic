@@ -191,10 +191,19 @@ async function editor(id,num){
 }
 function backup(){
   const b=summary.backup;
-  host.innerHTML=`<h2>Sao lưu dữ liệu</h2><p>Máy chủ tự sao lưu mỗi ngày và thử khôi phục vào cơ sở dữ liệu tạm. Giữ bản mới nhất của 7 ngày có sao lưu.</p>
+  host.innerHTML=`<h2>Sao lưu dữ liệu</h2><p>Máy chủ kiểm tra khôi phục trước khi lưu. Tệp trên Render Free có thể mất khi khởi động lại. Hãy tải bản mới nhất về nơi riêng tư.</p>
     <article><b>${b.latest?'Đã xác minh · '+new Date(b.latest).toLocaleString('vi-VN'):'Chưa có bản được xác minh'}</b>
     <p>${b.count} bản trên máy chủ · Không lưu phiên đăng nhập và mã khôi phục.</p>
-    <button id="op-copy" class="op-primary">Sao lưu và kiểm tra ngay</button></article>`;
+    <button id="op-copy" class="op-primary">Tạo và kiểm tra bản sao</button> <button id="op-download" ${b.latest?"":"disabled"}>Tải bản đã kiểm tra</button><p>Tệp chứa dữ liệu cá nhân, mật khẩu đã băm và khóa thông báo. Không chia sẻ hoặc đưa lên GitHub.</p></article>`;
+  $('op-download').onclick=run(async()=>{
+    const res=await fetch('/api/admin/backup/download',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    if(!res.ok || !res.headers.get('content-type')?.includes('application/gzip')) throw Error('Không tải được bản sao. Hãy tạo lại.');
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(await res.blob());
+    link.download=res.headers.get('content-disposition')?.match(/mihi-[0-9-]+\.json\.gz/)?.[0]||'mihi-backup.json.gz';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  });
   $('op-copy').onclick=run(async()=>{message('Đang sao lưu và kiểm tra…');await api('backup',{});await view(page);message('Đã kiểm tra khôi phục thành công.');});
 }
 for(const b of document.querySelectorAll('nav button')) b.onclick=run(()=>view(b.dataset.page));

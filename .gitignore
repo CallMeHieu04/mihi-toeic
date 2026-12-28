@@ -20,3 +20,5 @@ __pycache__/
 /data/backups/
 /.env
 /.state/
+
+*.json.gz

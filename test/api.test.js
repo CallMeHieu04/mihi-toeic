@@ -649,3 +649,30 @@ test('Weekly report channels respect Resend sandbox and Telegram owner',()=>{
   assert.deepEqual(channels({username:'other',email:'student@example.test'},bot,env),{email:false,telegram:false});
   assert.deepEqual(channels({username:'hieumihi04',email:'only@example.test'},bot,env),{email:true,telegram:true});
 });
+
+test('Concurrent learners keep separate sessions, profiles and histories',async()=>{
+  const learners=await Promise.all(Array.from({length:12},async(_,n)=>{
+    const username='stage8_'+n;
+    const token=await signup(username);
+    const login=await api('auth/login',{identifier:username,password:'test-only'});
+    const [profile,session,history]=await Promise.all([
+      api('auth/me',undefined,token),api('auth/me',undefined,login.token),api('history',undefined,login.token)
+    ]);
+    assert.equal(profile.user.username,username);
+    assert.equal(session.user.id,profile.user.id);
+    assert.deepEqual(history,[]);
+    return profile.user.id;
+  }));
+  assert.equal(new Set(learners).size,12);
+});
+
+test('Login throttling separates identifiers and duplicate registrations return a conflict',async()=>{
+  const info={username:'stage8race',fullName:'QA',password:'test-only'};
+  const statuses=await Promise.all([1,2].map(async()=> (await fetch('http://127.0.0.1:'+server.address().port+'/api/auth/register',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(info)
+  })).status));
+  assert.deepEqual(statuses.sort(),[200,409]);
+  for(let i=0;i<10;i++) await api('auth/login',{identifier:'stage8missing',password:'wrong'},null,401);
+  await api('auth/login',{identifier:'Stage8Missing',password:'wrong'},null,429);
+  await api('auth/login',{identifier:info.username,password:info.password});
+});

@@ -2,63 +2,51 @@ const fs = require('fs');
 const path = require('path');
 const webpush = require('web-push');
 
-const { stateDir: DATA_DIR, writeJson } = require('./lib/storage');
-const VAPID_FILE = path.join(DATA_DIR, 'vapid.json');
-const SUBS_FILE = path.join(DATA_DIR, 'push_subscriptions.json');
-
-// Initialize VAPID Keys
-let vapidKeys = null;
-if (fs.existsSync(VAPID_FILE)) {
-  try {
-    vapidKeys = JSON.parse(fs.readFileSync(VAPID_FILE, 'utf-8'));
-  } catch (e) {
-    console.error('Error reading vapid.json:', e);
-  }
+const { stateDir: DATA_DIR } = require('./lib/storage');
+let store, vapidKeys;
+const devices = new Map();
+function legacy(file, fallback) {
+  if (!fs.existsSync(file)) return fallback;
+  return JSON.parse(fs.readFileSync(file,'utf8'));
 }
-
-if (!vapidKeys || !vapidKeys.publicKey || !vapidKeys.privateKey) {
-  vapidKeys = webpush.generateVAPIDKeys();
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  writeJson(VAPID_FILE, vapidKeys);
+async function init(database,dir=DATA_DIR) {
+  store = database;
+  vapidKeys = await database.transaction(async tx => {
+    let result = await tx.query('SELECT keys FROM mihi_push_config WHERE id=1');
+    if (!result.rows.length) {
+      const keys = legacy(path.join(dir,'vapid.json'),null) || webpush.generateVAPIDKeys();
+      const created = await tx.query('INSERT INTO mihi_push_config VALUES(1,$1) ON CONFLICT DO NOTHING RETURNING id',[JSON.stringify(keys)]);
+      if (created.rows.length) {
+        for (const sub of legacy(path.join(dir,'push_subscriptions.json'),[])) {
+          if (!sub?.endpoint || !sub.userId || !sub.keys) continue;
+          await tx.query('INSERT INTO mihi_devices SELECT $1,id,$3 FROM mihi_users WHERE id=$2 ON CONFLICT DO NOTHING',
+            [sub.endpoint,sub.userId,JSON.stringify(sub)]);
+        }
+      }
+      result = await tx.query('SELECT keys FROM mihi_push_config WHERE id=1');
+    }
+    return result.rows[0].keys;
+  });
+  webpush.setVapidDetails('mailto:mihi@minhhieu04.com',vapidKeys.publicKey,vapidKeys.privateKey);
+  // Cache the schedule so an idle minute does not wake Neon.
+  devices.clear();
+  for (const {subscription} of (await store.query('SELECT subscription FROM mihi_devices')).rows)
+    devices.set(subscription.endpoint,subscription);
 }
-
-webpush.setVapidDetails(
-  'mailto:contact@mihitoeic.com',
-  vapidKeys.publicKey,
-  vapidKeys.privateKey
-);
-
-function getSubscriptions() {
-  if (fs.existsSync(SUBS_FILE)) {
-    try {
-      const data = JSON.parse(fs.readFileSync(SUBS_FILE, 'utf-8'));
-      if (Array.isArray(data)) return data;
-    } catch (e) {}
-  }
-  return [];
-}
-
+function getSubscriptions() { return Array.from(devices.values()); }
 let subscriptionVersion=0;
-function saveSubscription(sub) {
-  if (!sub || !sub.endpoint) return;
-  const subs = getSubscriptions();
-  const existsIdx = subs.findIndex(s => s.endpoint === sub.endpoint);
-  if (existsIdx !== -1) {
-    subs[existsIdx] = sub;
-  } else {
-    subs.push(sub);
-  }
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  writeJson(SUBS_FILE, subs);
+async function saveSubscription(sub) {
+  await store.query('INSERT INTO mihi_devices VALUES($1,$2,$3) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,subscription=excluded.subscription',
+    [sub.endpoint,sub.userId,JSON.stringify(sub)]);
+  devices.set(sub.endpoint,sub);
   subscriptionVersion++;
-  return subs;
 }
-
-function removeSubscription(endpoint) {
-  let subs = getSubscriptions();
-  subs = subs.filter(s => s.endpoint !== endpoint);
-  writeJson(SUBS_FILE, subs);
-  subscriptionVersion++;
+async function removeSubscription(endpoint,userId) {
+  const result=await store.query('DELETE FROM mihi_devices WHERE endpoint=$1 AND user_id=$2 RETURNING endpoint',[endpoint,userId]);
+  if(result.rows.length && devices.get(endpoint)?.userId===userId) {
+    devices.delete(endpoint);
+    subscriptionVersion++;
+  }
 }
 
 async function deliver(subs,payload) {
@@ -76,10 +64,10 @@ async function deliver(subs,payload) {
       successful++;
     } catch (err) {
       failed++;
-      console.error('[WebPush Error]:', err.statusCode, err.message);
+      console.error('[WebPush Error]:', err.statusCode);
       // Remove dead / expired subscriptions
       if (err.statusCode === 404 || err.statusCode === 410) {
-        removeSubscription(sub.endpoint);
+        await removeSubscription(sub.endpoint,sub.userId);
       }
     }
   }
@@ -113,7 +101,7 @@ async function triggerPushScheduler(forceType,db,now=Date.now()) {
       sent.set(key,today);
       const evening=type==='evening';
       const user=await db.user(sub.userId);
-      if(!user) continue;
+      if(!user || user.suspended) continue;
       if(evening) {
         const p=await db.progress(sub.userId);
         if((p.studyTime?.daily?.[today]?.total||0)>=Study.goal(p.streak?.startDate,today)) continue;
@@ -134,7 +122,7 @@ async function triggerPushScheduler(forceType,db,now=Date.now()) {
 }
 
 module.exports = {
-  vapidPublicKey: vapidKeys.publicKey,
+  init, get vapidPublicKey(){return vapidKeys.publicKey;},
   getSubscriptions,
   saveSubscription,
   removeSubscription,

@@ -14,12 +14,26 @@ test('Import JSON once and keep newer data through a PostgreSQL restart', async 
   save('user_progress_original',{history:[{id:'legacy'}],wrongVocab:[{word:'sample'}]});
   let db;
   try {
+    const push=require('../push');
+    const keys=require('web-push').generateVAPIDKeys();
+    const device={endpoint:'https://push.example.invalid/original',userId:'original',keys:{auth:'sample',p256dh:'sample'}};
+    save('vapid',keys);
+    save('push_subscriptions',[device]);
     db = await openDatabase(dir);
+    await push.init(db,dir);
+    assert.equal(push.vapidPublicKey,keys.publicKey);
+    assert.deepEqual(push.getSubscriptions(),[device]);
+    await push.removeSubscription(device.endpoint,'original');
+    const next={...device,endpoint:'https://push.example.invalid/new'};
+    await push.saveSubscription(next);
     assert.equal((await db.session('sample')).userId,'original');
     assert.equal((await db.progress('original')).history[0].id,'legacy');
     await db.change('original', p => p.history.push({id:'new'}));
     await db.close();
     db = await openDatabase(dir);
+    await push.init(db,dir);
+    assert.equal(push.vapidPublicKey,keys.publicKey);
+    assert.deepEqual(push.getSubscriptions(),[next]);
     assert.equal((await db.progress('original')).history.length,2);
     assert.equal((await db.progress('original')).wrongVocab[0].word,'sample');
     assert.deepEqual(await db.user('original'),users[0]);

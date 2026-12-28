@@ -107,11 +107,22 @@ test('Admin, publication, reports, restored backups and AI caps',async t=>{
   await assert.rejects(manager.run(badDb,true),/Missing table/);
   assert.deepEqual(await fs.readdir(folder),verified);
   const bytes=await fs.readFile(path.join(folder,(await fs.readdir(folder))[0]));
+  const download=who=>fetch('http://127.0.0.1:'+server.address().port+'/api/admin/backup/download',{headers:{Authorization:who}});
+  assert.equal((await download('student')).status,403);
+  const file=await download('owner');
+  assert.equal(file.headers.get('cache-control'),'no-store');
+  assert.deepEqual(Buffer.from(await file.arrayBuffer()),bytes);
   await db.update('student',{fullName:'Updated after backup'});
   await require('../lib/backups').verify(bytes,db);
   assert.equal((await db.user('student')).fullName,'Updated after backup');
   assert.equal((await db.query("SELECT to_regclass('pg_temp.mihi_users') AS tmp")).rows[0].tmp,null);
   const {PGlite}=require('@electric-sql/pglite');
+  const zlib=require('node:zlib');
+  const legacy=JSON.parse(zlib.gunzipSync(bytes));
+  legacy.format=1;
+  delete legacy.data.mihi_push_config;
+  delete legacy.data.mihi_devices;
+  await require('../lib/backups').verify(zlib.gzipSync(JSON.stringify(legacy)),db);
   const target=new PGlite('memory://');
   try {
     await require('../lib/backups').restore(bytes,target);

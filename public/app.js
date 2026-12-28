@@ -772,7 +772,7 @@ function setupExamCardAudio(audioUrl) {
 
   if (bar) bar.classList.remove('hidden');
   const cleanUrl = sanitizeMediaUrl(audioUrl);
-  if (player && player.src !== cleanUrl) {
+  if (player && (player.src !== cleanUrl || player.error)) {
     player.src = cleanUrl;
   }
   if (timeDisplay) timeDisplay.textContent = '00:00 / 00:00';
@@ -874,6 +874,7 @@ function renderActiveCluster() {
     examAudioCluster = cluster;
     activeQuestionIndex = flatQuestions.findIndex(f => f.clusterIndex === activeClusterIndex);
     if (!isSimulationMode) activeSimulationPart = cluster.questions[0]?.part || 1;
+    window.MediaHelp?.reset();
     setupExamCardAudio(audioSrc);
   }
   Drafts.save();
@@ -4094,13 +4095,19 @@ async function registerWebPushSubscription(test=false) {
     if(!reg?.pushManager) return null;
     let sub = await reg.pushManager.getSubscription();
 
-    if (!sub) {
+    {
       const keyResp = await fetch('/api/push/public-key');
       if (!keyResp.ok) return null;
       const { publicKey } = await keyResp.json();
       const convertedKey = urlBase64ToUint8Array(publicKey);
 
-      sub = await reg.pushManager.subscribe({
+      const activeKey = sub?.options?.applicationServerKey;
+      if (activeKey && (activeKey.byteLength !== convertedKey.length ||
+          new Uint8Array(activeKey).some((b,i)=>b!==convertedKey[i]))) {
+        if (getAuthToken()!==token || !await sub.unsubscribe()) return null;
+        sub=null;
+      }
+      if (!sub) sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: convertedKey
       });
@@ -5216,16 +5223,17 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
             </div>
           </div>
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu (8–128 ký tự)</label>
             <div class="relative">
-              <input id="auth-reg-pass" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2 pr-10 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+              <input id="auth-reg-pass" type="password" required minlength="8" maxlength="128" placeholder="••••••" class="w-full px-3.5 py-2 pr-10 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
               <button type="button" onclick="toggleAuthPasswordVisibility('auth-reg-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer">👁️</button>
             </div>
           </div>
           <div>
             <label class="block text-xs font-extrabold text-slate-700 mb-1">Xác nhận mật khẩu</label>
-            <input id="auth-reg-confirm" type="password" required minlength="6" placeholder="Nhập lại mật khẩu..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+            <input id="auth-reg-confirm" type="password" required minlength="8" maxlength="128" placeholder="Nhập lại mật khẩu..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
           </div>
+          <p class="policy-note">Xem <a href="/thong-tin.html#quyen-rieng-tu" target="_blank" rel="noopener">quyền riêng tư</a> và <a href="/thong-tin.html#dieu-khoan" target="_blank" rel="noopener">điều khoản sử dụng</a>.</p>
           <button type="submit" id="auth-reg-submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#ff6b3d] to-[#f59e0b] hover:brightness-105 text-white font-black text-sm shadow-lg shadow-orange-500/25 transition cursor-pointer mt-1">
             Tạo tài khoản mới
           </button>
@@ -5248,6 +5256,7 @@ function openAuthModal(defaultTab = 'login', noticeMsg = '') {
   switchAuthTab(defaultTab);
 }
 
+let initializedGoogleClient;
 async function initGoogleSignInButton(tab = 'login', retryCount = 0) {
   const container = document.getElementById('google-signin-btn-container');
   if (!container) return;
@@ -5264,10 +5273,13 @@ async function initGoogleSignInButton(tab = 'login', retryCount = 0) {
   const cfg = window._googleAuthConfig;
   if (cfg && cfg.enabled && cfg.clientId) {
     if (window.google && window.google.accounts && window.google.accounts.id) {
-      window.google.accounts.id.initialize({
-        client_id: cfg.clientId,
-        callback: handleGoogleCredentialResponse
-      });
+      if (initializedGoogleClient !== cfg.clientId) {
+        window.google.accounts.id.initialize({
+          client_id: cfg.clientId,
+          callback: handleGoogleCredentialResponse
+        });
+        initializedGoogleClient = cfg.clientId;
+      }
       container.innerHTML = '';
       window.google.accounts.id.renderButton(container, {
         theme: document.body.classList.contains('dark-mode') ? 'filled_black' : 'outline',
@@ -5286,7 +5298,7 @@ async function initGoogleSignInButton(tab = 'login', retryCount = 0) {
   } else {
     const label = tab === 'register' ? 'Đăng ký bằng tài khoản Google' : 'Đăng nhập bằng tài khoản Google';
     container.innerHTML = `
-      <button type="button" onclick="showAuthError('Chức năng Google chưa có GOOGLE_CLIENT_ID. Vui lòng tạo OAuth 2.0 Client ID trên Google Cloud Console rồi thêm vào biến môi trường GOOGLE_CLIENT_ID trên Render hoặc file data/google_auth_config.json.')" class="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2.5 shadow-2xs transition cursor-pointer">
+      <button type="button" onclick="showAuthError('Đăng nhập Google hiện chưa sẵn sàng. Hãy thử lại sau.')" class="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2.5 shadow-2xs transition cursor-pointer">
         <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
           <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.23 1.15-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.03 21.15 7.21 24 12 24z"/>
@@ -5676,12 +5688,12 @@ function renderSettingsView() {
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
-            <input id="settings-pass-new" type="password" minlength="6" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu mới (8–128 ký tự)</label>
+            <input id="settings-pass-new" type="password" minlength="8" maxlength="128" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
           </div>
           <div>
             <label class="block text-xs font-extrabold text-slate-700 mb-1">Nhập lại mật khẩu mới</label>
-            <input id="settings-pass-confirm" type="password" minlength="6" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
+            <input id="settings-pass-confirm" type="password" minlength="8" maxlength="128" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#5648ee]">
           </div>
         </div>
         <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white text-xs font-black transition cursor-pointer">Cập nhật mật khẩu</button>

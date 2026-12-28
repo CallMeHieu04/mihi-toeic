@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node --dns-result-order=ipv4first server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:css": "tailwindcss -i styles.css -o public/utilities.css --minify"
   },
   "keywords": [],
   "author": "",
@@ -13,9 +14,12 @@
   "type": "commonjs",
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "compression": "1.8.1",
     "cors": "^2.8.6",
     "express": "^5.3.0",
+    "lucide": "0.468.0",
     "pg": "^8.23.1",
+    "tailwindcss": "3.4.17",
     "web-push": "^4.0.0"
   }
 }

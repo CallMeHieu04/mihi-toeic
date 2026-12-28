@@ -27,3 +27,13 @@ Kiểm tra bản phục hồi trên cổng khác, dùng cùng phiên bản mã v
 ## Cài ứng dụng
 
 Mở Cài đặt → Hồ sơ → Cài ứng dụng trên HTTPS hoặc localhost. Nếu trình duyệt không hiện hộp cài, dùng menu trình duyệt. Ứng dụng cần mạng để đăng nhập, tải đề và đồng bộ. Service worker chỉ lưu trang mất mạng và biểu tượng, không lưu phản hồi API cá nhân.
+
+## Giai đoạn 8
+
+- Thay đổi cơ sở dữ liệu chỉ thêm mihi_devices và mihi_push_config. Khi khởi tạo lần đầu, ứng dụng nhập khóa và các thiết bị có chủ tài khoản từ tệp cũ nếu còn. Trình duyệt có khóa cũ cần mở lại trang, đăng nhập và cho phép thông báo. Bộ nhớ đệm lịch nhắc dành cho một tiến trình Render. Máy chủ ngủ có thể bỏ lỡ lịch.
+- Từ Quản trị → Sao lưu, chọn Tạo và kiểm tra bản sao rồi Tải bản đã kiểm tra. Giữ tệp riêng ngoài máy chủ trên ổ đĩa được bảo vệ. Tệp định dạng 2 chứa cả khóa VAPID và thiết bị. Công cụ phục hồi vẫn đọc bản định dạng 1. Nén gzip không mã hóa. Tải xuống là thao tác thủ công, độc lập với việc tạo bản tự động trong máy chủ.
+- Chạy npm run build:css khi thêm lớp Tailwind. Commit public/utilities.css cùng mã nguồn để Render không cần tải trình biên dịch trong lúc phục vụ.
+- Giới hạn yêu cầu chạy trong bộ nhớ mỗi tiến trình. Khi RENDER=true ứng dụng tin một chặng proxy gần nhất. Kiểm tra lại số chặng khi thay đổi hạ tầng.
+- Hỗ trợ tài khoản qua mihi@minhhieu04.com. Xác minh chủ tài khoản trước khi xử lý yêu cầu xóa, bao gồm việc quản lý các bản sao lưu.
+
+Để tự động sao lưu ngoài Render, trên máy riêng đang bật, đặt DATABASE_URL bằng kết nối Neon qua TLS có quyền đọc và MIHI_BACKUP_DIR bằng đường dẫn thư mục riêng dành cho đúng cơ sở dữ liệu. Chạy node scripts/backup-offsite.js theo lịch hằng ngày sau khi nâng cấp. Công cụ chỉ đọc Neon, thử phục hồi bằng PGlite trong bộ nhớ tại máy riêng và giữ 7 ngày sao lưu gần nhất. Không ghi chuỗi kết nối vào Git hoặc tham số dòng lệnh. Lịch này cần được cấu hình riêng trên máy có thông tin kết nối.
