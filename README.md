@@ -281,3 +281,7 @@ Không bật gói trả phí, giữ nguyên DATABASE_URL Neon hiện có. Render
 Đọc trực tiếp Telegram Web sau lần thử đã phát hiện /ai hiển thị [object Object] do chưa lấy thuộc tính answer từ kết quả {answer, provider}. Đã sửa luồng này, thêm kiểm thử gọi provider giả trả đúng cấu trúc thật, kiểm tra nội dung dài, ký tự HTML và hạn mức ngày. Kết quả triển khai bản sửa sẽ được xác nhận ở cuối ghi chú.
 
 Kết quả cuối cùng, commit chức năng d8ad02b đã chạy Live, PostgreSQL connected và Telegram webhook ready. Bộ kiểm thử cuối đạt 63/63. Đã đọc phản hồi AI thật giải thích since/for trong Telegram Web, không còn [object Object] ở câu trả lời mới. Một lượt AI báo lỗi tạm thời, thử câu ngắn tiếp theo thành công. Đã bấm D ở câu thử, bot trả Chính xác và Đáp án D cùng lời giải. Lượt này giữ được qua lần triển khai, xác minh lưu phiên trong PostgreSQL hoạt động. Đã đối chiếu lần cuối 4 hồ sơ tài khoản giữ nguyên, 4 bài làm dở, 0 câu sai và 0 lịch ôn như trước thử, và dọn riêng số liệu trắc nghiệm QA. Đã có thêm bản sao sau triển khai được thử khôi phục trong .state/after-telegram-release. Các thư mục .state được bỏ qua bởi Git. Cập nhật README sau cùng chỉ là tài liệu, không thay đổi mã chức năng đang chạy.
+
+### Đồng bộ nền trang thông tin
+
+Trang thong-tin.html dùng cùng lựa chọn mihi_theme_mode_v1 với trang chủ, mặc định sáng. Đã bỏ tự chọn nền theo hệ điều hành gây lệch màu. Các mục Quyền riêng tư, Điều khoản, Hỗ trợ giữ nguyên nội dung. Đồng bộ lại khi trở về trang hoặc đổi lựa chọn trong tab khác.

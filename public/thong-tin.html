@@ -3,9 +3,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quyền riêng tư và hỗ trợ · MiHi TOEIC</title>
 <link rel="icon" href="/app-192.png">
+<script>
+(function () {
+  function syncTheme() {
+    let dark = false;
+    try { dark = localStorage.getItem('mihi_theme_mode_v1') === 'dark'; } catch (_) {}
+    document.documentElement.classList.toggle('dark', dark);
+  }
+  syncTheme();
+  window.addEventListener('pageshow', syncTheme);
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'mihi_theme_mode_v1' || event.key === null) syncTheme();
+  });
+})();
+</script>
 <style>
-:root{color-scheme:light dark;--bg:#f5f6fc;--panel:white;--text:#172343;--mute:#465875;--accent:#5140c9;--line:#dedff3;--tint:#f0edff}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1223;--panel:#191f35;--text:#f4f5ff;--mute:#bdc8de;--accent:#c2b5ff;--line:#343c58;--tint:#2d2750}}
+:root{color-scheme:light;--bg:#f5f6fc;--panel:white;--text:#172343;--mute:#465875;--accent:#5140c9;--line:#dedff3;--tint:#f0edff}
+:root.dark{color-scheme:dark;--bg:#0e1223;--panel:#191f35;--text:#f4f5ff;--mute:#bdc8de;--accent:#c2b5ff;--line:#343c58;--tint:#2d2750}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
 main{max-width:760px;padding:28px 18px 60px;margin:auto}
 header,nav,a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
