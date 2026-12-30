@@ -285,3 +285,5 @@ Kết quả cuối cùng, commit chức năng d8ad02b đã chạy Live, PostgreS
 ### Đồng bộ nền trang thông tin
 
 Trang thong-tin.html dùng cùng lựa chọn mihi_theme_mode_v1 với trang chủ, mặc định sáng. Đã bỏ tự chọn nền theo hệ điều hành gây lệch màu. Các mục Quyền riêng tư, Điều khoản, Hỗ trợ giữ nguyên nội dung. Đồng bộ lại khi trở về trang hoặc đổi lựa chọn trong tab khác.
+
+Commit 17b8611 đã triển khai Live trên Render Free. Đã kiểm tra trực tiếp website, bật tối từ trang chủ rồi mở Quyền riêng tư thấy nền tối, chuyển sáng rồi mở Điều khoản và Hỗ trợ thấy nền sáng. Tải lại vẫn giữ nền và đổi nền ở tab trang chủ cập nhật ngay tab thông tin. Đã đối chiếu body text trước và sau sửa, giữ nguyên nội dung. Bản ghi kiểm tra này chỉ cập nhật tài liệu.
