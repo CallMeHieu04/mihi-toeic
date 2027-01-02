@@ -12,6 +12,44 @@ let activeClusterIndex = 0;
 let activeQuestionIndex = 0;
 let userAnswers = {}; // { [questionNumber]: 'A' | 'B' | 'C' | 'D' }
 let flaggedQuestions = new Set();
+let eliminatedChoices = new Set();
+const EXAM_FONT_SIZES = ['14px', '15px', '16px', '18px', '20px'];
+function getExamFontScale() {
+  try {
+    const n = Number(localStorage.getItem('mihi_exam_font_v1'));
+    return Number.isInteger(n) && n >= 0 && n < EXAM_FONT_SIZES.length ? n : 1;
+  } catch { return 1; }
+}
+function applyExamFont() {
+  const card = document.getElementById('exam-question-card');
+  if (!card) return;
+  const scale = getExamFontScale();
+  if (scale === 1) {
+    card.removeAttribute('data-font-scale');
+    card.style.removeProperty('--exam-font-size');
+  } else {
+    card.setAttribute('data-font-scale', String(scale));
+    card.style.setProperty('--exam-font-size', EXAM_FONT_SIZES[scale]);
+  }
+}
+function adjustExamFont(delta) {
+  const next = Math.max(0, Math.min(EXAM_FONT_SIZES.length - 1, getExamFontScale() + delta));
+  try { localStorage.setItem('mihi_exam_font_v1', String(next)); } catch {}
+  applyExamFont();
+}
+function toggleEliminateChoice(qNum, letter, event) {
+  if (event) { event.preventDefault(); event.stopPropagation(); }
+  const key = `${qNum}:${letter}`;
+  const isNow = !eliminatedChoices.has(key);
+  if (isNow) eliminatedChoices.add(key);
+  else eliminatedChoices.delete(key);
+  const item = document.querySelector(`#exam-choices-${qNum} [data-choice-letter="${letter}"]`);
+  if (item) {
+    item.classList.toggle('eliminated', isNow);
+    const btn = item.querySelector('.choice-strike-btn');
+    if (btn) btn.setAttribute('aria-pressed', String(isNow));
+  }
+}
 let isPracticeMode = false;
 let isSimulationMode = false;
 let activeSimulationPart = 1;
@@ -22,7 +60,6 @@ let totalDurationSeconds = 7200;
 let timeSpentSeconds = 0;
 let lastResult = null;
 let currentReviewFilter = 'all';
-let passageFontSize = 14;
 
 const TOEIC_PARTS_INFO = [
   { 
@@ -224,6 +261,8 @@ async function startTest(testId, testTitle, practiceMode = false, simulationMode
   isSimulationPaused = false;
   userAnswers = {};
   flaggedQuestions = new Set();
+  eliminatedChoices = new Set();
+  applyExamFont();
   testClusters = [];
   flatQuestions = [];
   activeClusterIndex = 0;
@@ -413,8 +452,8 @@ function renderSimulationSidebar() {
   testsContainer.innerHTML = tests.map(t => {
     const isCurrent = currentTest && (currentTest.topicId === t.id || currentTest.id === t.id);
     return `
-      <div onclick="startSimulationTest('${t.id}', '${t.name.trim()}')" class="px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between cursor-pointer ${isCurrent ? 'bg-indigo-50 text-[#5648ee] border border-indigo-200' : 'text-slate-700 hover:bg-slate-50 border border-transparent'}">
-        <span class="truncate">${t.name.trim()}</span>
+      <div data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name.trim())}" onclick="startSimulationTest(this.dataset.id, this.dataset.title)" class="px-3 py-2 rounded-xl text-xs font-bold transition flex items-center justify-between cursor-pointer ${isCurrent ? 'bg-indigo-50 text-[#5648ee] border border-indigo-200' : 'text-slate-700 hover:bg-slate-50 border border-transparent'}">
+        <span class="truncate">${escapeAnswer(t.name.trim())}</span>
         <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isCurrent ? 'bg-[#5648ee] text-white' : 'bg-slate-100 text-slate-500'}">0%</span>
       </div>
     `;
@@ -960,14 +999,16 @@ function renderActiveCluster() {
         }
       }
 
-      const displayLabel = isAudioOnly ? `(${letter})` : `<strong class="font-bold mr-1.5">(${letter})</strong> ${text}`;
+      const displayLabel = isAudioOnly ? `(${letter})` : `<strong class="font-bold mr-1.5">(${letter})</strong> ${escapeAnswer(text)}`;
+      const isEliminated = eliminatedChoices.has(`${qNum}:${letter}`);
 
       return `
-        <div onclick="selectExamChoice(${qNum}, '${letter}')" class="exam-choice-item flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 hover:border-indigo-400 hover:bg-slate-50/80 transition cursor-pointer select-none ${extraClass}">
+        <div data-choice-letter="${letter}" onclick="selectExamChoice(${qNum}, '${letter}')" oncontextmenu="toggleEliminateChoice(${qNum}, '${letter}', event)" class="exam-choice-item flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 hover:border-indigo-400 hover:bg-slate-50/80 transition cursor-pointer select-none ${extraClass}${isEliminated ? ' eliminated' : ''}">
           <div class="exam-radio-circle w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center flex-shrink-0 text-xs font-black transition">
             ${circleContent}
           </div>
           <span class="text-sm sm:text-base font-semibold text-slate-800">${displayLabel}</span>
+          <button type="button" class="choice-strike-btn" title="Loại trừ đáp án (chuột phải)" aria-label="Loại trừ đáp án ${letter}" aria-pressed="${isEliminated}" onclick="toggleEliminateChoice(${qNum}, '${letter}', event)"><s>${letter}</s></button>
         </div>
       `;
     }).join('');
@@ -1005,7 +1046,7 @@ function renderActiveCluster() {
             <span>Giải thích đáp án</span>
           </div>
           <div class="text-sm font-extrabold text-slate-900 mb-1">
-            Đáp án đúng: <span class="text-emerald-600 font-black">${choicesList.length === 1 ? '' : '(' + correctLetter + ')'}</span> <span class="font-medium text-slate-700">${correctText}</span>
+            Đáp án đúng: <span class="text-emerald-600 font-black">${choicesList.length === 1 ? '' : '(' + correctLetter + ')'}</span> <span class="font-medium text-slate-700">${escapeAnswer(correctText)}</span>
           </div>
           <button type="button" onclick="toggleSubQuestionExplanation(${qNum})" class="text-xs font-bold text-[#5648ee] hover:underline flex items-center gap-1 mb-4 cursor-pointer">
             <span id="exam-toggle-explain-text-${qNum}">Ẩn Giải thích</span>
@@ -1049,11 +1090,6 @@ function renderActiveCluster() {
   const drawer = document.getElementById('exam-palette-drawer');
   if (drawer && !drawer.classList.contains('hidden')) renderExamPalette();
   if (window.lucide) lucide.createIcons();
-}
-
-// Backward compatibility alias
-function renderActiveQuestion() {
-  renderActiveCluster();
 }
 
 function escapeAnswer(text) {
@@ -1767,125 +1803,10 @@ function updateExamDock() {
   if (window.lucide) lucide.createIcons();
 }
 
-function prevQuestion() {
-  if (activeQuestionIndex > 0) {
-    activeQuestionIndex--;
-    renderActiveQuestion();
-  }
-}
-
-function nextQuestion() {
-  if (activeQuestionIndex < flatQuestions.length - 1) {
-    activeQuestionIndex++;
-    renderActiveQuestion();
-  }
-}
-
-function jumpToQuestion(index) {
-  if (index >= 0 && index < flatQuestions.length) {
-    activeQuestionIndex = index;
-    renderActiveQuestion();
-  }
-}
-
-function rewindAudio(seconds) {
-  const a = document.getElementById('exam-audio');
-  if (a) a.currentTime = Math.max(0, a.currentTime - seconds);
-}
-
-function setAudioSpeed(val) {
-  const a = document.getElementById('exam-audio');
-  if (a) a.playbackRate = parseFloat(val);
-}
-
-function changePassageFontSize(delta) {
-  passageFontSize = Math.max(12, Math.min(22, passageFontSize + delta));
-  const el = document.getElementById('exam-passage-text');
-  if (el) el.style.fontSize = `${passageFontSize}px`;
-}
-
-function togglePracticeExplanation() {
-  const explainBox = document.getElementById('practice-explanation');
-  if (explainBox.classList.contains('hidden')) {
-    showPracticeExplanationBox();
-  } else {
-    explainBox.classList.add('hidden');
-  }
-}
-
-// Quick jump buttons for Parts
-function renderPalettePartsJump() {
-  const container = document.getElementById('palette-parts-jump');
-  if (!container) return;
-
-  const parts = [
-    { label: 'P1', q: 1 },
-    { label: 'P2', q: 7 },
-    { label: 'P3', q: 32 },
-    { label: 'P4', q: 71 },
-    { label: 'P5', q: 101 },
-    { label: 'P6', q: 131 },
-    { label: 'P7', q: 147 },
-  ];
-
-  container.innerHTML = parts.map(p => {
-    // Check if question exists in this test
-    const foundIdx = flatQuestions.findIndex(item => item.question.questionNumber >= p.q);
-    if (foundIdx === -1) return '';
-
-    return `
-      <button onclick="jumpToQuestion(${foundIdx})" class="px-2 py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-[#5648ee] transition">
-        ${p.label}
-      </button>
-    `;
-  }).join('');
-}
-
-// ================= QUESTION PALETTE =================
-
-function renderQuestionPalette() {
-  const grid = document.getElementById('palette-grid');
-  if (!grid) return;
-
-  grid.innerHTML = flatQuestions.map((item, idx) => {
-    const qNum = item.question.questionNumber;
-    return `
-      <button onclick="jumpToQuestion(${idx})" id="palette-btn-${qNum}" class="palette-btn">
-        ${qNum}
-      </button>
-    `;
-  }).join('');
-
-  updateQuestionPalette();
-}
-
-function updateQuestionPalette() {
-  const answeredCount = Object.keys(userAnswers).length;
-  document.getElementById('palette-answered-count').textContent = answeredCount;
-  document.getElementById('palette-total-count').textContent = flatQuestions.length;
-
-  flatQuestions.forEach((item, idx) => {
-    const qNum = item.question.questionNumber;
-    const btn = document.getElementById(`palette-btn-${qNum}`);
-    if (!btn) return;
-
-    btn.className = 'palette-btn';
-
-    if (userAnswers[qNum]) {
-      btn.classList.add('answered');
-    }
-    if (flaggedQuestions.has(qNum)) {
-      btn.classList.add('flagged');
-    }
-    if (idx === activeQuestionIndex) {
-      btn.classList.add('active-q');
-    }
-  });
-}
-
 // ================= SUBMIT & RESULT ENGINE =================
 
 function displayResultView(result) {
+  if (typeof loadCompletedTests === 'function') loadCompletedTests();
   showView('result');
 
   document.getElementById('result-test-title').textContent = result.testTitle;
@@ -2169,14 +2090,14 @@ function renderReviewList(container = document.getElementById('review-list-conta
     const imageHtml = cleanImg ? `
       <div class="mb-5 text-center">
         <div class="inline-block p-1.5 bg-slate-50 border border-slate-200/90 rounded-2xl shadow-2xs">
-          <img src="${cleanImg}" class="max-h-72 rounded-xl object-contain mx-auto" alt="TOEIC Question Photo">
+          <img src="${escapeAnswer(cleanImg)}" class="max-h-72 rounded-xl object-contain mx-auto" alt="TOEIC Question Photo">
         </div>
       </div>
     ` : '';
 
     const audioHtml = cleanAudio ? `
       <div class="mb-5 bg-slate-50/90 p-3 rounded-2xl border border-slate-200">
-        <audio controls src="${cleanAudio}" class="w-full h-8"></audio>
+        <audio controls src="${escapeAnswer(cleanAudio)}" class="w-full h-8"></audio>
       </div>
     ` : '';
 
@@ -2213,7 +2134,7 @@ function renderReviewList(container = document.getElementById('review-list-conta
         tagHtml = '<span class="text-xs font-black text-rose-700 bg-rose-100/90 px-2.5 py-1 rounded-xl flex items-center gap-1">✕ Bạn chọn</span>';
       }
 
-      const displayLabel = isAudioOnly ? `(${letter})` : `<strong class="font-black mr-2 text-slate-900">(${letter})</strong> ${text}`;
+      const displayLabel = isAudioOnly ? `(${letter})` : `<strong class="font-black mr-2 text-slate-900">(${letter})</strong> ${escapeAnswer(text)}`;
 
       return `
         <div class="p-3.5 sm:p-4 rounded-2xl border text-sm flex items-center justify-between transition ${cardStyle}">
@@ -2630,16 +2551,17 @@ function renderCurrentQuizQuestion() {
 
   // Audio player setup
   setupQuizAudioPlayer(q.audioUrl);
+  clearTimeout(window._quizAudioAutoTimer);
   if (flashcardActiveMode === 'quiz' && getVocabSettings().autoPronounce && q.audioUrl) {
-    setTimeout(() => {
-      if (flashcardActiveMode === 'quiz') {
+    window._quizAudioAutoTimer = setTimeout(() => {
+      if (flashcardActiveMode === 'quiz' && !document.getElementById('view-flashcard')?.classList.contains('hidden')) {
         const audioEl = document.getElementById('quiz-audio-element');
         const playIcon = document.getElementById('quiz-play-icon');
         if (audioEl && audioEl.src) {
           audioEl.currentTime = 0;
           audioEl.play().then(() => {
             if (playIcon) playIcon.setAttribute('data-lucide', 'pause');
-            if (window.lucide) lucide.createIcons();
+            if (window.lucide && playIcon?.parentElement) lucide.createIcons({ root: playIcon.parentElement });
           }).catch(err => console.log('Quiz audio autoplay prevented:', err));
         }
       }
@@ -3285,9 +3207,10 @@ function renderCurrentFlashcard() {
   if (audioEl) {
     audioEl.src = card.audioUrl || '';
     audioEl.load();
+    clearTimeout(window._fcAudioAutoTimer);
     if (flashcardActiveMode === 'study' && getVocabSettings().autoPronounce && card.audioUrl) {
-      setTimeout(() => {
-        if (flashcardActiveMode === 'study') {
+      window._fcAudioAutoTimer = setTimeout(() => {
+        if (flashcardActiveMode === 'study' && !document.getElementById('view-flashcard')?.classList.contains('hidden')) {
           playFlashcardAudio();
         }
       }, 150);
@@ -3927,24 +3850,23 @@ function openStreakModal() {
   const today = getLocalDateString();
   const isTodayActive = (data.lastActiveDate === today);
 
-  // Calculate current week days (Monday -> Sunday)
-  const now = new Date();
-  const currentDayOfWeek = now.getDay(); // 0 is Sun, 1 is Mon...
-  const distanceToMonday = (currentDayOfWeek + 6) % 7;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - distanceToMonday);
+  // Calculate current week days (Monday -> Sunday) in Vietnam time
+  const todayUtc = new Date(today + 'T00:00:00Z');
+  const distanceToMonday = (todayUtc.getUTCDay() + 6) % 7;
+  const monday = new Date(todayUtc);
+  monday.setUTCDate(todayUtc.getUTCDate() - distanceToMonday);
 
   const dayNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   let weekDaysHtml = '';
 
   for (let i = 0; i < 7; i++) {
     const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    const dateStr = getLocalDateString(d);
-    const dayNum = d.getDate();
+    d.setUTCDate(monday.getUTCDate() + i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const dayNum = d.getUTCDate();
     const isToday = (dateStr === today);
     const hasLearned = Array.isArray(data.history) && data.history.includes(dateStr);
-    const isFuture = (d > now && !isToday);
+    const isFuture = (dateStr > today);
 
     let dayBadge = '';
     let dayBorder = isToday ? 'border-2 border-orange-500 bg-orange-50/50 shadow-xs' : 'border border-slate-200 bg-white';
@@ -4646,6 +4568,12 @@ function renderCategoryBreakdown(data, today) {
     }
   ];
 
+  const existingTimeNodes = catEl.querySelectorAll('[data-cat-time]');
+  if (existingTimeNodes.length === cats.length) {
+    cats.forEach((c, idx) => { existingTimeNodes[idx].textContent = formatStudyTime(c.seconds); });
+    return;
+  }
+
   catEl.innerHTML = cats.map(c => `
     <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-indigo-200 transition flex items-center justify-between gap-3 group">
       <div class="flex items-center gap-3">
@@ -4658,12 +4586,12 @@ function renderCategoryBreakdown(data, today) {
         </div>
       </div>
       <div class="text-right flex-shrink-0">
-        <div class="text-sm font-black text-slate-800">${formatStudyTime(c.seconds)}</div>
+        <div data-cat-time="${c.key}" class="text-sm font-black text-slate-800">${formatStudyTime(c.seconds)}</div>
         <button onclick="${c.action}" class="text-[10px] font-black text-[#5648ee] hover:underline cursor-pointer mt-0.5 block">Vào học →</button>
       </div>
     </div>
   `).join('');
-  if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons({ root: catEl });
 }
 
 function renderDashboardView() {
@@ -4672,13 +4600,13 @@ function renderDashboardView() {
   const today = getLocalDateString();
   const isTodayActive = (streakData.lastActiveDate === today);
 
-  // 1. Date Quote
+  // 1. Date Quote (Vietnam time)
   const quoteEl = document.getElementById('dashboard-date-quote');
   if (quoteEl) {
-    const now = new Date();
+    const vnNow = new Date(today + 'T00:00:00Z');
     const dayNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-    const dayName = dayNames[now.getDay()];
-    const dateFormatted = `${dayName}, ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    const dayName = dayNames[vnNow.getUTCDay()];
+    const dateFormatted = `${dayName}, ${String(vnNow.getUTCDate()).padStart(2, '0')}/${String(vnNow.getUTCMonth() + 1).padStart(2, '0')}/${vnNow.getUTCFullYear()}`;
     quoteEl.textContent = `${dateFormatted} • Bắt đầu hôm nay — chỉ vài phút mỗi ngày là đủ tạo thói quen.`;
   }
 
@@ -5203,6 +5131,7 @@ async function initAuth() {
 }
 
 function updateAuthUI() {
+  document.body?.classList?.toggle('is-guest', !currentAuthUser);
   const loginBtn = document.getElementById('header-login-btn');
   const avatarEl = document.getElementById('header-user-avatar');
   const dbGreetingEl = document.getElementById('db-greeting-name');
@@ -5253,6 +5182,7 @@ function updateAuthUI() {
     }
     otherAvatars.forEach(el => el.classList.add('hidden'));
   }
+  if (typeof loadCompletedTests === 'function') loadCompletedTests();
   if (window.lucide) lucide.createIcons();
 }
 
@@ -5854,7 +5784,6 @@ function renderSettingsView() {
   `;
   Preferences.mount(container,u);
   Portal.profile();
-  if (window.lucide) lucide.createIcons();
 }
 function showSettingsMessage(msg, ok = true) {
   const el = document.getElementById('settings-msg');

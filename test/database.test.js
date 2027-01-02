@@ -10,7 +10,7 @@ test('Import JSON once and keep newer data through a PostgreSQL restart', async 
   const save = (name, data) => fs.writeFileSync(path.join(dir,name+'.json'),JSON.stringify(data));
   const users = [{id:'original',username:'learner',createdAt:'2026-12-01'}];
   save('users',users);
-  save('sessions',{sample:{userId:'original',createdAt:'2026-12-01'}});
+  save('sessions',{sample:{userId:'original',createdAt:new Date().toISOString()}});
   save('user_progress_original',{history:[{id:'legacy'}],wrongVocab:[{word:'sample'}]});
   let db;
   try {

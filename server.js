@@ -32,12 +32,16 @@ if(require.main===module) ready.then(()=>{
 });
 app.locals.ready = ready;
 app.locals.closeDatabase = async () => { await ready; await db.close(); };
-app.use('/api', async (req, res, next) => { await ready; next(); });
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  await ready;
+  next();
+});
 app.disable('x-powered-by');
 if (process.env.RENDER==='true') app.set('trust proxy',1);
 app.use(require('compression')());
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '512kb' }));
 require('./lib/auth-limit').protect(app);
 app.get('/icons-0.468.0.js',(req,res)=>res.sendFile(path.join(__dirname,'node_modules/lucide/dist/umd/lucide.min.js'),{maxAge:'365d',immutable:true}));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -141,16 +145,27 @@ function catalogResponse(json) {
 app.get('/api/tests', catalogResponse(catalog.testsJSON));
 app.get('/api/practice', catalogResponse(catalog.summaryJSON));
 
-async function loadTopic(id,original=false) {
+const topicCache = new Map();
+async function loadTopic(id,original=false,includeUnpublished=false) {
   if(catalog.exams.get(id)?.custom){
-    const data=await operations.content(db,id);
+    const data=await operations.content(db,id,includeUnpublished);
+    if(!data) return null;
     return original?data:operations.apply(db,id,data);
   }
-  const raw = await fs.promises.readFile(path.join(DATA_DIR, id + '.json'), 'utf8');
-  const data = JSON.parse(raw.replaceAll('storage.googleapis.com//', 'storage.googleapis.com/')
-    .replaceAll('": "estudyme/', '": "https://storage.googleapis.com/estudyme/'));
+  let base = topicCache.get(id);
+  if (base) {
+    topicCache.delete(id);
+    topicCache.set(id, base);
+  } else {
+    const raw = await fs.promises.readFile(path.join(DATA_DIR, id + '.json'), 'utf8');
+    base = JSON.parse(raw.replaceAll('storage.googleapis.com//', 'storage.googleapis.com/')
+      .replaceAll('": "estudyme/', '": "https://storage.googleapis.com/estudyme/'));
+    if(!catalog.vocabulary.has(id)&&!base.flashcards) prepareExam(base,catalog.exams.get(id));
+    if (topicCache.size >= 40) topicCache.delete(topicCache.keys().next().value);
+    topicCache.set(id, base);
+  }
+  const data = structuredClone(base);
   if(catalog.vocabulary.has(id)||data.flashcards) return data;
-  prepareExam(data,catalog.exams.get(id));
   return original?data:operations.apply(db,id,data);
 }
 
@@ -175,9 +190,14 @@ app.get('/api/test/:id', async (req, res) => {
   if (!/^[a-f0-9]{24}$/i.test(id)) return res.status(404).json({ error: 'Không tìm thấy đề.' });
   try {
     const data = await loadTopic(id);
+    if (!data) return res.status(404).json({ error: 'Không tìm thấy đề.' });
     return res.json({ source: 'cache', ...data });
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
+  }
+
+  if (!catalog.exams.has(id) && !catalog.vocabulary.has(id)) {
+    return res.status(404).json({ error: 'Không tìm thấy đề.' });
   }
 
   // Not cached yet: fetch live from EstudyMe backend and cache
@@ -185,6 +205,7 @@ app.get('/api/test/:id', async (req, res) => {
     console.log(`On-demand crawling test: ${id}...`);
     const resp = await fetch('https://v2.estudyme.com/api/get-card-by-topic-id', {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
       headers: {
         'Content-Type': 'application/json',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -225,12 +246,14 @@ app.get('/api/topic/:id', async (req, res) => {
   // Fallback to upstream API
   const resp = await fetch('https://v2.estudyme.com/api/get-topic-by-id', {
     method: 'POST',
+    signal: AbortSignal.timeout(10000),
     headers: {
       'Content-Type': 'application/json',
       'User-Agent': 'Mozilla/5.0'
     },
     body: JSON.stringify({ topicId: id })
   });
+  if (!resp.ok) return res.status(resp.status).json({ error: 'Không tải được nội dung bài học.' });
   const data = await resp.json();
   res.json(data);
 });
@@ -256,7 +279,7 @@ app.post('/api/submit', async (req, res) => {
   const resultRecord = {
     id: crypto.randomUUID(),
     testId,
-    testTitle: testTitle || catalog.exams.get(testId)?.name || testData.title,
+    testTitle: String(testTitle || catalog.exams.get(testId)?.name || testData.title || '').slice(0, 200),
     date: new Date().toISOString(),
     totalQuestions: testData.totalQuestions,
     timeSpentSeconds: Math.max(0, Math.floor(Number(timeSpentSeconds) || 0)),
@@ -338,7 +361,7 @@ async function changeList(session, field, update) {
     progress[field] = list;
     return list;
   });
-  if (session.username === 'hieumihi04') {
+  if (operations.isAdmin(session.userId)) {
     writeJson(path.join(stateDir, field === 'history' ? 'history.json' : 'wrong_vocab.json'), items);
   }
   return items;
@@ -351,21 +374,26 @@ app.post('/api/history/activity', async (req, res) => {
     return res.status(401).json({ error: 'Chưa đăng nhập.' });
   }
 
-  const { type, title, subtitle, badge, score, accuracy, details } = req.body;
-  if (!title) {
+  const { type, title, subtitle, badge, score, accuracy, details } = req.body || {};
+  const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 200) : '';
+  if (!cleanTitle) {
     return res.status(400).json({ error: 'Title is required' });
+  }
+  const safeDetails = details && typeof details === 'object' && !Array.isArray(details) ? details : {};
+  if (JSON.stringify(safeDetails).length > 8192) {
+    return res.status(400).json({ error: 'Details payload too large' });
   }
 
   const activityRecord = {
     id: Date.now().toString(),
-    type: type || 'activity', // 'vocabulary' | 'grammar' | 'practice' | 'test'
-    title,
-    subtitle: subtitle || '',
-    badge: badge || (type === 'vocabulary' ? 'Từ vựng' : type === 'grammar' ? 'Ngữ pháp' : 'Hoạt động'),
+    type: typeof type === 'string' ? type.slice(0, 32) : 'activity', // 'vocabulary' | 'grammar' | 'practice' | 'test'
+    title: cleanTitle,
+    subtitle: typeof subtitle === 'string' ? subtitle.slice(0, 300) : '',
+    badge: typeof badge === 'string' && badge.trim() ? badge.slice(0, 60) : (type === 'vocabulary' ? 'Từ vựng' : type === 'grammar' ? 'Ngữ pháp' : 'Hoạt động'),
     score: score !== undefined ? score : null,
-    accuracy: typeof accuracy === 'number' ? accuracy : null,
+    accuracy: typeof accuracy === 'number' && Number.isFinite(accuracy) ? accuracy : null,
     date: new Date().toISOString(),
-    details: details || {}
+    details: safeDetails
   };
 
   await changeList(session, 'history', history => {
@@ -455,21 +483,23 @@ app.post('/api/wrong-vocab/add', async (req, res) => {
   const dueDate = getVnDateOffsetStr(1);
   const list = await changeList(session, 'wrongVocab', list => {
 
-    incoming.forEach(c => {
+    incoming.slice(0, 100).forEach(c => {
       if (!c || !c.word) return;
-      const wordKey = String(c.word).trim().toLowerCase();
+      const wordText = String(c.word).trim().slice(0, 120);
+      if (!wordText) return;
+      const wordKey = wordText.toLowerCase();
       const idx = list.findIndex(x => (x.id && c.id && x.id === c.id) || (x.word && x.word.toLowerCase() === wordKey));
       const entry = {
-        id: c.id || wordKey,
-        word: c.word,
-        phonetic: c.phonetic || '',
-        meaningVi: c.meaningVi || '',
-        audioUrl: c.audioUrl || '',
-        imageUrl: c.imageUrl || '',
-        exampleEn: c.exampleEn || '',
-        exampleVi: c.exampleVi || '',
-        topicId: c.topicId || '',
-        topicName: c.topicName || '',
+        id: String(c.id || wordKey).slice(0, 120),
+        word: wordText,
+        phonetic: String(c.phonetic || '').slice(0, 120),
+        meaningVi: String(c.meaningVi || '').slice(0, 400),
+        audioUrl: String(c.audioUrl || '').slice(0, 500),
+        imageUrl: String(c.imageUrl || '').slice(0, 500),
+        exampleEn: String(c.exampleEn || '').slice(0, 500),
+        exampleVi: String(c.exampleVi || '').slice(0, 500),
+        topicId: String(c.topicId || '').slice(0, 80),
+        topicName: String(c.topicName || '').slice(0, 160),
         stage: 0,
         wrongDate: today,
         reviewDueDate: dueDate,
@@ -482,6 +512,7 @@ app.post('/api/wrong-vocab/add', async (req, res) => {
         list.unshift(entry);
       }
     });
+    if (list.length > 2000) list.splice(2000);
 
   });
   res.json({ success: true, items: list, today });
@@ -711,8 +742,10 @@ app.post('/api/auth/change-password', async (req, res) => {
   const { salt, hash } = await hashPassword(newPass);
   user.salt = salt;
   user.passwordHash = hash;
+  const currentToken = getAuthTokenFromReq(req);
   await db.transaction(async tx => {
     await tx.query('SELECT id FROM mihi_users WHERE id=$1 FOR UPDATE',[user.id]);
+    await tx.query('DELETE FROM mihi_sessions WHERE user_id=$1 AND token<>$2',[user.id,currentToken]);
     await tx.query('DELETE FROM mihi_backup_codes WHERE user_id=$1',[user.id]);
     await tx.query('DELETE FROM mihi_resets WHERE user_id=$1',[user.id]);
     await tx.query('DELETE FROM mihi_reset_codes WHERE user_id=$1',[user.id]);
@@ -750,7 +783,9 @@ app.post('/api/auth/google', async (req, res) => {
       return res.status(400).json({ error: 'Chưa cấu hình GOOGLE_CLIENT_ID trên máy chủ.' });
     }
 
-    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
+      signal: AbortSignal.timeout(10000)
+    });
     if (!verifyRes.ok) {
       return res.status(401).json({ error: 'Mã xác thực Google không hợp lệ hoặc đã hết hạn.' });
     }
@@ -767,6 +802,9 @@ app.post('/api/auth/google', async (req, res) => {
     if (user) {
       if(user.suspended) return res.status(403).json({error:'Tài khoản đang tạm khóa.'});
       if(user.googleId && user.googleId!==payload.sub) return res.status(403).json({error:'Tài khoản Google không khớp.'});
+      if(!user.googleId && user.passwordHash) {
+        return res.status(409).json({error:'Email này đã được đăng ký bằng mật khẩu. Vui lòng đăng nhập bằng tên đăng nhập/email và mật khẩu.'});
+      }
       let changed = false;
       if (!user.googleId) {
         user.googleId = payload.sub;
@@ -824,30 +862,38 @@ app.post('/api/auth/google', async (req, res) => {
 });
 
 // Per-user Learning Progress Sync (Streak, Study Time, Wrong Vocab, Flashcard Status)
+function clampSeconds(n, max = 86400) {
+  const num = Number(n);
+  return Number.isFinite(num) && num > 0 ? Math.min(Math.floor(num), max) : 0;
+}
 function mergeStudyTimeObjects(a, b) {
+  const allowedFields = ['total','reading','listening','vocabulary','exam','grammar','general'];
   const res = {
-    totalSeconds: Math.max((a && a.totalSeconds) || 0, (b && b.totalSeconds) || 0),
+    totalSeconds: Math.max(clampSeconds(a?.totalSeconds, 1e9), clampSeconds(b?.totalSeconds, 1e9)),
     categories: { ...((a && a.categories) || {}) },
     daily: { ...((a && a.daily) || {}) }
   };
   if (b && b.categories) {
-    Object.keys(b.categories).forEach(k => {
-      res.categories[k] = Math.max(res.categories[k] || 0, b.categories[k] || 0);
-    });
+    for (const k of allowedFields) {
+      if (k === 'total' || b.categories[k] === undefined) continue;
+      res.categories[k] = Math.max(clampSeconds(res.categories[k], 1e9), clampSeconds(b.categories[k], 1e9));
+    }
   }
   if (b && b.daily) {
     Object.keys(b.daily).forEach(day => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
       const curD = res.daily[day] || {};
       const incD = b.daily[day] || {};
       const mergedDay = { ...curD };
-      Object.keys(incD).forEach(k => {
-        mergedDay[k] = Math.max(mergedDay[k] || 0, incD[k] || 0);
-      });
+      for (const k of allowedFields) {
+        if (incD[k] === undefined) continue;
+        mergedDay[k] = Math.max(clampSeconds(mergedDay[k], 86400), clampSeconds(incD[k], 86400));
+      }
       res.daily[day] = mergedDay;
     });
   }
   // A daily-only sync must also contribute to the lifetime total.
-  const sum = field => Object.values(res.daily).reduce((n,d)=>n+(Number(d?.[field])||0),0);
+  const sum = field => Object.values(res.daily).reduce((n,d)=>n+clampSeconds(d?.[field], 86400),0);
   res.totalSeconds=Math.max(res.totalSeconds,sum('total'));
   for (const field of ['reading','listening','vocabulary','exam','grammar','general'])
     res.categories[field]=Math.max(res.categories[field]||0,sum(field));
@@ -860,7 +906,8 @@ function mergeCards(existing={},incoming={}) {
     try { return Number(JSON.parse(value)?.updated)||0; } catch { return 0; }
   }
   for (const [key,value] of Object.entries(incoming||{})) {
-    if (!/^mihi_(fc|flashcard)_/.test(key) || typeof value!=='string') continue;
+    if (!/^mihi_(fc|flashcard)_/.test(key) || typeof value!=='string' || value.length > 4096) continue;
+    if (!Object.prototype.hasOwnProperty.call(merged, key) && Object.keys(merged).length >= 200) continue;
     if (key.startsWith('mihi_fc_v2_') && updated(merged[key])>updated(value)) continue;
     merged[key]=value;
   }
@@ -902,8 +949,11 @@ app.post(['/api/auth/progress', '/api/study-time/sync', '/api/streak/sync'], asy
   let incoming = req.body || {};
   if (req.path === '/api/study-time/sync') {
     const { date, seconds, categories } = incoming;
-    if (!date) return res.status(400).json({ error: 'Thiếu ngày học.' });
-    incoming = { studyTime: { daily: { [date]: { ...categories, total: seconds } } } };
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return res.status(400).json({ error: 'Ngày học không hợp lệ.' });
+    }
+    const cleanSeconds = clampSeconds(seconds, 86400);
+    incoming = { studyTime: { daily: { [date]: { ...(categories && typeof categories === 'object' ? categories : {}), total: cleanSeconds } } } };
   } else if (req.path === '/api/streak/sync') {
     incoming = { streak: incoming };
   }
@@ -931,7 +981,7 @@ app.post(['/api/auth/progress', '/api/study-time/sync', '/api/streak/sync'], asy
   });
 
   const { streak: mergedStreak, studyTime: mergedStudyTime } = merged;
-  if (session.username === 'hieumihi04') syncOwnerMirrors(merged);
+  if (operations.isAdmin(session.userId)) syncOwnerMirrors(merged);
   if (req.path === '/api/study-time/sync') {
     return res.json({ success: true, date: req.body.date, totalSeconds: mergedStudyTime.daily[req.body.date].total });
   }
@@ -947,12 +997,13 @@ telegramService.routes(app,getSessionFromReq);
 const community=require('./lib/community');
 community.routes(app,()=>db,getSessionFromReq,telegram);
 app.locals.weeklyReports=(now,send)=>community.dispatch(db,telegram,now,send);
-telegram.setOwnerLookup(()=>db.find('hieumihi04',null));
+telegram.setOwnerLookup(()=>operations.ownerId() ? db.user(operations.ownerId()) : null);
 
 // Health check endpoint for external ping / keep-alive
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
+    dbReady: Boolean(db),
     app: 'MiHi TOEIC',
     time: new Date().toISOString(),
     vietnamTime: telegram.getVietnamDate().toISOString()
@@ -963,13 +1014,13 @@ app.get('/api/health', (req, res) => {
 app.use(['/api/telegram/status','/api/telegram/config','/api/telegram/test'],async(req,res,next)=>{
   const session=await getSessionFromReq(req);
   if (!session) return res.sendStatus(401);
-  if (session.username!=='hieumihi04') return res.sendStatus(403);
+  if (!operations.isAdmin(session.userId)) return res.sendStatus(403);
   req.sessionOwner=session.userId;
   res.set('Cache-Control','no-store');
   next();
 });
 app.use(['/api/push/cron'],async(req,res,next)=>{
-  if ((req.query.force || req.query.type) && (await getSessionFromReq(req))?.username!=='hieumihi04')
+  if ((req.query.force || req.query.type) && !operations.isAdmin((await getSessionFromReq(req))?.userId))
     return res.sendStatus(403);
   next();
 });
@@ -1000,11 +1051,26 @@ app.use(['/api/push/subscribe','/api/push/test','/api/push/unsubscribe'],async(r
   req.learner=session.userId;
   next();
 });
+function isAllowedPushEndpoint(endpoint) {
+  if (typeof endpoint !== 'string' || endpoint.length > 2048) return false;
+  try {
+    const u = new URL(endpoint);
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    if (h === 'fcm.googleapis.com' || h === 'android.googleapis.com' || h === 'updates.push.services.mozilla.com' || h === 'web.push.apple.com') return true;
+    if (h.endsWith('.notify.windows.com') || h.endsWith('.push.apple.com') || h.endsWith('.push.services.mozilla.com')) return true;
+    if (process.env.MIHI_DB_MEMORY === '1' && h.endsWith('.example.invalid')) return true;
+    return false;
+  } catch { return false; }
+}
+const pushTestLimit = require('./lib/auth-limit').limiter(5);
+
 app.post('/api/push/subscribe', async (req,res)=>{
   const {endpoint,keys,settings}=req.body||{};
-  if(typeof endpoint!=='string'||!/^https:\/\//.test(endpoint)||!keys?.auth||!keys.p256dh)
+  if(!isAllowedPushEndpoint(endpoint)||typeof keys?.auth!=='string'||typeof keys?.p256dh!=='string'||
+    !keys.auth||!keys.p256dh||keys.auth.length>512||keys.p256dh.length>512)
     return res.status(400).json({error:'Thiếu thông tin thiết bị.'});
-  await pushService.saveSubscription({endpoint,keys,userId:req.learner,settings:pushService.preferences(settings||{})});
+  await pushService.saveSubscription({endpoint,keys:{auth:keys.auth,p256dh:keys.p256dh},userId:req.learner,settings:pushService.preferences(settings||{})});
   res.json({success:true});
 });
 app.post('/api/push/unsubscribe',async(req,res)=>{
@@ -1015,6 +1081,7 @@ app.post('/api/push/unsubscribe',async(req,res)=>{
 
 app.post('/api/push/test', async (req, res) => {
   try {
+    if (!pushTestLimit(req.learner)) return res.status(429).json({ error: 'Thử gửi quá nhiều lần. Vui lòng thử lại sau 10 phút.' });
     const sub=pushService.getSubscriptions().find(s=>s.userId===req.learner && s.endpoint===req.body?.subscription?.endpoint);
     if(!sub) return res.status(400).json({error:'Thiết bị này chưa đăng ký thông báo.'});
 

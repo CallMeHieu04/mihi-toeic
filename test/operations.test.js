@@ -120,8 +120,12 @@ test('Admin, publication, reports, restored backups and AI caps',async t=>{
   const {PGlite}=require('@electric-sql/pglite');
   const zlib=require('node:zlib');
   const legacy=JSON.parse(zlib.gunzipSync(bytes));
-  assert.equal(legacy.format,3);
+  assert.equal(legacy.format,4);
   assert.equal(legacy.data.mihi_telegram_links,undefined);
+  assert.ok(Array.isArray(legacy.data.mihi_backup_codes));
+  legacy.format=3;
+  delete legacy.data.mihi_backup_codes;
+  await require('../lib/backups').verify(zlib.gzipSync(JSON.stringify(legacy)),db);
   legacy.format=2;
   delete legacy.data.mihi_telegram;
   await require('../lib/backups').verify(zlib.gzipSync(JSON.stringify(legacy)),db);

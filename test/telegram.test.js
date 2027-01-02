@@ -25,7 +25,7 @@ test('Personal settings validate times, distinguish goals and stop once finished
 test('Telegram private pairing, identity, weekly delivery, persistent schedule and snooze',async t=>{
   const db=await openDatabase('',null,true);
   t.after(()=>db.close());
-  for(const id of ['old','a','b']) await db.addUser({id,username:id==='old'?'hieumihi04':id,fullName:id==='a'?'An & <Vy>':id,createdAt:'2026-12-27'});
+  for(const id of ['old','a','b']) await db.addUser({id,username:id==='old'?'hieumihi04':id,siteOwner:id==='old',fullName:id==='a'?'An & <Vy>':id,createdAt:'2026-12-27'});
   const sent=[],callbacks=[];
   const bot={
     getTelegramConfig:()=>({botToken:'fake',chatId:'101',morningTime:'09:10',enabled:false,lastMorningNotifiedDate:'2026-12-27'}),

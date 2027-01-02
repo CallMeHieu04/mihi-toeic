@@ -1,3 +1,104 @@
+// Normalize known source-data typos/casing for UI display without mutating data files
+function formatDisplayTitle(text = '') {
+  return String(text)
+    .replace(/EXCERCISES/g, 'EXERCISES')
+    .replace(/Đoạn Hiểu/g, 'Đọc Hiểu')
+    .replace(/Phần 4: Bài nói ngắn/g, 'Phần 4: Bài Nói Ngắn')
+    .replace(/^Bài nói ngắn$/, 'Bài Nói Ngắn');
+}
+
+function normalizeSearchText(text = '') {
+  return String(text)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .trim();
+}
+
+const completedTestsMap = new Map();
+const catalogFilter = { simulation: 'all', fulltest: 'all', minitest: 'all' };
+let completedTestsTicket = 0;
+
+async function loadCompletedTests() {
+  const token = typeof getAuthToken === 'function' ? getAuthToken() : null;
+  const ticket = ++completedTestsTicket;
+  if (!token) {
+    completedTestsMap.clear();
+    refreshRenderedTestGrids();
+    return;
+  }
+  try {
+    const resp = await fetch('/api/history', { headers: { Authorization: 'Bearer ' + token } });
+    if (!resp.ok || ticket !== completedTestsTicket) return;
+    const rows = await resp.json();
+    if (!Array.isArray(rows) || ticket !== completedTestsTicket) return;
+    completedTestsMap.clear();
+    for (const h of rows) {
+      if (h.type !== 'test' || !h.testId) continue;
+      const prev = completedTestsMap.get(h.testId);
+      const score = Number.isFinite(h.score) && !h.practice ? h.score : null;
+      const accuracy = Number.isFinite(h.accuracy) ? h.accuracy : null;
+      if (!prev) {
+        completedTestsMap.set(h.testId, { score, accuracy, count: 1 });
+      } else {
+        prev.count += 1;
+        if (score !== null && (prev.score === null || score > prev.score)) prev.score = score;
+        if (accuracy !== null && (prev.accuracy === null || accuracy > prev.accuracy)) prev.accuracy = accuracy;
+      }
+    }
+    refreshRenderedTestGrids();
+  } catch {}
+}
+
+function refreshRenderedTestGrids() {
+  if (renderedCatalogs.has('simulation')) renderSimulationGrid();
+  if (renderedCatalogs.has('fulltest')) renderFullTestsGrid();
+  if (renderedCatalogs.has('minitest')) renderMiniTestsGrid();
+}
+
+function renderDoneBadge(testId, isScored = true) {
+  const info = completedTestsMap.get(testId);
+  if (!info) return '';
+  const detail = isScored && info.score !== null ? `${info.score}đ`
+    : info.accuracy !== null ? `${info.accuracy}%` : '';
+  return `<span class="catalog-done-badge">✓ Đã làm${detail ? ' · ' + detail : ''}</span>`;
+}
+
+function setCatalogFilter(tab, mode) {
+  catalogFilter[tab] = mode;
+  document.querySelectorAll(`.catalog-filter-group[data-filter-tab="${tab}"] .catalog-filter-btn`).forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  if (tab === 'simulation') renderSimulationGrid();
+  else if (tab === 'fulltest') renderFullTestsGrid();
+  else if (tab === 'minitest') renderMiniTestsGrid();
+}
+
+function filterGrammarGrid(query) {
+  const q = normalizeSearchText(query);
+  const cards = document.querySelectorAll('#grammar-grid > [data-search]');
+  let visible = 0;
+  cards.forEach(card => {
+    const match = !q || card.dataset.search.includes(q);
+    card.classList.toggle('hidden', !match);
+    if (match) visible++;
+  });
+  document.getElementById('grammar-search-empty')?.classList.toggle('hidden', visible > 0 || cards.length === 0);
+}
+
+function filterVocabularyGrid(query) {
+  const q = normalizeSearchText(query);
+  const cards = document.querySelectorAll('#vocab-topics-content > [data-search]');
+  let visible = 0;
+  cards.forEach(card => {
+    const match = !q || card.dataset.search.includes(q);
+    card.classList.toggle('hidden', !match);
+    if (match) visible++;
+  });
+  document.getElementById('vocab-search-empty')?.classList.toggle('hidden', visible > 0 || cards.length === 0);
+}
+
 // Load summary metadata from API
 async function loadInitialData() {
   try {
@@ -46,7 +147,12 @@ function switchTab(tabId, scrollToSection = false) {
 
   const btn = document.getElementById(`tab-btn-${tabId}`);
   const content = document.getElementById(`tab-${tabId}`);
-  if (btn) btn.classList.add('active');
+  if (btn) {
+    btn.classList.add('active');
+    if (btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+      btn.scrollIntoView({ behavior: Motion.behavior(), block: 'nearest', inline: 'center' });
+    }
+  }
   if (content) content.classList.remove('hidden');
   renderCatalogTab(tabId);
   if(tabId==='practice') Portal.published();
@@ -71,20 +177,29 @@ function renderSimulationGrid() {
   const countBadge = document.getElementById('simulation-count');
   if (!container) return;
 
-  const tests = testsSummary.full_tests || [];
+  const allTests = testsSummary.full_tests || [];
+  const tests = catalogFilter.simulation === 'todo' ? allTests.filter(t => !completedTestsMap.has(t.id)) : allTests;
   if (countBadge) countBadge.textContent = `${tests.length} đề thi mô phỏng`;
+
+  if (!tests.length) {
+    container.innerHTML = '<div class="col-span-full text-center text-sm text-slate-500 py-10 bg-white rounded-3xl border border-slate-200">Bạn đã hoàn thành tất cả đề thi mô phỏng!</div>';
+    return;
+  }
 
   container.innerHTML = tests.map((t, idx) => `
     <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl border border-slate-200 transition-all flex flex-col justify-between group">
       <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-50 text-[#5648ee]">
-            Mô phỏng máy tính
-          </span>
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-50 text-[#5648ee]">
+              Mô phỏng máy tính
+            </span>
+            ${renderDoneBadge(t.id, true)}
+          </div>
           <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
         </div>
         <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-[#5648ee] transition mb-3">
-          ${t.name}
+          ${escapeAnswer(t.name)}
         </h3>
         <p class="text-xs text-slate-500 mb-4 leading-relaxed">
           Đầy đủ 7 Part (200 câu hỏi), thời gian 120 phút. Trải nghiệm giao diện thi thật trên máy tính chuẩn ETS TOEIC.
@@ -96,14 +211,14 @@ function renderSimulationGrid() {
         </div>
       </div>
       <div class="pt-4 border-t border-slate-100">
-        <button onclick="startSimulationTest('${t.id}', '${t.name.trim()}')" class="w-full py-3 px-4 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+        <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name.trim())}" onclick="startSimulationTest(this.dataset.id, this.dataset.title)" class="w-full py-3 px-4 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
           <i data-lucide="play" class="w-4 h-4 fill-current"></i> Bắt đầu thi mô phỏng
         </button>
       </div>
     </div>
   `).join('');
 
-  if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons({ root: container });
 }
 
 async function startSimulationTest(testId, testTitle) {
@@ -115,20 +230,29 @@ function renderFullTestsGrid() {
   const countBadge = document.getElementById('fulltest-count');
   if (!container) return;
 
-  const tests = testsSummary.full_tests || [];
+  const allTests = testsSummary.full_tests || [];
+  const tests = catalogFilter.fulltest === 'todo' ? allTests.filter(t => !completedTestsMap.has(t.id)) : allTests;
   if (countBadge) countBadge.textContent = `${tests.length} đề thi`;
+
+  if (!tests.length) {
+    container.innerHTML = '<div class="col-span-full text-center text-sm text-slate-500 py-10 bg-white rounded-3xl border border-slate-200">Bạn đã hoàn thành tất cả đề Full Test!</div>';
+    return;
+  }
 
   container.innerHTML = tests.map((t, idx) => `
     <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl border border-slate-200 transition-all flex flex-col justify-between group">
       <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 text-[#5648ee]">
-            Full Test
-          </span>
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-blue-50 text-[#5648ee]">
+              Full Test
+            </span>
+            ${renderDoneBadge(t.id, true)}
+          </div>
           <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
         </div>
         <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-[#5648ee] transition mb-3">
-          ${t.name}
+          ${escapeAnswer(t.name)}
         </h3>
         <div class="flex items-center gap-4 text-xs font-bold text-slate-500 mb-6">
           <span class="flex items-center gap-1.5"><i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i> ${t.questionsNum || 200} câu</span>
@@ -137,17 +261,17 @@ function renderFullTestsGrid() {
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-        <button onclick="startTest('${t.id}', '${t.name}', false)" class="py-2.5 px-4 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-1.5">
+        <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name)}" onclick="startTest(this.dataset.id, this.dataset.title, false)" class="py-2.5 px-4 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-1.5">
           <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Thi thử
         </button>
-        <button onclick="startTest('${t.id}', '${t.name}', true)" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+        <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name)}" onclick="startTest(this.dataset.id, this.dataset.title, true)" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Luyện tập
         </button>
       </div>
     </div>
   `).join('');
 
-  if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons({ root: container });
 }
 
 function renderMiniTestsGrid() {
@@ -155,20 +279,29 @@ function renderMiniTestsGrid() {
   const countBadge = document.getElementById('minitest-count');
   if (!container) return;
 
-  const tests = testsSummary.mini_tests || [];
+  const allTests = testsSummary.mini_tests || [];
+  const tests = catalogFilter.minitest === 'todo' ? allTests.filter(t => !completedTestsMap.has(t.id)) : allTests;
   if (countBadge) countBadge.textContent = `${tests.length} đề thi`;
+
+  if (!tests.length) {
+    container.innerHTML = '<div class="col-span-full text-center text-sm text-slate-500 py-10 bg-white rounded-3xl border border-slate-200">Bạn đã hoàn thành tất cả đề Mini Test!</div>';
+    return;
+  }
 
   container.innerHTML = tests.map((t, idx) => `
     <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-xl border border-slate-200 transition-all flex flex-col justify-between group">
       <div>
-        <div class="flex items-center justify-between mb-3">
-          <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-orange-50 text-orange-700">
-            Mini Test
-          </span>
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-orange-50 text-orange-700">
+              Mini Test
+            </span>
+            ${renderDoneBadge(t.id, true)}
+          </div>
           <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
         </div>
         <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-orange-600 transition mb-3">
-          ${t.name}
+          ${escapeAnswer(t.name)}
         </h3>
         <div class="flex items-center gap-4 text-xs font-bold text-slate-500 mb-6">
           <span class="flex items-center gap-1.5"><i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i> ${t.questionsNum || 100} câu</span>
@@ -177,17 +310,17 @@ function renderMiniTestsGrid() {
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-        <button onclick="startTest('${t.id}', '${t.name}', false)" class="py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/20 transition flex items-center justify-center gap-1.5">
+        <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name)}" onclick="startTest(this.dataset.id, this.dataset.title, false)" class="py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/20 transition flex items-center justify-center gap-1.5">
           <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Thi thử
         </button>
-        <button onclick="startTest('${t.id}', '${t.name}', true)" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+        <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name)}" onclick="startTest(this.dataset.id, this.dataset.title, true)" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
           <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Luyện tập
         </button>
       </div>
     </div>
   `).join('');
 
-  if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons({ root: container });
 }
 
 function renderPracticeGrid() {
@@ -199,6 +332,8 @@ function renderPracticeGrid() {
   container.innerHTML = parts.map(p => {
     const testsCount = p.testsCount || (p.tests && p.tests.length) || (p.subTopics && p.subTopics.length) || 25;
     const lessonsCount = p.lessonsCount || (p.lessons && p.lessons.length) || 4;
+    const partName = formatDisplayTitle(p.name);
+    const partBadge = formatDisplayTitle(p.badge || 'TOEIC');
 
     return `
       <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-slate-200 hover:border-indigo-300 hover:shadow-xl transition-all flex flex-col justify-between group">
@@ -208,10 +343,10 @@ function renderPracticeGrid() {
               ${p.partNumber ? `P${p.partNumber}` : (p.slug.split('-')[1]?.toUpperCase() || 'P')}
             </div>
             <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
-              ${p.badge || 'TOEIC'}
+              ${partBadge}
             </span>
           </div>
-          <h3 class="text-xl font-black text-slate-900 mb-2 group-hover:text-[#5648ee] transition">${p.name}</h3>
+          <h3 class="text-xl font-black text-slate-900 mb-2 group-hover:text-[#5648ee] transition">${partName}</h3>
           <p class="text-xs text-slate-500 leading-relaxed mb-5 line-clamp-2">${p.description}</p>
           <div class="flex items-center gap-2 text-xs font-bold text-slate-600 mb-5 bg-slate-50 p-3 rounded-2xl border border-slate-100">
             <span class="flex items-center gap-1 text-[#5648ee]"><i data-lucide="award" class="w-3.5 h-3.5"></i> ${testsCount} đề</span> •
@@ -238,27 +373,27 @@ function renderGrammarGrid() {
   container.innerHTML = topics.map((g, idx) => {
     const testCount = (g.tests && g.tests.length) || g.practiceCount || 4;
     const qCount = g.totalQuestions || (testCount * 20);
+    const topicName = formatDisplayTitle(g.name);
 
     return `
-      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 hover:shadow-xl hover:border-emerald-300 transition-all flex flex-col justify-between group">
+      <div data-search="${escapeAnswer(normalizeSearchText(topicName))}" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 hover:shadow-xl hover:border-emerald-300 transition-all flex flex-col justify-between group">
         <div>
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Chuyên đề ${idx + 1}</span>
-            <span class="text-xs font-bold text-slate-400">Ngữ pháp TOEIC</span>
+            <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
           </div>
-          <h4 class="font-extrabold text-lg text-slate-900 group-hover:text-emerald-700 transition mb-2">${g.name}</h4>
-          <p class="text-xs text-slate-500 line-clamp-2">Lý thuyết, quy tắc trọng tâm, cấu trúc câu và các bẫy thường gặp.</p>
+          <h4 class="font-extrabold text-base text-slate-900 group-hover:text-emerald-700 transition leading-tight mb-3">${escapeAnswer(topicName)}</h4>
 
-          <div class="flex items-center gap-2 text-xs font-bold text-slate-600 my-4 bg-emerald-50/70 p-2.5 rounded-2xl border border-emerald-100">
+          <div class="flex items-center gap-2 text-xs font-bold text-slate-600 mb-4 bg-emerald-50/70 p-2.5 rounded-2xl border border-emerald-100">
             <span class="flex items-center gap-1 text-emerald-700"><i data-lucide="award" class="w-3.5 h-3.5"></i> ${testCount} bài tập</span> •
             <span class="flex items-center gap-1 text-slate-600"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> ${qCount} câu hỏi</span>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-2 pt-4 border-t border-slate-100">
-          <button onclick="openLessonReader('${g.id}', '${g.name.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
+        <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+          <button data-id="${escapeAnswer(g.id)}" data-title="${escapeAnswer(topicName)}" onclick="openLessonReader(this.dataset.id, this.dataset.title)" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Lý thuyết
           </button>
-          <button onclick="openGrammarTopicModal('${g.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
+          <button data-id="${escapeAnswer(g.id)}" onclick="openGrammarTopicModal(this.dataset.id)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
             <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Luyện tập
           </button>
         </div>
@@ -266,7 +401,7 @@ function renderGrammarGrid() {
     `;
   }).join('');
 
-  if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons({ root: container });
 }
 
 function renderVocabularyGrid() {
@@ -294,28 +429,35 @@ function renderVocabularyGrid() {
         </div>
       </div>
 
+      <!-- Search bar for 48 Topics -->
+      <div id="vocab-search-bar" class="catalog-search-wrap mb-5">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <input id="vocab-search" type="search" aria-label="Tìm chủ đề từ vựng" placeholder="Tìm nhanh chủ đề từ vựng (vd: Contracts, Banking, Travel)..." oninput="filterVocabularyGrid(this.value)">
+      </div>
+
       <!-- 48 Topics Grid -->
       <div id="vocab-topics-content" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         ${byTopic.map((t, idx) => `
-          <div class="p-4 rounded-2xl bg-slate-50/80 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition flex flex-col justify-between group">
+          <div data-search="${escapeAnswer(normalizeSearchText(t.name))}" class="p-4 rounded-2xl bg-slate-50/80 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition flex flex-col justify-between group">
             <div>
               <div class="flex items-center justify-between text-[11px] font-black text-slate-400 mb-2">
                 <span>#${String(idx + 1).padStart(2, '0')}</span>
                 <span class="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">${t.questionsNum || 12} từ</span>
               </div>
-              <div class="font-extrabold text-base text-slate-900 group-hover:text-[#5648ee] transition mb-1">${t.name}</div>
+              <div class="font-extrabold text-base text-slate-900 group-hover:text-[#5648ee] transition mb-1">${escapeAnswer(t.name)}</div>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
-              <button onclick="startFlashcardSession('${t.id}', '${t.name.replace(/'/g, "\\'")}')" class="py-2.5 px-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs shadow-indigo-500/20" title="Lật thẻ xem nghĩa, phát âm & ví dụ">
+              <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name)}" onclick="startFlashcardSession(this.dataset.id, this.dataset.title)" class="py-2.5 px-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs shadow-indigo-500/20" title="Lật thẻ xem nghĩa, phát âm & ví dụ">
                 <i data-lucide="layers" class="w-3.5 h-3.5"></i> Flashcard
               </button>
-              <button onclick="startVocabQuizDirectly('${t.id}', '${t.name.replace(/'/g, "\\'")}')" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1" title="Làm bài kiểm tra từ vựng">
+              <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(t.name)}" onclick="startVocabQuizDirectly(this.dataset.id, this.dataset.title)" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1" title="Làm bài kiểm tra từ vựng">
                 <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#5648ee]"></i> Kiểm tra
               </button>
             </div>
           </div>
         `).join('')}
       </div>
+      <p id="vocab-search-empty" class="hidden text-center text-sm text-slate-500 py-8">Không tìm thấy chủ đề từ vựng phù hợp.</p>
 
       <!-- By Part Grid -->
       <div id="vocab-parts-content" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
@@ -323,14 +465,14 @@ function renderVocabularyGrid() {
           <div class="p-6 rounded-2xl bg-slate-50/80 hover:bg-orange-50/70 border border-slate-200 hover:border-orange-300 transition flex flex-col justify-between group">
             <div>
               <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-orange-100 text-orange-800 mb-3">Từ vựng TOEIC</span>
-              <div class="font-black text-xl text-slate-900 group-hover:text-orange-600 transition mb-2">${p.name}</div>
+              <div class="font-black text-xl text-slate-900 group-hover:text-orange-600 transition mb-2">${escapeAnswer(p.name)}</div>
               <div class="text-xs font-bold text-slate-500 mb-4">${p.questionsNum || 200} câu hỏi trắc nghiệm từ vựng chuyên sâu</div>
             </div>
             <div class="grid grid-cols-2 gap-3 mt-2">
-              <button onclick="startFlashcardSession('${p.id}', 'Từ vựng ${p.name.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-105 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs">
+              <button data-id="${escapeAnswer(p.id)}" data-title="${escapeAnswer('Từ vựng ' + p.name)}" onclick="startFlashcardSession(this.dataset.id, this.dataset.title)" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-105 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-xs">
                 <i data-lucide="layers" class="w-3.5 h-3.5"></i> Flashcard
               </button>
-              <button onclick="startVocabQuizDirectly('${p.id}', 'Từ vựng ${p.name.replace(/'/g, "\\'")}')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
+              <button data-id="${escapeAnswer(p.id)}" data-title="${escapeAnswer('Từ vựng ' + p.name)}" onclick="startVocabQuizDirectly(this.dataset.id, this.dataset.title)" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
                 <i data-lucide="check-square" class="w-3.5 h-3.5 text-orange-600"></i> Kiểm tra
               </button>
             </div>
@@ -340,7 +482,7 @@ function renderVocabularyGrid() {
     </div>
   `;
 
-  if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons({ root: container });
 }
 
 function switchVocabSubTab(tab) {
@@ -348,17 +490,22 @@ function switchVocabSubTab(tab) {
   const partsBtn = document.getElementById('vocab-tab-parts-btn');
   const topicsContent = document.getElementById('vocab-topics-content');
   const partsContent = document.getElementById('vocab-parts-content');
+  const searchBar = document.getElementById('vocab-search-bar');
+  const searchEmpty = document.getElementById('vocab-search-empty');
 
   if (tab === 'topics') {
     if (topicsBtn) topicsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-[#5648ee] shadow-xs transition';
     if (partsBtn) partsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
     if (topicsContent) topicsContent.classList.remove('hidden');
     if (partsContent) partsContent.classList.add('hidden');
+    if (searchBar) searchBar.classList.remove('hidden');
   } else {
     if (partsBtn) partsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-[#ff7733] shadow-xs transition';
     if (topicsBtn) topicsBtn.className = 'px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
     if (partsContent) partsContent.classList.remove('hidden');
     if (topicsContent) topicsContent.classList.add('hidden');
+    if (searchBar) searchBar.classList.add('hidden');
+    if (searchEmpty) searchEmpty.classList.add('hidden');
   }
   if (window.lucide) lucide.createIcons();
 }
@@ -371,6 +518,8 @@ function openPracticeSubtopicsModal(partSlug) {
 
   const tests = part.tests || part.subTopics || [];
   const lessons = part.lessons || [];
+  const partName = formatDisplayTitle(part.name);
+  const partBadge = formatDisplayTitle(part.badge || 'TOEIC');
 
   const modalHtml = `
     <div id="practice-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
@@ -380,8 +529,8 @@ function openPracticeSubtopicsModal(partSlug) {
         <div class="flex items-center justify-between pb-4 border-b border-slate-100">
           <div>
             <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-50 text-[#5648ee]">${part.badge || 'TOEIC'}</span>
-              <h3 class="text-xl font-black text-slate-900">${part.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-50 text-[#5648ee]">${partBadge}</span>
+              <h3 class="text-xl font-black text-slate-900">${partName}</h3>
             </div>
             <p class="text-xs text-slate-500">${part.description}</p>
           </div>
@@ -407,19 +556,22 @@ function openPracticeSubtopicsModal(partSlug) {
           ${tests.map((t, idx) => `
             <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between group">
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-black text-[#5648ee]">${t.name}</span>
-                  <span class="text-[11px] font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-black text-[#5648ee]">${escapeAnswer(t.name)}</span>
+                  <div class="flex items-center gap-1.5">
+                    ${renderDoneBadge(t.id, false)}
+                    <span class="text-[11px] font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
+                  </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 mb-4">
                   <span>${t.questionsNum || 6} câu hỏi</span> • <span>${t.duration || 10} phút</span>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeModal('practice-modal'); startTest('${t.id}', '${part.name} - ${t.name}', false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
+                <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(partName + ' - ' + t.name)}" onclick="closeModal('practice-modal'); startTest(this.dataset.id, this.dataset.title, false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
                   <i data-lucide="play" class="w-3 h-3"></i> Thi thử
                 </button>
-                <button onclick="closeModal('practice-modal'); startTest('${t.id}', '${part.name} - ${t.name}', true)" class="py-2 px-3 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
+                <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(partName + ' - ' + t.name)}" onclick="closeModal('practice-modal'); startTest(this.dataset.id, this.dataset.title, true)" class="py-2 px-3 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
                   <i data-lucide="check-circle" class="w-3 h-3"></i> Luyện tập
                 </button>
               </div>
@@ -433,9 +585,9 @@ function openPracticeSubtopicsModal(partSlug) {
             <div class="p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 transition flex items-center justify-between">
               <div>
                 <div class="text-[11px] font-black uppercase text-indigo-600 mb-0.5">Bài ${idx + 1}</div>
-                <div class="font-extrabold text-sm text-slate-900">${l.name}</div>
+                <div class="font-extrabold text-sm text-slate-900">${escapeAnswer(l.name)}</div>
               </div>
-              <button onclick="openLessonReader('${l.id}', '${l.name.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center gap-1.5 shadow-xs">
+              <button data-id="${escapeAnswer(l.id)}" data-title="${escapeAnswer(l.name)}" onclick="openLessonReader(this.dataset.id, this.dataset.title)" class="px-4 py-2 rounded-xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs transition flex items-center gap-1.5 shadow-xs">
                 <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Đọc bài học
               </button>
             </div>
@@ -445,8 +597,10 @@ function openPracticeSubtopicsModal(partSlug) {
       </div>
     </div>
   `;
+  closeModal('practice-modal');
   document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
+  const modal = document.getElementById('practice-modal');
+  if (window.lucide) lucide.createIcons(modal ? { root: modal } : undefined);
 }
 
 function switchModalSubTab(tab) {
@@ -480,6 +634,7 @@ function openGrammarTopicModal(topicId) {
 
   const tests = topic.tests || [];
   const hasTheory = topic.hasTheory || !!topic.description;
+  const topicName = formatDisplayTitle(topic.name);
 
   const modalHtml = `
     <div id="grammar-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
@@ -490,7 +645,7 @@ function openGrammarTopicModal(topicId) {
           <div>
             <div class="flex items-center gap-2 mb-1">
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-50 text-emerald-700">Ngữ pháp TOEIC</span>
-              <h3 class="text-xl font-black text-slate-900">${topic.name}</h3>
+              <h3 class="text-xl font-black text-slate-900">${topicName}</h3>
             </div>
             <p class="text-xs text-slate-500">${tests.length} bài luyện tập trắc nghiệm • ${topic.totalQuestions || (tests.length * 20)} câu hỏi có giải thích chi tiết</p>
           </div>
@@ -516,19 +671,22 @@ function openGrammarTopicModal(topicId) {
           ${tests.map((t, idx) => `
             <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md transition flex flex-col justify-between group">
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-black text-emerald-700">${t.name}</span>
-                  <span class="text-[11px] font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-black text-emerald-700">${escapeAnswer(formatDisplayTitle(t.name))}</span>
+                  <div class="flex items-center gap-1.5">
+                    ${renderDoneBadge(t.id, false)}
+                    <span class="text-[11px] font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
+                  </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-semibold text-slate-500 mb-4">
                   <span>${t.questionsNum || 20} câu hỏi</span> • <span>${t.duration || 15} phút</span>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeModal('grammar-modal'); startTest('${t.id}', '${topic.name} - ${t.name}', false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
+                <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(topicName + ' - ' + formatDisplayTitle(t.name))}" onclick="closeModal('grammar-modal'); startTest(this.dataset.id, this.dataset.title, false)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition flex items-center justify-center gap-1">
                   <i data-lucide="play" class="w-3 h-3"></i> Thi thử
                 </button>
-                <button onclick="closeModal('grammar-modal'); startTest('${t.id}', '${topic.name} - ${t.name}', true)" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
+                <button data-id="${escapeAnswer(t.id)}" data-title="${escapeAnswer(topicName + ' - ' + formatDisplayTitle(t.name))}" onclick="closeModal('grammar-modal'); startTest(this.dataset.id, this.dataset.title, true)" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1 shadow-xs">
                   <i data-lucide="check-circle" class="w-3 h-3"></i> Luyện tập
                 </button>
               </div>
@@ -537,15 +695,17 @@ function openGrammarTopicModal(topicId) {
         </div>
 
         <!-- Content: Theory -->
-        <div id="grammar-content-theory" data-topic="${topic.id}" class="overflow-y-auto py-4 px-2 flex-1 hidden">
+        <div id="grammar-content-theory" data-topic="${escapeAnswer(topic.id)}" class="overflow-y-auto py-4 px-2 flex-1 hidden">
           <div class="prose max-w-none text-slate-800 text-sm leading-relaxed lesson-content">${topic.description || 'Chưa có nội dung lý thuyết.'}</div>
         </div>
 
       </div>
     </div>
   `;
+  closeModal('grammar-modal');
   document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
+  const modal = document.getElementById('grammar-modal');
+  if (window.lucide) lucide.createIcons(modal ? { root: modal } : undefined);
 }
 
 async function loadTheory(topic) {
@@ -589,8 +749,10 @@ async function switchGrammarModalTab(tab) {
 }
 
 // Modal for Reading Lessons & Grammar
+let lessonReaderTicket = 0;
 async function openLessonReader(lessonId, lessonTitle) {
   if (!requireAuth('🔒 Vui lòng đăng nhập để đọc lý thuyết bài học!')) return;
+  const ticket = ++lessonReaderTicket;
   let contentVi = '';
   let contentEn = '';
   let activeTopic = null;
@@ -624,11 +786,13 @@ async function openLessonReader(lessonId, lessonTitle) {
     }
   }
 
+  if (ticket !== lessonReaderTicket) return;
+
   window._currentLessonVi = contentVi || '<p class="text-slate-500">Chưa có bài viết lý thuyết chi tiết cho phần này.</p>';
   window._currentLessonEn = contentEn || contentVi;
 
   const partForLesson = practiceSummary.find(p => p.lessons?.some(l => l.id === lessonId));
-  const displayTitle = (activeTopic && activeTopic.titleVi) ? activeTopic.titleVi : lessonTitle;
+  const displayTitle = formatDisplayTitle((activeTopic && activeTopic.titleVi) ? activeTopic.titleVi : lessonTitle);
   const initialContent = contentVi || contentEn || '<p class="text-slate-500">Chưa có bài viết lý thuyết chi tiết cho phần này.</p>';
 
   // Log grammar study activity
@@ -652,7 +816,7 @@ async function openLessonReader(lessonId, lessonTitle) {
         <div class="flex items-center justify-between pb-4 border-b border-slate-100 gap-4">
           <div class="min-w-0 flex-1">
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-50 text-emerald-700">Lý thuyết và cách làm bài</span>
-            <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1 truncate" title="${displayTitle}">${displayTitle}</h3>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1 truncate" title="${escapeAnswer(displayTitle)}">${escapeAnswer(displayTitle)}</h3>
           </div>
           <div class="flex items-center gap-3 shrink-0">
             ${(contentVi && contentEn) ? `
@@ -687,8 +851,10 @@ async function openLessonReader(lessonId, lessonTitle) {
       </div>
     </div>
   `;
+  closeModal('lesson-reader-modal');
   document.body.insertAdjacentHTML('beforeend', modalHtml);
-  if (window.lucide) lucide.createIcons();
+  const modal = document.getElementById('lesson-reader-modal');
+  if (window.lucide) lucide.createIcons(modal ? { root: modal } : undefined);
 }
 
 function switchLessonLanguage(lang) {

@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="community.css">
   <link rel="stylesheet" href="operations.css">
 </head>
-<body class="bg-[#f6f7fb] text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+<body class="is-guest bg-[#f6f7fb] text-slate-800 antialiased min-h-screen flex flex-col font-sans">
   <script>
     try {
       if (localStorage.getItem("mihi_theme_mode_v1") === "dark") {
@@ -55,8 +55,8 @@
       
       <!-- Left: Logo & Nav -->
       <div class="flex items-center gap-2 xl:gap-4 min-w-0">
-        <button aria-label="Mở menu" popovertarget="quick-nav" class="compact-trigger"><i data-lucide="menu"></i></button>
-        <nav id="quick-nav" popover aria-label="Điều hướng nhanh" onclick="if(event.target.closest('button'))this.hidePopover()">
+        <button id="quick-nav-trigger" aria-label="Mở menu" aria-expanded="false" popovertarget="quick-nav" class="compact-trigger"><i data-lucide="menu" class="icon-menu"></i><i data-lucide="x" class="icon-close"></i></button>
+        <nav id="quick-nav" popover aria-label="Điều hướng nhanh" ontoggle="const b=document.getElementById('quick-nav-trigger');if(b){const o=event.newState==='open';b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Đóng menu':'Mở menu')}" onclick="if(event.target.closest('button'))this.hidePopover()">
           <button onclick="showView('dashboard')"><i data-lucide="layout-dashboard"></i>Dashboard</button>
           <button onclick="switchTab('learning-path',true)"><i data-lucide="map"></i>Lộ trình</button>
           <button onclick="switchTab('practice',true)"><i data-lucide="pencil"></i>Luyện tập</button>
@@ -70,7 +70,6 @@
           <button onclick="Tutor.open()"><i data-lucide="sparkles"></i>Gia sư TOEIC</button>
           <button onclick="showView('settings')"><i data-lucide="settings"></i>Cài đặt</button>
           <button onclick="openReminderSettingsModal()"><i data-lucide="bell"></i>Nhắc học</button>
-          <button onclick="toggleDarkMode()"><i data-lucide="moon"></i>Sáng / tối</button>
         </nav>
         <!-- MiHi TOEIC Brand Logo -->
         <a href="#" onclick="showView('home')" class="flex items-center gap-2.5 group flex-shrink-0">
@@ -100,12 +99,12 @@
               <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-1-photos')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 1: Mô Tả Tranh</a>
               <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-2-question-response')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 2: Hỏi – Đáp</a>
               <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-3-conversations')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 3: Đoạn Hội Thoại</a>
-              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-4-short-talks')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 4: Bài nói ngắn</a>
+              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-4-short-talks')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 4: Bài Nói Ngắn</a>
               <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-5-incomplete-sentences')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 5: Hoàn Thành Câu</a>
               <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-6-text-completion')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 6: Hoàn Thành Đoạn Văn</a>
-              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-7-single-passages')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 7: Đoạn Hiểu – Đoạn Đơn</a>
-              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-7-double-passages')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 7: Đoạn Hiểu – Đoạn Kép</a>
-              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-7-triple-passages')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 7: Đoạn Hiểu – Đoạn Ba</a>
+              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-7-single-passages')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 7: Đọc Hiểu – Đoạn Đơn</a>
+              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-7-double-passages')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 7: Đọc Hiểu – Đoạn Kép</a>
+              <a href="#" onclick="event.preventDefault(); switchTab('practice', true); openPracticeSubtopicsModal('part-7-triple-passages')" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#5648ee]">Phần 7: Đọc Hiểu – Đoạn Ba</a>
             </div>
           </div>
 
@@ -176,14 +175,15 @@
       <section class="home-hero" aria-labelledby="home-title">
         <div class="hero-inner">
           <div class="hero-meta">
-            <span><i data-lucide="badge-check"></i> Chấm điểm tự động</span>
-            <button onclick="switchTab('learning-path',true)">Lộ trình của tôi <i data-lucide="arrow-right"></i></button>
+            <span><i data-lucide="badge-check"></i> Chấm điểm tự động · Giải thích song ngữ</span>
           </div>
           <h1 id="home-title">Luyện thi cùng <span>MiHi TOEIC</span></h1>
           <p class="hero-copy">Luyện đủ 7 phần thi, làm đề mô phỏng và xem giải thích song ngữ.<br> Theo dõi tiến độ mỗi ngày để đạt mục tiêu TOEIC của bạn.</p>
           <div class="hero-actions">
             <button class="hero-primary" onclick="switchTab('practice',true)"><i data-lucide="pencil-line"></i>Bắt đầu luyện tập</button>
             <button onclick="switchTab('fulltest',true)"><i data-lucide="clipboard-list"></i>Làm Full Test</button>
+          </div>
+          <div class="hero-quick-links" aria-label="Công cụ hỗ trợ nhanh">
             <button onclick="Tutor.open()"><i data-lucide="sparkles"></i>Gia sư TOEIC</button>
             <button onclick="Notebook.open()"><i data-lucide="notebook-pen"></i>Sổ tay câu sai<span id="nb-badge" class="hidden"></span></button>
           </div>
@@ -206,6 +206,14 @@
               <p lang="en">The flight was <b>delayed</b>.</p>
               <p>Chuyến bay đã <b>bị hoãn</b>.</p>
             </div>
+          </div>
+
+          <div id="home-guest-banner" class="guest-banner">
+            <div class="guest-banner-copy">
+              <i data-lucide="flame"></i>
+              <span>Đăng nhập để lưu <b>chuỗi học tập</b> và <b>lịch ôn từ vựng</b> tự động mỗi ngày.</span>
+            </div>
+            <button onclick="openAuthModal('login')">Đăng nhập</button>
           </div>
 
           <button class="hero-streak" onclick="openStreakModal()">
@@ -345,7 +353,7 @@
                   <span>200 câu hỏi</span> • <span>120 phút</span>
                 </div>
               </div>
-              <button onclick="switchTab('fulltest')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#ff7733] to-[#ff5500] hover:brightness-105 text-white font-extrabold text-xs shadow-md transition">
+              <button onclick="switchTab('fulltest')" class="w-full py-3 rounded-2xl bg-[#5648ee] hover:bg-[#4335df] text-white font-extrabold text-xs shadow-md transition">
                 Xem 21 đề thi
               </button>
             </div>
@@ -408,31 +416,49 @@
               <h2 class="text-2xl font-extrabold text-slate-900">Thi Mô Phỏng Máy Tính (Simulation Test - 200 câu)</h2>
               <p class="text-sm text-slate-500 mt-1">Luyện thi mô phỏng trên máy tính với giao diện chuẩn thi thật tại IIG, đầy đủ 7 Part và đồng hồ đếm ngược 120 phút.</p>
             </div>
-            <span class="text-sm font-bold text-[#5648ee] bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100 self-start sm:self-auto" id="simulation-count">21 đề thi mô phỏng</span>
+            <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+              <div class="catalog-filter-group" data-filter-tab="simulation" role="group" aria-label="Lọc đề thi mô phỏng">
+                <button type="button" class="catalog-filter-btn active" data-mode="all" onclick="setCatalogFilter('simulation','all')">Tất cả</button>
+                <button type="button" class="catalog-filter-btn" data-mode="todo" onclick="setCatalogFilter('simulation','todo')">Chưa làm</button>
+              </div>
+              <span class="text-sm font-bold text-[#5648ee] bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100" id="simulation-count">21 đề thi mô phỏng</span>
+            </div>
           </div>
           <div id="simulation-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
 
         <!-- TAB 1: FULL TESTS LIST (21 Tests) -->
         <div id="tab-fulltest" class="tab-content hidden">
-          <div class="flex items-center justify-between mb-6">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-extrabold text-slate-900">Danh sách Đề thi Full Test 200 câu</h2>
               <p class="text-sm text-slate-500 mt-1">Chuẩn format ETS: 100 câu Listening + 100 câu Reading, thời gian làm bài 120 phút.</p>
             </div>
-            <span class="text-sm font-bold text-[#5648ee] bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100" id="fulltest-count">21 đề thi</span>
+            <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+              <div class="catalog-filter-group" data-filter-tab="fulltest" role="group" aria-label="Lọc đề Full Test">
+                <button type="button" class="catalog-filter-btn active" data-mode="all" onclick="setCatalogFilter('fulltest','all')">Tất cả</button>
+                <button type="button" class="catalog-filter-btn" data-mode="todo" onclick="setCatalogFilter('fulltest','todo')">Chưa làm</button>
+              </div>
+              <span class="text-sm font-bold text-[#5648ee] bg-indigo-50 px-3.5 py-1 rounded-full border border-indigo-100" id="fulltest-count">21 đề thi</span>
+            </div>
           </div>
           <div id="fulltest-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
 
         <!-- TAB 2: MINI TESTS LIST (20 Tests) -->
         <div id="tab-minitest" class="tab-content hidden">
-          <div class="flex items-center justify-between mb-6">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-extrabold text-slate-900">Danh sách Đề thi Mini Test 100 câu</h2>
               <p class="text-sm text-slate-500 mt-1">100 câu Listening và Reading, thời gian 60 phút thích hợp luyện tập nhanh mỗi ngày.</p>
             </div>
-            <span class="text-sm font-bold text-orange-600 bg-orange-50 px-3.5 py-1 rounded-full border border-orange-100" id="minitest-count">20 đề thi</span>
+            <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+              <div class="catalog-filter-group" data-filter-tab="minitest" role="group" aria-label="Lọc đề Mini Test">
+                <button type="button" class="catalog-filter-btn active" data-mode="all" onclick="setCatalogFilter('minitest','all')">Tất cả</button>
+                <button type="button" class="catalog-filter-btn" data-mode="todo" onclick="setCatalogFilter('minitest','todo')">Chưa làm</button>
+              </div>
+              <span class="text-sm font-bold text-orange-600 bg-orange-50 px-3.5 py-1 rounded-full border border-orange-100" id="minitest-count">20 đề thi</span>
+            </div>
           </div>
           <div id="minitest-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
@@ -449,14 +475,19 @@
 
         <!-- TAB 4: GRAMMAR (38 Topics) -->
         <div id="tab-grammar" class="tab-content hidden">
-          <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-extrabold text-slate-900">Trọn bộ 38 Chuyên đề Ngữ pháp Trọng tâm TOEIC</h2>
               <p class="text-sm text-slate-500 mt-1">Đầy đủ 196 bài luyện tập (hơn 3,700 câu hỏi trắc nghiệm) kèm lý thuyết trọng tâm và giải thích chi tiết từng câu.</p>
             </div>
             <span class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-100 self-start sm:self-auto">38 chuyên đề • 196 đề luyện</span>
           </div>
+          <div class="catalog-search-wrap mb-5">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <input id="grammar-search" type="search" aria-label="Tìm chuyên đề ngữ pháp" placeholder="Tìm nhanh chuyên đề ngữ pháp (vd: thì, mệnh đề, danh từ, bị động)..." oninput="filterGrammarGrid(this.value)">
+          </div>
           <div id="grammar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+          <p id="grammar-search-empty" class="hidden text-center text-sm text-slate-500 py-8">Không tìm thấy chuyên đề ngữ pháp phù hợp.</p>
         </div>
 
         <!-- TAB 5: VOCABULARY (48 Topics) -->
@@ -778,13 +809,17 @@
 
         <!-- Center Logo (MiHi TOEIC) -->
         <div class="exam-brand flex items-center gap-2 font-black text-xl text-slate-900">
-          <img src="/app-192.png" width="38" height="38" alt="MiHi TOEIC">
+          <img src="/logo.jpg" width="36" height="36" alt="MiHi TOEIC" class="rounded-xl shadow-xs">
           <span>MiHi <span class="text-[#5648ee]">TOEIC</span></span>
           <span class="text-[10px] font-bold text-slate-400 border-l border-slate-200 pl-2">by Minh Hiếu</span>
         </div>
 
         <!-- Right Icons -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="exam-font-controls" role="group" aria-label="Cỡ chữ bài đọc">
+            <button type="button" onclick="adjustExamFont(-1)" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">A−</button>
+            <button type="button" onclick="adjustExamFont(1)" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">A+</button>
+          </div>
           <button onclick="openExamSettingsModal()" class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-[#5648ee] transition cursor-pointer" title="Cài đặt bài thi & luyện nghe">
             <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
@@ -920,6 +955,7 @@
               <div id="exam-shortcut-hints" class="mt-6 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[11px] font-semibold text-slate-500">
                 <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-black text-slate-700">A–D</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-black text-slate-700">1–4</kbd> Chọn đáp án</span>
                 <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-black text-slate-700">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-black text-slate-700">→</kbd> Chuyển câu</span>
+                <span>Chuột phải / nút gạch: Loại trừ đáp án</span>
                 <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-black text-slate-700">Space</kbd> Phát/Tạm dừng</span>
                 <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-black text-slate-700">R</kbd> Nghe lại</span>
               </div>
@@ -1297,11 +1333,9 @@
       </p>
       <nav class="policy-links" aria-label="Hỗ trợ và thông tin"><a href="/thong-tin.html#quyen-rieng-tu">Quyền riêng tư</a><a href="/thong-tin.html#dieu-khoan">Điều khoản</a><a href="/thong-tin.html#ho-tro">Liên hệ &amp; xóa tài khoản</a></nav>
 
-      <div class="flex items-center justify-center gap-3 text-[11px] text-slate-400 mt-4 flex-wrap">
+      <div class="footer-meta text-[11px] text-slate-400 mt-4">
         <span>© 2026 MiHi TOEIC</span>
-        <span>•</span>
         <span>Crafted with ❤️ by Minh Hiếu</span>
-        <span>•</span>
         <span>All Rights Reserved</span>
       </div>
     </div>

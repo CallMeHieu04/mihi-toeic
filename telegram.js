@@ -6,9 +6,7 @@ const { stateDir: DATA_DIR, writeJson } = require('./lib/storage');
 const CONFIG_FILE = path.join(DATA_DIR, 'telegram_config.json');
 
 function getVietnamDate() {
-  const now = new Date();
-  const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-  return new Date(utc + (3600000 * 7));
+  return new Date(Date.now() + 7 * 3600000);
 }
 
 const escapeHtml = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');

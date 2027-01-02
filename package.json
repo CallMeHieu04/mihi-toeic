@@ -14,7 +14,7 @@
   "type": "commonjs",
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "compression": "1.8.1",
+    "compression": "^1.8.2",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "lucide": "0.468.0",

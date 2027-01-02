@@ -10,9 +10,9 @@
 }
 
 .tab-btn.active {
-  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+  background: #5545d5;
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 4px 12px rgba(85, 69, 213, 0.24);
 }
 
 .tab-btn:not(.active) {

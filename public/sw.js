@@ -6,16 +6,20 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch',event=>{
   const req=event.request;
   const url=new URL(req.url);
   if(url.origin!==location.origin||req.method!=='GET'||url.pathname.startsWith('/api/')) return;
-  if(req.mode==='navigate') event.respondWith(fetch(req).catch(()=>caches.match('/offline.html')));
+  if(req.mode==='navigate') event.respondWith(fetch(req).catch(()=>caches.match('/offline.html',{cacheName:CACHE_NAME})));
   else if(url.pathname==='/app-192.png'||url.pathname==='/app-512.png')
-    event.respondWith(caches.match(req).then(saved=>saved||fetch(req)));
+    event.respondWith(caches.match(req,{cacheName:CACHE_NAME}).then(saved=>saved||fetch(req)));
 });
 
 // Web Push event from Google FCM / Apple APNs server

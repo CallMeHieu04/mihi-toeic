@@ -38,7 +38,11 @@ async function signup(username) {
 
 let ownerToken;
 async function ownerLogin(){
-  return ownerToken ||= await signup('hieumihi04');
+  if (!ownerToken) {
+    ownerToken = await signup('hieumihi04');
+    process.env.MIHI_ADMIN_ID = (await api('auth/me', undefined, ownerToken)).user.id;
+  }
+  return ownerToken;
 }
 
 test('Personal backup codes rotate, are single use, and sign out only the recovered account',async()=>{
@@ -654,6 +658,25 @@ test('Concurrent learners keep separate sessions, profiles and histories',async(
     return profile.user.id;
   }));
   assert.equal(new Set(learners).size,12);
+});
+
+test('Security hardening: change-password revokes other sessions, study-time clamps, push blocks SSRF, unknown test 404s', async () => {
+  const token1 = await signup('secuser');
+  const token2 = (await api('auth/login', { identifier: 'secuser', password: 'test-only' })).token;
+  await api('auth/change-password', { currentPassword: 'test-only', newPassword: 'new-password-1' }, token1);
+  assert.equal((await api('auth/me', undefined, token1)).authenticated, true);
+  assert.equal((await api('auth/me', undefined, token2)).authenticated, false);
+
+  const today = Study.vnDate();
+  await api('study-time/sync', { date: 'not-a-date', seconds: 10 }, token1, 400);
+  const clamped = await api('study-time/sync', { date: today, seconds: 999999999 }, token1);
+  assert.equal(clamped.totalSeconds, 86400);
+
+  await api('push/subscribe', { endpoint: 'https://127.0.0.1/internal', keys: { auth: 'a', p256dh: 'b' } }, token1, 400);
+  await api('test/deadbeefdeadbeefdeadbeef', undefined, token1, 404);
+
+  const vnNow = require('../telegram').getVietnamDate().getTime();
+  assert.ok(Math.abs(vnNow - (Date.now() + 7 * 3600000)) < 5000);
 });
 
 test('Login throttling separates identifiers and duplicate registrations return a conflict',async()=>{
